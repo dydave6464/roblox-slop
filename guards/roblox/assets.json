@@ -1,5 +1,27 @@
 {
   "timberjaw": {
-    "operation": "b767c2b4-ed8e-49f6-bf92-2532bc7da2bb"
+    "operation": "b767c2b4-ed8e-49f6-bf92-2532bc7da2bb",
+    "assetId": "90593200816658",
+    "moderation": "Approved"
+  },
+  "bulkhead": {
+    "operation": "fd112e24-0f52-4e66-b934-f22ae5cde438",
+    "assetId": "87615609442909",
+    "moderation": "Approved"
+  },
+  "sphinxor": {
+    "operation": "ee8e88f8-cfb2-4a1d-bfca-164cbf16e676",
+    "assetId": "124666069245003",
+    "moderation": "Approved"
+  },
+  "rhinoberg": {
+    "operation": "db04fc13-7698-45b8-9af7-8eed2f13ea36",
+    "assetId": "135107756459752",
+    "moderation": "Approved"
+  },
+  "cinderlord": {
+    "operation": "1af108ea-477a-4321-b094-d22266282a7a",
+    "assetId": "117026875109031",
+    "moderation": "Approved"
   }
 }

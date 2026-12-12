@@ -38,6 +38,13 @@ return function(_Config, _Session, _Chase, _Store, Motion)
 		{ "a resting robot stands as designed", function()
 			near(Motion.at(robot(), "arm", 0.25, 0), CFrame.identity, "still")
 		end },
+		{ "going from one movement to another turns round the same joint", function()
+			local a, b = robot(), robot()
+			near(Motion.mix(a, b, "arm", 0.25, 0.25, 0), Motion.at(a, "arm", 0.25), "only the first")
+			near(Motion.mix(a, b, "arm", 0, 0.25, 1), Motion.at(b, "arm", 0.25), "only the second")
+			-- Halfway between level and a quarter turn, the joint at (0, 10, 0) stays where it is
+			near(Motion.mix(a, b, "arm", 0, 0.25, 0.5) * CFrame.new(0, 10, 0), CFrame.new(0, 10, 0) * CFrame.Angles(0, 0, math.pi / 4), "joint")
+		end },
 		{ "walkers stand still at rest, fliers keep flying", function()
 			assert(Motion.rests("Walk") and Motion.rests("Hop") and Motion.rests("Slither") and Motion.rests("Roll") and Motion.rests("Crawl"))
 			assert(not Motion.rests("Fly") and not Motion.rests("Swim") and not Motion.rests("Spin"))

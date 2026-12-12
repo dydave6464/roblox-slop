@@ -3,15 +3,19 @@
 local Session = {}
 Session.__index = Session
 
--- roll is a random number from 0 up to, but not including, 1
-function Session.pickCore(config, biome, roll)
+-- roll is a random number from 0 up to, but not including, 1.
+-- rarer: how many times more often every rarity except the biome's first comes
+function Session.pickCore(config, biome, roll, rarer)
 	local list, total = config.Biomes[biome], 0
-	for _, entry in list do
-		total += entry[2]
+	local function weight(i)
+		return list[i][2] * (if i > 1 then rarer or 1 else 1)
+	end
+	for i in list do
+		total += weight(i)
 	end
 	local left = roll * total
-	for _, entry in list do
-		left -= entry[2]
+	for i, entry in list do
+		left -= weight(i)
 		if left < 0 then
 			return entry[1]
 		end
@@ -19,21 +23,30 @@ function Session.pickCore(config, biome, roll)
 	return list[#list][1]
 end
 
--- robots: rarity -> list of robot ids
-function Session.new(config, robots, landIds)
+-- robots: rarity -> list of robot ids. traits: the Traits module.
+-- eventRobots: model id -> true, for the event robots that are in the game.
+-- An event robot's id holds its rarity too: "thunderam:laser".
+function Session.new(config, robots, landIds, traits, eventRobots)
 	local rarityOf = {}
 	for rarity, ids in robots do
 		for _, id in ids do
 			rarityOf[id] = rarity
 		end
 	end
+	for id in eventRobots or {} do
+		for rarity in config.Income do
+			rarityOf[id .. ":" .. rarity] = rarity
+		end
+	end
 	return setmetatable({
 		config = config,
+		traits = traits,
+		eventRobots = eventRobots or {},
 		robots = robots,
 		rarityOf = rarityOf,
 		freeLands = table.clone(landIds),
 		waiting = {},
-		players = {}, -- player -> { land, carrying, money, upgrades, spaces, docks, team, dockLevels, teamLevels }
+		players = {}, -- player -> { land, carrying, money, upgrades, spaces, docks, team, dockLevels, teamLevels, dockTraits, teamTraits, carryingTrait }
 		teams = {}, -- land id -> its player's team: { team spot -> robot id }
 		docks = {}, -- land id -> its player's docks: { slot id -> robot id }
 	}, Session)
@@ -85,6 +98,14 @@ function Session:addPlayer(player, saved)
 		end
 		return out
 	end
+	local function traits(saved, robots) -- a missing or unknown trait means a normal robot
+		local out = {}
+		for spot in robots do
+			local trait = type(saved) == "table" and saved[tostring(spot)] or nil
+			out[spot] = if self:_trait(trait) then trait else nil
+		end
+		return out
+	end
 	local docks, team = known(saved.docks), known(saved.team)
 	self.players[player] = {
 		money = saved.money or 0,
@@ -94,6 +115,8 @@ function Session:addPlayer(player, saved)
 		team = team,
 		dockLevels = levels(saved.dockLevels, docks),
 		teamLevels = levels(saved.teamLevels, team),
+		dockTraits = traits(saved.dockTraits, docks),
+		teamTraits = traits(saved.teamTraits, team),
 	}
 	local land = self:_giveLand(player)
 	if not land then
@@ -120,6 +143,8 @@ function Session:export(player)
 		team = copy(p.team),
 		dockLevels = copy(p.dockLevels),
 		teamLevels = copy(p.teamLevels),
+		dockTraits = copy(p.dockTraits),
+		teamTraits = copy(p.teamTraits),
 	}
 end
 
@@ -187,15 +212,65 @@ function Session:teamLevelAt(land, spot)
 	return p and p.teamLevels[spot]
 end
 
+function Session:_trait(trait)
+	return self.traits and self.traits.get(self.config, trait)
+end
+
+-- The trait of a robot, or nil for a normal one
+function Session:traitAt(land, slot)
+	local p = self.players[self:ownerOf(land) or false]
+	return p and p.dockTraits[slot]
+end
+
+function Session:teamTraitAt(land, spot)
+	local p = self.players[self:ownerOf(land) or false]
+	return p and p.teamTraits[spot]
+end
+
+function Session:carryingTrait(player)
+	local p = self.players[player]
+	return p and p.carryingTrait
+end
+
+-- How many times more a robot with this trait earns
+function Session:bonus(trait)
+	local found = self:_trait(trait)
+	return found and found.income or 1
+end
+
+-- The model of a robot: the same for every rarity of an event robot
+function Session.modelOf(robotId)
+	return (string.match(robotId, "^[^:]+"))
+end
+
+function Session:rarityOfRobot(robotId)
+	return self.rarityOf[robotId]
+end
+
+-- The rarity of the Titan core this player can win, or nil without a team
+function Session:titanRarity(player)
+	local p, best, most = self.players[player], nil, 0
+	for spot, robot in p.team do
+		local power = self:_power(robot, p.teamLevels[spot])
+		if power > most then
+			best, most = self.rarityOf[robot], power
+		end
+	end
+	if best and self.config.Income[best] > self.config.Income[self.config.TitanBest] then
+		return self.config.TitanBest
+	end
+	return best
+end
+
 -- What a robot of this rarity earns, and how hard it fights, at this level
 function Session.strength(config, rarity, level)
 	local times = 1 + config.LevelBonus * (level - 1)
 	return config.Income[rarity] * times, config.Power[rarity] * times
 end
 
-function Session:_income(robot, level)
+function Session:_income(robot, level, trait)
 	local income = Session.strength(self.config, self.rarityOf[robot], level)
-	return income
+	return income * self:bonus(trait)
 end
 
 function Session:_power(robot, level)
@@ -267,6 +342,7 @@ function Session:toTeam(player, land, slot)
 	end
 	p.docks[slot], p.team[spot] = p.team[spot], p.docks[slot]
 	p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], p.dockLevels[slot]
+	p.dockTraits[slot], p.teamTraits[spot] = p.teamTraits[spot], p.dockTraits[slot]
 	return spot
 end
 
@@ -280,6 +356,7 @@ function Session:toDock(player, land, spot)
 	if slot then
 		p.docks[slot], p.team[spot] = p.team[spot], nil
 		p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], nil
+		p.dockTraits[slot], p.teamTraits[spot] = p.teamTraits[spot], nil
 	end
 	return slot
 end
@@ -291,7 +368,7 @@ function Session:levelPrice(player, land, slot)
 		return nil
 	end
 	local seconds = self.config.LevelSeconds[p.dockLevels[slot]]
-	return seconds and seconds * self:_income(p.docks[slot], 1)
+	return seconds and seconds * self:_income(p.docks[slot], 1, p.dockTraits[slot])
 end
 
 -- Returns the new level, or nil if nothing changed
@@ -306,24 +383,26 @@ function Session:levelUp(player, land, slot)
 	return p.dockLevels[slot]
 end
 
-function Session:grab(player, rarity)
+-- trait: what an event did to this core, or nil for a normal core
+function Session:grab(player, rarity, trait)
 	local p = self.players[player]
-	if not p or not p.land or p.carrying then
+	if not p or not p.land or p.carrying or (trait and not self:_trait(trait)) then
 		return false
 	end
-	p.carrying = rarity
+	p.carrying, p.carryingTrait = rarity, trait
 	return true
 end
 
 function Session:drop(player)
 	local p = self.players[player]
 	if p then
-		p.carrying = nil
+		p.carrying, p.carryingTrait = nil, nil
 	end
 end
 
--- Returns the new robot's id, or nil if the core cannot be plugged in here
-function Session:plug(player, land, slot, roll)
+-- Returns the new robot's id, or nil if the core cannot be plugged in here.
+-- eventRoll decides whether an event core holds the event's own robot.
+function Session:plug(player, land, slot, roll, eventRoll)
 	local p = self.players[player]
 	if not p or not p.carrying or p.land ~= land then
 		return nil
@@ -333,8 +412,12 @@ function Session:plug(player, land, slot, roll)
 	end
 	local choices = self.robots[p.carrying]
 	local robot = choices[math.floor(roll * #choices) + 1]
-	p.docks[slot], p.dockLevels[slot] = robot, 1
-	p.carrying = nil
+	local trait = self:_trait(p.carryingTrait)
+	if trait and self.eventRobots[trait.robot] and (eventRoll or 1) < trait.robotChance then
+		robot = trait.robot .. ":" .. p.carrying
+	end
+	p.docks[slot], p.dockLevels[slot], p.dockTraits[slot] = robot, 1, p.carryingTrait
+	p.carrying, p.carryingTrait = nil, nil
 	return robot
 end
 
@@ -342,7 +425,7 @@ function Session:incomeOf(player)
 	local p, total = self.players[player], 0
 	if self:landOf(player) then
 		for slot, robot in p.docks do
-			total += self:_income(robot, p.dockLevels[slot])
+			total += self:_income(robot, p.dockLevels[slot], p.dockTraits[slot])
 		end
 	end
 	return total

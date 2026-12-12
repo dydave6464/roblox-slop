@@ -56,4 +56,42 @@ return {
 
 	CoresPerBiome = 6,
 	CoreRespawnSeconds = 10,
+
+	-- Events. All times in seconds. Their order: src/shared/EventClock.luau
+	Events = {
+		Every = 600,
+		Small = { "storm", "freeze", "dark", "gold", "meteor" },
+		SmallSeconds = 180,
+		TitanSeconds = 300,
+		Guards = { freeze = { speed = 0.8 }, dark = { wake = 5 } }, -- for chases that start during the event
+	},
+
+	-- Tiers of event cores: chance in 100, size of the core, chance of the event's own robot
+	Tiers = {
+		{ chance = 60, size = 1, robot = 0.1 },
+		{ chance = 25, size = 1.25, robot = 0.25 },
+		{ chance = 12, size = 1.6, robot = 0.5 },
+		{ chance = 3, size = 2, robot = 1 },
+	},
+	-- Per event: its own robot, and the name and income of each tier. Prices depend on these:
+	-- run tools/economy.py after a change.
+	Traits = {
+		storm = { robot = "thunderam", { "Static", 1.5 }, { "Charged", 2 }, { "Thunder", 3 }, { "Tempest", 5 } },
+		freeze = { robot = "frostusk", { "Frosty", 1.25 }, { "Frozen", 1.5 }, { "Glacier", 2 }, { "Absolute Zero", 3 } },
+		dark = { robot = "glimmerbat", { "Dim", 1.25 }, { "Neon", 1.5 }, { "Ultraviolet", 2 }, { "Eclipse", 3 } },
+		gold = { robot = "goldoink", { "Gilded", 2 }, { "Golden", 2.5 }, { "Treasure", 3.5 }, { "Midas", 6 } },
+		meteor = { robot = "meteordillo", { "Ember", 1.5 }, { "Molten", 2 }, { "Volcanic", 3 }, { "Cataclysm", 5 } },
+		titan = { robot = "titanling", always = true, { "Iron", 2.5 }, { "Titan", 3 }, { "Colossus", 4 }, { "Titan King", 6 } },
+	},
+	TitanBest = "fusion", -- the rarest core the Titan gives
+	Titan = {
+		Health = 90, -- per player; a team takes 1 away per second
+		JoinSeconds = 120,
+		AwaySeconds = 15,
+		StompEvery = 12,
+		StompWarning = 2,
+		StompStops = 5,
+		Reach = 100,
+		Height = 60,
+	},
 }

@@ -8,8 +8,6 @@ _Last updated: 2026-12-13_
 
 ## Waiting for the user
 
-- **Look at the 5 guards** on the live page (http://127.0.0.1:8777/#guards), then say yes or
-  what to change. Not uploaded and not in the game: the guards there are still blocks.
 - Pick a game name. "Steal a Robot" is taken.
 - Say which of the suggestions in `gameplay.md` to build.
 - Save in Studio with **File > Save to Roblox** (not Publish).
@@ -20,8 +18,8 @@ _Last updated: 2026-12-13_
   `rarities.json` yet: they have no robots until World 4.
 - **37 robots are in the game** with their movements: all of Scrap, Wind-Up and Battery.
   Checked in Studio: the 13 new ones walk the right way on a land and their feet don't
-  slide. Not checked by hand: getting a new one out of a core. 19 robots to go, from Turbo
-  up. The display is wider now (`map/display_layout.json`). The user must save the place.
+  slide. Not checked by hand: getting a new one out of a core. The 8 new Turbo
+  and Laser robots are modelled, not approved or uploaded yet. 11 to go after those. The display is wider now (`map/display_layout.json`). The user must save the place.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
 - The user saved the place with the bigger lands and roaming on 2026-12-13.
@@ -31,10 +29,13 @@ _Last updated: 2026-12-13_
 - **Events:** the user approved the ideas on 2026-12-13: 5 small events (every 10 minutes)
   and an hourly Titan Attack; robots from event cores keep their look and extra income.
   Design approved: `docs/superpowers/specs/2026-12-13-events-design.md` (not committed).
-  6 event robots are approved too. Waiting for a yes: 4 tiers of event cores (names, bonus,
-  size, movement).
-  Nothing is built; after that yes, the next step is the build plan. It touches `Session`, `Config` and
-  `Main`, as roaming does, so agree who goes first.
+  Approved too: 4 tiers of event cores. Plan for part 1 (rules and tests, not started):
+  `docs/superpowers/plans/2026-12-13-events-rules.md`. It changes `Session`, `Config`, `Chase`
+  and `tools/studio.py`. Parts 2 (events on the road) and 3 (Titan) get their own plans.
+- **6 event robots** are modelled with movements, 0 problems in `check_motion.py`: Thunderam,
+  Frostusk, Glimmerbat, Goldoink, Meteordillo, Titanling. **The user must approve them**
+  (live page, rarity "event") before the upload. Shapes: `robots/build/designs_events.py`,
+  movements: `motion_events.py`.
 - **Prices with events:** decided on 2026-12-13, see "Money and events" in `gameplay.md`.
   `Config.SpacePrices` still has the old last 3 prices: change them, `tests/spaces.spec.luau`
   and the roaming spec when events are built. `tools/economy.py` compares the game with and
@@ -43,6 +44,11 @@ _Last updated: 2026-12-13_
   wants the cores on the road, it stays the same. Events help a little. Not decided.
 
 ## Working in the game
+
+**The 5 guards (2026-12-13):** Timberjaw, Bulkhead, Sphinxor, Rhinoberg and Cinderlord
+replace the blocks. Checked in Studio: all 5 asleep, a won fight in the Forest (wakes,
+fights, falls over), a lost one in the Snow (chases at 36 studs a second, catches, sleeps
+again). 109 tests pass. Not checked: Lake, Desert and Volcano awake, phones, two players.
 
 **Roaming and bigger lands**, built and played in Studio on 2026-12-13: 6 lands of 200 x
 200, one charging machine near the gate, team spots in a row at the back, robots that walk
@@ -94,7 +100,7 @@ team robot back to a free dock by hand (only in tests).
 
 1. Bigger lands, then roaming (the roaming chat does this). Roaming moves a robot by setting
    its `Home` attribute, and `Moving` = false makes it rest.
-2. Design 5 real guard robots, show them on the live page, then upload.
+2. (done) The 5 real guard robots.
 3. Before publishing: set the maximum players of a server to 6 (now 60).
 
 ## Robot movements
@@ -132,7 +138,10 @@ not only in Blender.
   (`<id>-sleep.glb`, dark eyes). Rebuild: `blender -b --factory-startup --python
   guards/build/build.py -- [ids]`; `--check` only looks for parts that clash. It still lists
   14 small ones at necks, knees and shoulders, which were looked at and don't show. In the
-  game both movements belong to one model, so upload only `<id>.glb`'s shapes once.
+  All 5 are uploaded (`guards/roblox/assets.json`; never again) and in the game. After a
+  change to a movement: `guards/build/export_roblox.py`, then `tools/build_guards.py`, which
+  fills `ServerStorage.GuardModels`. The server moves only the invisible root of a guard and
+  sets its `State`; `src/client/GuardMotion.client.luau` moves the parts.
 - **Uploads** are permanent. Every `roblox_assets.json` lists what is already
   uploaded; never upload those again.
 - **Live page:** `python3 -B dashboard/serve.py`.

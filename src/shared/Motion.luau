@@ -31,20 +31,37 @@ function Motion.load(data, scale)
 	return robot
 end
 
--- Where a part is after t seconds, compared with where it is in the design.
--- weight: 1 is the full movement, 0 is standing still.
-function Motion.at(robot, name, t, weight)
-	local part = robot.parts[name]
+-- Where the joint of a part is after t seconds
+local function joint(robot, part, t)
 	local f = t * robot.fps % robot.frames
 	local i = math.floor(f)
 	local now = part.frames[i + 1]
 	if not part.jumps then
 		now = now:Lerp(part.frames[(i + 1) % robot.frames + 1], f - i)
 	end
+	return now
+end
+
+-- Where a part is after t seconds, compared with where it is in the design.
+-- weight: 1 is the full movement, 0 is standing still.
+function Motion.at(robot, name, t, weight)
+	local part = robot.parts[name]
+	local now = joint(robot, part, t)
 	if weight and weight < 1 then
 		now = part.back:Inverse():Lerp(now, weight)
 	end
 	return now * part.back
+end
+
+-- Between two movements of the same model: a for weight 0, b for weight 1
+function Motion.mix(a, b, name, timeA, timeB, weight)
+	local part = a.parts[name]
+	if weight <= 0 then
+		return joint(a, part, timeA) * part.back
+	elseif weight >= 1 then
+		return joint(b, b.parts[name], timeB) * part.back
+	end
+	return joint(a, part, timeA):Lerp(joint(b, b.parts[name], timeB), weight) * part.back
 end
 
 -- The jumps a robot makes at the guard it fights

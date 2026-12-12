@@ -4,6 +4,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Game")
 local Config = require(Shared:WaitForChild("Config"))
@@ -115,9 +116,6 @@ guards.Name = "Guards"
 guards.Parent = workspace
 local sleepers, chasers = {}, {} -- biome -> model, player -> { chase, model, biome, awake }
 
--- Simple shapes for now, 10 studs tall before scaling. The root is the centre of the body.
-local GUARD_SIZE, GUARD_ROOT = 10, 3.5
-
 local function floatingText(size, distance, lines)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Gui"
@@ -139,39 +137,27 @@ local function floatingText(size, distance, lines)
 	return gui
 end
 
+-- GuardMotion plays the movement that fits the state: "sleep", "chase", "fight" or "down"
+local function setGuard(model, state)
+	model:SetAttribute("State", state)
+	local eyes, awake = model[model:GetAttribute("Eyes")], state == "chase" or state == "fight"
+	eyes.Color = Color3.fromHex(if awake then "ff3527" else "4a1d1c")
+	eyes.Material = if awake then Enum.Material.Neon else Enum.Material.SmoothPlastic
+end
+
+-- A sleeping guard. Its root is an invisible part in the middle of its body.
 local function makeGuard(biome)
-	local model = Instance.new("Model")
+	local model = ServerStorage.GuardModels[biome]:Clone()
 	model.Name = biome .. "Guard"
-	local root
-	for _, p in {
-		{ "Root", Vector3.new(5.6, 7, 4), Vector3.new(0, 0, 0), "3b4252" },
-		{ "Head", Vector3.new(4.4, 3, 3.6), Vector3.new(0, 5, 0), "2b303b" },
-		{ "Eyes", Vector3.new(3.4, 0.8, 0.4), Vector3.new(0, 5.2, -1.9), "ff3b30" },
-		{ "LeftArm", Vector3.new(1.5, 6, 1.8), Vector3.new(-3.6, 0.5, -0.8), "2b303b" },
-		{ "RightArm", Vector3.new(1.5, 6, 1.8), Vector3.new(3.6, 0.5, -0.8), "2b303b" },
-	} do
-		local part = Instance.new("Part")
-		part.Name, part.Size, part.Position = p[1], p[2], p[3]
-		part.Color, part.Material = Color3.fromHex(p[4]), Enum.Material.SmoothPlastic
-		part.CanCollide, part.CanTouch, part.CanQuery, part.Massless = false, false, false, root ~= nil
-		part.Parent = model
-		if root then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0, weld.Part1 = root, part
-			weld.Parent = part
-		else
-			root = part
-		end
-	end
-	model.Eyes.Material = Enum.Material.Neon
-	model.PrimaryPart = root
-	model:ScaleTo(Config.GuardHeights[biome] / GUARD_SIZE)
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- players move its parts, the server only its root
 	local power = Config.GuardPower[biome]
-	local gui = floatingText(UDim2.fromScale(26, 8), 450, { biome .. " Guard", "Power " .. power })
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 10, 0)
-	gui.Parent = model.Head
+	local gui = floatingText(UDim2.fromScale(26, 8), 450, { model:GetAttribute("Title"), "Power " .. power })
+	gui.StudsOffsetWorldSpace = Vector3.new(0, Config.GuardHeights[biome] - model:GetAttribute("RootHeight") + 6, 0)
+	gui.Parent = model.PrimaryPart
 	gui:SetAttribute("Power", power)
 	CollectionService:AddTag(gui, "GuardLabel") -- Hud colours it: green if your team can win
+	setGuard(model, "sleep")
+	CollectionService:AddTag(model, "Guard")
 	return model
 end
 
@@ -180,15 +166,13 @@ local function guardHome(biome)
 	return floor.Position + Vector3.new(0, floor.Size.Y / 2, -floor.Size.Z / 2)
 end
 local function guardHeight(biome)
-	return Vector3.yAxis * GUARD_ROOT * Config.GuardHeights[biome] / GUARD_SIZE
+	return Vector3.yAxis * ServerStorage.GuardModels[biome]:GetAttribute("RootHeight")
 end
 
 for biome in Config.Biomes do
 	local guard = makeGuard(biome)
-	guard.PrimaryPart.Anchored = true
 	local home = guardHome(biome) + guardHeight(biome)
 	guard:PivotTo(CFrame.lookAt(home, home + Vector3.zAxis))
-	guard.Eyes.Transparency = 1 -- asleep
 	guard.Parent = guards
 	sleepers[biome] = guard
 end
@@ -251,8 +235,8 @@ local function startChase(player, biome)
 	stopChase(player)
 	local model = makeGuard(biome)
 	model:PivotTo(sleepers[biome]:GetPivot())
-	model.Eyes.Transparency = 1
 	local root = model.PrimaryPart
+	root.Anchored = false
 	-- The server decides where the guard is. These two make the movement look smooth.
 	local attachment = Instance.new("Attachment")
 	attachment.Parent = root
@@ -813,15 +797,19 @@ RunService.Heartbeat:Connect(function(dt)
 			notify:FireClient(player, "Caught! The core went back. Try again!")
 		elseif state == "fighting" then
 			if not c.fighters then
-				c.model.Eyes.Transparency = 0
+				setGuard(c.model, "fight")
 				showFight(player, c)
 				notify:FireClient(player, "Your team is fighting the guard. Run!")
 			end
 			c.turn.CFrame = CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0.1 * math.sin(os.clock() * 14), 0.25 * math.sin(os.clock() * 9), 0)
 		elseif state == "beaten" then
 			c.done = true
-			c.model.Eyes.Transparency = 1
+			setGuard(c.model, "down")
 			-- It falls on its back, then everyone goes home
+			c.position.RigidityEnabled, c.position.Responsiveness = false, 25
+			c.position.MaxForce, c.position.MaxVelocity = math.huge, math.huge
+			c.turn.RigidityEnabled, c.turn.Responsiveness, c.turn.MaxTorque = false, 12, math.huge
+			c.position.Position = guardHome(c.biome) + Vector3.yAxis * Config.GuardHeights[c.biome] * 0.2
 			c.turn.CFrame = CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(85), 0, 0)
 			notify:FireClient(player, "Your team beat the guard! Take the core home.")
 			task.delay(2, function()
@@ -833,8 +821,8 @@ RunService.Heartbeat:Connect(function(dt)
 			if not c.awake then
 				c.awake = true
 				endFight(player, c)
-				c.model.Eyes.Transparency = 0
-				notify:FireClient(player, "The " .. c.biome .. " guard is awake. Run home!")
+				setGuard(c.model, "chase")
+				notify:FireClient(player, c.model:GetAttribute("Title") .. " is awake. Run home!")
 			end
 			local at = c.chase.position + guardHeight(c.biome)
 			c.position.Position = at

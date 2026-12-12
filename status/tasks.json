@@ -193,9 +193,9 @@
     "title": "Design 5 guard robots",
     "group": "Robots",
     "owner": "Claude",
-    "status": "in_progress",
-    "note": "Look at the Guards tab",
-    "updated": "2026-12-13T03:16:36+08:00"
+    "status": "done",
+    "note": "All 5 in the game. Save to Roblox",
+    "updated": "2026-12-13T03:22:15+08:00"
   },
   {
     "id": "allow-saving",
@@ -275,8 +275,8 @@
     "group": "Robots",
     "owner": "You + Claude",
     "status": "in_progress",
-    "note": "37 of 56 in the game. Next: Turbo and Laser",
-    "updated": "2026-12-13T03:18:43+08:00"
+    "note": "45 of 56 modelled. Look at Turbo and Laser",
+    "updated": "2026-12-13T03:23:34+08:00"
   },
   {
     "id": "cores-new",

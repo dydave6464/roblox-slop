@@ -646,5 +646,120 @@ def chargehog(r):
     return m
 
 
+# ---------------------------------------------------------------- Turbo, second group
+def sharkjet(r):
+    m = Moves("Swim", 1.3, (0, 6.0))
+    m.body(lambda t: mv([(Z, 6 * S(t)), (Y, 5 * S(t, 1, .2))], (0, 0, .7 + .25 * S(t, 1, .3))), (0, .8, 2.0))
+    m.add("tail", tagged("tail"), (0, -1.5, 2.0), lambda t: mv([(Z, 15 * S(t, 1, -.18))]))
+    m.add("fluke", tagged("fluke"), (0, -3.0, 2.05), lambda t: mv([(Z, 22 * S(t, 1, -.32))]), "tail")
+    m.add("jaw", tagged("jaw"), (0, 1.6, 1.6), lambda t: mv([(X, -11 * up(S(t, 1, .1)))]))
+    m.sliding = {"jaw"}
+    for s in (-1, 1):
+        m.add(f"fin{s}", tagged(f"fin{s}"), (s * .95, .6, 1.75), lambda t, s=s: mv([(Y, s * 9 * S(t, 1, .3))]))
+    return m
+
+
+def prowl(r, m, hips, reach, lift, phases, duty):
+    """Four legs of a cat. hips: front and back as (hip, knee, foot) on the right side."""
+    for s in (-1, 1):
+        for n, (hip, knee, foot) in hips.items():
+            k = f"{n}{s}"
+            m.leg(k, tagged(k), tagged(k + "_low"), *[(s * p[0], p[1], p[2]) for p in (hip, knee, foot)], path(reach, lift, phases[n, s], duty), sole=tagged(k + "_foot"))
+
+
+def cheetorque(r):
+    reach, duty = .95, .4
+    m = Moves("Walk", .8, (0, 2 * reach / duty))
+    m.body(lambda t: mv([(X, 4 * S(t, 1, .1))], (0, 0, -.42 + .14 * S(t, 1, .3))), (0, 0, 2.9))
+    prowl(r, m, {"front": ((.55, 1.35, 2.7), (.6, 1.15, 1.45), (.6, 1.4, .2)), "back": ((.52, -1.45, 2.85), (.6, -1.2, 1.55), (.6, -1.7, .2))},
+          reach, .7, {("front", -1): 0, ("front", 1): .14, ("back", -1): .5, ("back", 1): .64}, duty)
+    m.add("neck", tagged("neck"), (0, 1.6, 3.2), lambda t: mv([(X, -5 * S(t, 1, .1))]))
+    m.add("head", tagged("head"), (0, 2.25, 4.05), lambda t: mv([(X, 4 * S(t, 1, .25))]), "neck")
+    for i in range(3):
+        m.add(f"tail{i}", tagged(f"tail{i}"), r.path[i], lambda t, i=i: mv([(X, 8 * S(t, 1, -i * .15)), (Z, 9 * S(t, 1, .3 - i * .15))]), f"tail{i - 1}" if i else "body")
+    return m
+
+
+def rotorhawk(r):
+    m = Moves("Fly", 1.2)
+    m.body(lambda t: mv([(Y, 5 * S(t)), (X, 3 * S(t, 1, .25))], (0, 0, 1.0 + .25 * S(t, 2))), (0, 0, 3.2))
+    for s in (-1, 1):
+        m.add(f"wing{s}", tagged(f"wing{s}"), (s * .85, .25, 3.55), lambda t, s=s: mv([(Y, -s * 6 * S(t, 2, .2))]))
+        m.add(f"rotor{s}", tagged(f"rotor{s}"), (s * 3.05, .45, 3.9), spin(Z, 3 * s), f"wing{s}")
+        m.add(f"foot{s}", tagged(f"foot{s}"), (s * .4, .1, 2.4), lambda t, s=s: mv([(X, -8 + 9 * S(t, 1, .25 * s))]))
+    m.add("tailrotor", tagged("tailrotor"), (.34, -2.3, 3.52), spin(X, 3))
+    m.add("head", tagged("head"), (0, 1.0, 3.8), lambda t: mv([(Z, 14 * S(t)), (Y, -4 * S(t))]))
+    return m
+
+
+def dunebuggle(r):
+    m = Moves("Roll", 1.8, (0, 2 * pi * .98 * 2))
+    # It bounces over the sand; the wheels stay on the ground
+    m.body(lambda t: mv([(X, 2 * S(t, 2)), (Y, 1.5 * S(t, 1))], (0, 0, .06 * S(t, 4))), (0, 0, 1.2))
+    m.add("head", tagged("head"), (0, 1.5, 1.7), lambda t: mv([(X, -4 * S(t, 2, .1)), (Z, 6 * S(t, 1))]))
+    for s in (-1, 1):
+        for y, q, n in ((1.35, .85, -2), (-1.35, .98, -2)):
+            m.add(f"wheel{s}{y}", tagged(f"wheel{s}{y}"), (s * 1.55, y, q), spin(X, n), None)
+    return m
+
+
+# ---------------------------------------------------------------- Laser, second group
+def lazerpent(r):
+    m = Moves("Slither", 1.7, (0, 2.8))
+    m.body(lambda t: mv([(Z, 6 * S(t))]), (0, 2.2, .8))
+    for k in range(5, -1, -1):
+        m.add(f"tail{k}", tagged(f"tail{k}"), r.path[k + 1], lambda t, k=k: mv([(Z, 15 * S(t, 1, (k - 6) * .13))]), f"tail{k + 1}" if k < 5 else "body")
+    m.add("neck", tagged("neck"), (0, 2.6, 1.75), lambda t: mv([(Z, -8 * S(t)), (X, 5 * S(t, 2, .1))]))
+    m.add("head", tagged("head"), (0, 2.6, 3.1), lambda t: mv([(Z, -8 * S(t, 1, -.05)), (X, -5 * S(t, 2, .1))]), "neck")
+    m.add("jaw", tagged("jaw"), (0, 2.4, 3.1), lambda t: mv([(X, -13 * up(S(t, 1, .1)))]), "head")
+    m.sliding = {"jaw"}
+    return m
+
+
+def raybit(r):
+    m = Moves("Hop", 1.0, (0, 4.6))
+    high = 1.7
+    j = jump(high)
+    air = lambda t: j(t)[0] / high
+    m.body(lambda t: mv([(X, 8 * S(t, 1, -.28) * min(1, 3 * air(t)) - 3 * j(t)[1])], (0, 0, j(t)[0] - .3 * j(t)[1])), (0, -.3, 2.0))
+    back = lambda t: V((0, -1.0 * air(t), max(0, j(t)[0] - .6 * air(t) ** .5)))
+    front = lambda t: V((0, .25 * air(t), j(t)[0] * 1.1))
+    for s in (-1, 1):
+        m.leg(f"hind{s}", tagged(f"hind{s}"), tagged(f"hind{s}_low"), (s * .95, -.75, 1.75), (s * 1.5, .25, 1.75), (s * 1.35, -.7, .2), back, sole=tagged(f"hind{s}_foot"))
+        m.leg(f"front{s}", tagged(f"front{s}"), tagged(f"front{s}_low"), (s * .6, .75, 1.55), (s * .78, 1.35, 1.0), (s * .7, 1.15, .18), front, sole=tagged(f"front{s}_foot"))
+        # The ears fold back in the air
+        m.add(f"ear{s}", tagged(f"ear{s}"), (s * .38, .85, 4.15), lambda t, s=s: mv([(X, 20 * air(t)), (Y, s * 4 * S(t, 2))]), "head")
+    m.add("head", tagged("head"), (0, .7, 3.1), lambda t: mv([(X, -5 * air(t))]))
+    m.add("tail", tagged("tail"), (0, -1.5, 2.35), lambda t: mv([(X, 10 * S(t, 2))]))
+    return m
+
+
+def photonray(r):
+    m = Moves("Swim", 2.0, (0, 5.0))
+    m.body(lambda t: mv([(X, 3 * S(t, 1, .3))], (0, 0, 1.1 + .3 * S(t, 1, -.05))), (0, 0, 2.2))
+    # The beat runs out to the tips of the wings
+    for s in (-1, 1):
+        m.add(f"wing{s}", tagged(f"wing{s}"), (s * .9, -.1, 2.2), lambda t, s=s: mv([(Y, -s * 17 * S(t, 1, .25))]))
+        m.add(f"tip{s}", tagged(f"tip{s}"), (s * 2.4, -.275, 2.28), lambda t, s=s: mv([(Y, -s * 20 * S(t, 1, .1))]), f"wing{s}")
+    for i in range(3):
+        m.add(f"tail{i}", tagged(f"tail{i}"), r.path[i], lambda t, i=i: mv([(X, 6 * S(t, 1, -i * .15)), (Z, 7 * S(t, 1, .25 - i * .15))]), f"tail{i - 1}" if i else "body")
+    return m
+
+
+def prowlaser(r):
+    reach = .85
+    m = Moves("Walk", 1.7, (0, 2 * reach / .6))
+    m.body(lambda t: mv([(X, 1.5 * S(t, 2)), (Z, 2 * S(t))], (0, 0, -.4 + .06 * S(t, 2, .1))), (0, 0, 3.2))
+    prowl(r, m, {"front": ((.72, 1.5, 2.95), (.82, 1.2, 1.6), (.8, 1.55, .22)), "back": ((.68, -1.75, 3.05), (.8, -1.35, 1.7), (.78, -2.0, .22))},
+          reach, .55, {("front", -1): 0, ("front", 1): .5, ("back", -1): .75, ("back", 1): .25}, .6)
+    m.add("neck", tagged("neck"), (0, 1.9, 3.35), lambda t: mv([(X, -6 + 3 * S(t, 2, .3)), (Z, 5 * S(t))]))
+    m.add("head", tagged("head"), (0, 2.75, 3.85), lambda t: mv([(X, 5 - 3 * S(t, 2, .25)), (Z, 12 * S(t, 1, .1))]), "neck")
+    m.add("jaw", tagged("jaw"), (0, 3.3, 3.5), lambda t: mv([(X, -10 * up(S(t, 1, .2)))]), "head")
+    m.sliding = {"jaw"}
+    for i in range(3):
+        m.add(f"tail{i}", tagged(f"tail{i}"), r.path[i], lambda t, i=i: mv([(Z, 13 * S(t, 1, -i * .16)), (X, 4 * S(t, 2, -i * .16))]), f"tail{i - 1}" if i else "body")
+    return m
+
+
 # ---------------------------------------------------------------- Events
 from motion_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam, titanling  # noqa: E402,F401

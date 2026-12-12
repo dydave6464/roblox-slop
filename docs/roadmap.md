@@ -23,7 +23,8 @@ The 24 robots have joints and pass `robots/build/check_motion.py`.
 
 ### 2. The other 32 robots
 Names are approved. Model 26 for the old rarities first, then 6 for the new ones.
-Scrap, Wind-Up and Battery are modelled (13 new robots); 19 to go, from Turbo up.
+Scrap to Laser are modelled; 13 of the new robots are in the game, 8 (Turbo, Laser) wait for
+the user's approval. 11 to go: Fusion, Starcore and the 3 new rarities.
 Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 `motion.py`, 0 problems in `check_motion.py`, at most 5,000 triangles.
 
@@ -88,7 +89,7 @@ fail if a rarity in `Config` has no effect.
 ### 8. Before publishing
 - Servers of at most 6 players (now 60), because there are 6 lands.
 - Play with 2 real players and on a phone. Neither has been tried.
-- Real guard models instead of simple shapes.
+- (done 2026-12-13) Real guard models instead of simple shapes.
 - A game name that isn't taken.
 - If anything random is ever sold for Robux, Roblox's rules for paid random items apply:
   show the chances and check `PolicyService`.

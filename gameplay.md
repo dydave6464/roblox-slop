@@ -90,7 +90,7 @@ Why these numbers:
 - One guard sleeps at the far end of each biome. It wakes 2.5 seconds after a
   core is grabbed and chases that player until they reach home.
 - Guards are at least 50% taller than the tallest robot **found in their own world**.
-  Simple shapes for now.
+  Real robot models (`guards/`): asleep until a core is grabbed, then red eyes.
 - **Getting caught:** the player stays where they are, and the core goes back to
   where it was found. The same happens if they die while carrying it.
 
@@ -153,7 +153,7 @@ Details: `docs/superpowers/specs/2026-12-13-events-design.md`. **[numbers to tes
 | Meteor Shower | Meteordillo (armadillo) | Extra cores, better chance of the rarer ones |
 | Titan Attack | Titanling (small Titan), always | Rarity of your strongest team robot, at most Fusion |
 
-**Tiers of event cores [waiting for a yes]**, next to the normal rarity. The number is the income bonus.
+**Tiers of event cores [approved]**, next to the normal rarity. The number is the income bonus.
 
 | | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 |---|---|---|---|---|

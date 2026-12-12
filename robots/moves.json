@@ -41,5 +41,13 @@
  "glimmerbat": "Fly",
  "goldoink": "Walk",
  "meteordillo": "Roll",
- "titanling": "Walk"
+ "titanling": "Walk",
+ "sharkjet": "Swim",
+ "cheetorque": "Walk",
+ "rotorhawk": "Fly",
+ "dunebuggle": "Roll",
+ "lazerpent": "Slither",
+ "raybit": "Hop",
+ "photonray": "Swim",
+ "prowlaser": "Walk"
 }

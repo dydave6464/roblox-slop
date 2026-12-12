@@ -713,6 +713,98 @@
     "height_studs": 6
   },
   {
+    "id": "sharkjet",
+    "name": "Sharkjet",
+    "rarity": "turbo",
+    "biome": "Desert",
+    "concept": "A shark with two jet engines that hunts above the sand.",
+    "silhouette": "Long shark with a tall fin and a jet engine under each side fin.",
+    "body": "Smooth grey-blue body with a pale belly and gills.",
+    "head": "Pointed nose, angry eyes and two rows of teeth.",
+    "arms": "Two side fins that each carry a jet engine.",
+    "legs": "None, it swims in the air.",
+    "features": [
+      "Two jet engines with blue flames",
+      "Jaw that snaps",
+      "Tail that swings from side to side"
+    ],
+    "colors": {
+      "primary": "#5b83a8",
+      "secondary": "#e3ebf0",
+      "glow": "#3fd0ff"
+    },
+    "height_studs": 4.4
+  },
+  {
+    "id": "cheetorque",
+    "name": "Cheetorque",
+    "rarity": "turbo",
+    "biome": "Desert",
+    "concept": "A cheetah with a race engine where its heart should be.",
+    "silhouette": "Slim cat at full speed with a long tail and two exhaust pipes.",
+    "body": "Slim spotted body with an air intake in the chest.",
+    "head": "Small round head with tear marks and glowing eyes.",
+    "arms": "None.",
+    "legs": "Four long legs with glowing ankles.",
+    "features": [
+      "Runs, it never walks",
+      "Two exhaust pipes",
+      "Glowing air intake"
+    ],
+    "colors": {
+      "primary": "#f0a232",
+      "secondary": "#39404c",
+      "glow": "#49d6ff"
+    },
+    "height_studs": 5.6
+  },
+  {
+    "id": "rotorhawk",
+    "name": "Rotorhawk",
+    "rarity": "turbo",
+    "biome": "Snow",
+    "concept": "A hawk that swapped its feathers for helicopter blades.",
+    "silhouette": "Hawk with a big round rotor on each wing and a small one on its tail.",
+    "body": "Strong body with a pale feathered chest.",
+    "head": "White head with a hooked beak and a pilot headset.",
+    "arms": "Two wings with a rotor at each end.",
+    "legs": "Two feet with sharp claws.",
+    "features": [
+      "Two spinning rotors",
+      "Tail rotor",
+      "Pilot headset"
+    ],
+    "colors": {
+      "primary": "#a04b34",
+      "secondary": "#e4cfa2",
+      "glow": "#5fe0ff"
+    },
+    "height_studs": 4.4
+  },
+  {
+    "id": "dunebuggle",
+    "name": "Dunebuggle",
+    "rarity": "turbo",
+    "biome": "Desert",
+    "concept": "A beetle that rebuilt itself into a desert racer.",
+    "silhouette": "Round beetle shell on four big tyres with a roll cage.",
+    "body": "Shiny spotted shell on a dark frame with an engine at the back.",
+    "head": "Wide head with a horn, two pincers and headlight eyes.",
+    "arms": "None.",
+    "legs": "Four big wheels.",
+    "features": [
+      "Four big tyres",
+      "Horn and pincers",
+      "Three lamps on its roof"
+    ],
+    "colors": {
+      "primary": "#e0562e",
+      "secondary": "#4a505c",
+      "glow": "#8ff0ff"
+    },
+    "height_studs": 5.0
+  },
+  {
     "id": "prismoth",
     "name": "Prismoth",
     "rarity": "laser",
@@ -757,6 +849,98 @@
       "glow": "#ff2e63"
     },
     "height_studs": 8.5
+  },
+  {
+    "id": "lazerpent",
+    "name": "Lazerpent",
+    "rarity": "laser",
+    "biome": "Volcano",
+    "concept": "A snake of dark crystal with light between its scales.",
+    "silhouette": "Long snake of crystal pieces with glowing spikes along its back.",
+    "body": "Seven crystal pieces joined by balls of light.",
+    "head": "Flat sharp head with one wide glowing eye.",
+    "arms": "None.",
+    "legs": "None, it slithers.",
+    "features": [
+      "Light between every piece",
+      "Glowing spikes",
+      "One wide eye like a visor"
+    ],
+    "colors": {
+      "primary": "#43265c",
+      "secondary": "#8d45b5",
+      "glow": "#ff3db5"
+    },
+    "height_studs": 4.3
+  },
+  {
+    "id": "raybit",
+    "name": "Raybit",
+    "rarity": "laser",
+    "biome": "Snow",
+    "concept": "A fast little rabbit that aims its ears before it jumps.",
+    "silhouette": "Round rabbit with two very long ears that end in crystals.",
+    "body": "Round white body with a crystal in its chest.",
+    "head": "Round head with big eyes, whiskers and two front teeth.",
+    "arms": "Two small front legs.",
+    "legs": "Two strong folded back legs.",
+    "features": [
+      "Ears with laser crystals",
+      "Tail like a burst of light",
+      "Crystal heart"
+    ],
+    "colors": {
+      "primary": "#f1ecf8",
+      "secondary": "#7d62e8",
+      "glow": "#ff4d8d"
+    },
+    "height_studs": 7.0
+  },
+  {
+    "id": "photonray",
+    "name": "Photonray",
+    "rarity": "laser",
+    "biome": "Snow",
+    "concept": "A manta ray that swims through the night on wings of light.",
+    "silhouette": "Very wide flat ray with pointed wings and a long thin tail.",
+    "body": "Flat dark blue body with crystals along its back.",
+    "head": "Two horns at the front and eyes on the sides.",
+    "arms": "Two wide wings that bend twice.",
+    "legs": "None, it swims in the air.",
+    "features": [
+      "Wings outlined in light",
+      "Long tail with a crystal",
+      "Glowing gills"
+    ],
+    "colors": {
+      "primary": "#26376b",
+      "secondary": "#5577e0",
+      "glow": "#ff5ec8"
+    },
+    "height_studs": 1.8
+  },
+  {
+    "id": "prowlaser",
+    "name": "Prowlaser",
+    "rarity": "laser",
+    "biome": "Volcano",
+    "concept": "A black panther that hunts without a sound and sees in every colour.",
+    "silhouette": "Low black cat with glowing spikes along its back.",
+    "body": "Sharp-edged black body with armour plates and lines of light.",
+    "head": "Square head with pointed ears and one glowing visor.",
+    "arms": "None.",
+    "legs": "Four strong legs with claws of light.",
+    "features": [
+      "Glowing visor",
+      "Crystals along its back",
+      "Claws of light"
+    ],
+    "colors": {
+      "primary": "#23242f",
+      "secondary": "#5a2c4e",
+      "glow": "#ff2e5f"
+    },
+    "height_studs": 5.7
   },
   {
     "id": "glaciostag",

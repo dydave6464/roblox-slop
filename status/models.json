@@ -223,8 +223,8 @@
   },
   "thunderam": {
     "status": "done",
-    "triangles": 5102,
-    "updated": "2026-12-13T03:17:23+08:00",
+    "triangles": 4874,
+    "updated": "2026-12-13T03:19:26+08:00",
     "note": ""
   },
   "frostusk": {
@@ -255,6 +255,54 @@
     "status": "done",
     "triangles": 3256,
     "updated": "2026-12-13T03:16:19+08:00",
+    "note": ""
+  },
+  "sharkjet": {
+    "status": "done",
+    "triangles": 2348,
+    "updated": "2026-12-13T03:22:59+08:00",
+    "note": ""
+  },
+  "cheetorque": {
+    "status": "done",
+    "triangles": 4912,
+    "updated": "2026-12-13T03:23:00+08:00",
+    "note": ""
+  },
+  "rotorhawk": {
+    "status": "done",
+    "triangles": 3732,
+    "updated": "2026-12-13T03:23:28+08:00",
+    "note": ""
+  },
+  "dunebuggle": {
+    "status": "done",
+    "triangles": 5010,
+    "updated": "2026-12-13T03:23:29+08:00",
+    "note": ""
+  },
+  "lazerpent": {
+    "status": "done",
+    "triangles": 1442,
+    "updated": "2026-12-13T03:23:03+08:00",
+    "note": ""
+  },
+  "raybit": {
+    "status": "done",
+    "triangles": 4112,
+    "updated": "2026-12-13T03:23:04+08:00",
+    "note": ""
+  },
+  "photonray": {
+    "status": "done",
+    "triangles": 1812,
+    "updated": "2026-12-13T03:23:05+08:00",
+    "note": ""
+  },
+  "prowlaser": {
+    "status": "done",
+    "triangles": 1956,
+    "updated": "2026-12-13T03:23:06+08:00",
     "note": ""
   }
 }

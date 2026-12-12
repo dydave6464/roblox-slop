@@ -183,5 +183,35 @@
     "operation": "1c3df8be-0fae-426d-8f45-8ec0ec367ed2",
     "assetId": "86087129339876",
     "moderation": "Approved"
+  },
+  "thunderam": {
+    "operation": "80092230-676f-4c2f-b18f-f17fd616da92",
+    "assetId": "118303723588986",
+    "moderation": "Approved"
+  },
+  "frostusk": {
+    "operation": "f42499d1-f71d-43f2-ac20-636871ac2386",
+    "assetId": "127015756856214",
+    "moderation": "Approved"
+  },
+  "glimmerbat": {
+    "operation": "986907c4-72df-4cd8-97f6-06307e497f13",
+    "assetId": "119245857674867",
+    "moderation": "Approved"
+  },
+  "goldoink": {
+    "operation": "2a00044d-c675-4219-9f42-92fb01444f14",
+    "assetId": "119061634175287",
+    "moderation": "Approved"
+  },
+  "meteordillo": {
+    "operation": "121e0ba6-4559-465b-92cf-6a2e29197a94",
+    "assetId": "124999356068466",
+    "moderation": "Approved"
+  },
+  "titanling": {
+    "operation": "9a3a26f3-9337-4b1a-bcbf-32190f572e8a",
+    "assetId": "101172813012683",
+    "moderation": "Approved"
   }
 }
