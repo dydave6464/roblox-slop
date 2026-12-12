@@ -991,6 +991,75 @@
     "height_studs": 9
   },
   {
+    "id": "reactosaur",
+    "name": "Reactosaur",
+    "rarity": "fusion",
+    "biome": "Volcano",
+    "concept": "A T-rex with a running reactor in its chest.",
+    "silhouette": "Heavy two-legged dinosaur with a big head, plates on its back and a long tail.",
+    "body": "Strong grey-blue body with a round glowing reactor in the chest.",
+    "head": "Huge square head with rows of teeth.",
+    "arms": "Two tiny arms that are always moving.",
+    "legs": "Two thick legs with three claws.",
+    "features": [
+      "Reactor in its chest",
+      "Back plates with glowing tips",
+      "Jaw that roars"
+    ],
+    "colors": {
+      "primary": "#3f4d61",
+      "secondary": "#8468d4",
+      "glow": "#b56bff"
+    },
+    "height_studs": 9.0
+  },
+  {
+    "id": "krakenium",
+    "name": "Krakenium",
+    "rarity": "fusion",
+    "biome": "Volcano",
+    "concept": "A kraken from a sea of plasma, with a ring of energy round its head.",
+    "silhouette": "Tall round head with eight long curling arms.",
+    "body": "Big dark purple head with pale spots and two side fins.",
+    "head": "Two large angry eyes above a small beak.",
+    "arms": "Eight arms with glowing suckers.",
+    "legs": "None, it swims in the air.",
+    "features": [
+      "Eight arms that push it up",
+      "Floating ring with six lights",
+      "Glowing suckers"
+    ],
+    "colors": {
+      "primary": "#4d2f80",
+      "secondary": "#cdbff0",
+      "glow": "#c77dff"
+    },
+    "height_studs": 9.2
+  },
+  {
+    "id": "plasmastodon",
+    "name": "Plasmastodon",
+    "rarity": "fusion",
+    "biome": "Volcano",
+    "concept": "A mammoth from the ice age with tusks of pure plasma.",
+    "silhouette": "Massive woolly mammoth with a long trunk and two curved glowing tusks.",
+    "body": "Round brown body with a skirt of long pale hair.",
+    "head": "High head with a hair tuft, big ears and a trunk.",
+    "arms": "None.",
+    "legs": "Four legs like pillars with glowing rings.",
+    "features": [
+      "Tusks of plasma",
+      "Plates that float above its back",
+      "Trunk that swings as it walks"
+    ],
+    "colors": {
+      "primary": "#75584a",
+      "secondary": "#e3d3b8",
+      "glow": "#cf6bff"
+    },
+    "height_studs": 8.7
+  },
+  {
     "id": "novawyrm",
     "name": "Novawyrm",
     "rarity": "starcore",
@@ -1036,6 +1105,52 @@
       "glow": "#7df9ff"
     },
     "height_studs": 10
+  },
+  {
+    "id": "cosmowhale",
+    "name": "Cosmowhale",
+    "rarity": "starcore",
+    "biome": "Volcano",
+    "concept": "A whale so big that planets started to circle round it.",
+    "silhouette": "Huge calm whale with a golden ring of planets around it.",
+    "body": "Deep blue back full of stars and a white belly with golden lines.",
+    "head": "Wide smooth head with small kind eyes.",
+    "arms": "Two wide fins outlined in light.",
+    "legs": "None, it swims through space.",
+    "features": [
+      "Three planets that circle round it",
+      "A star above its blowhole",
+      "Stars all over its back"
+    ],
+    "colors": {
+      "primary": "#232b66",
+      "secondary": "#f0b429",
+      "glow": "#ffe45c"
+    },
+    "height_studs": 6.2
+  },
+  {
+    "id": "supernovix",
+    "name": "Supernovix",
+    "rarity": "starcore",
+    "biome": "Volcano",
+    "concept": "A phoenix born from an exploding star.",
+    "silhouette": "Bird with wide burning wings, three long tail feathers and a golden ring behind it.",
+    "body": "Red body with a real star as its heart.",
+    "head": "Small proud head with a crown of light.",
+    "arms": "Two wide wings of red, gold and light.",
+    "legs": "Two golden claws.",
+    "features": [
+      "Star heart",
+      "Golden ring that turns behind it",
+      "Three long tail feathers"
+    ],
+    "colors": {
+      "primary": "#d4431f",
+      "secondary": "#f7b32b",
+      "glow": "#fff0a0"
+    },
+    "height_studs": 8.5
   },
   {
     "id": "thunderam",

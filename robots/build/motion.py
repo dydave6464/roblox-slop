@@ -761,5 +761,87 @@ def prowlaser(r):
     return m
 
 
+# ---------------------------------------------------------------- Fusion, second group
+def reactosaur(r):
+    reach, duty = 1.1, .55
+    m = Moves("Walk", 1.7, (0, 2 * reach / duty))
+    m.body(lambda t: mv([(Y, 3 * S(t)), (X, 2 * S(t, 2)), (Z, 3 * S(t, 1, .25))], (0, 0, -.35 + .14 * S(t, 2, .1))), (0, -.2, 4.5))
+    for s in (-1, 1):
+        n = f"leg{s}"
+        m.leg(n, tagged(n), tagged(n + "_low"), (s * 1.15, -.2, 4.5), (s * 1.35, .85, 2.7), (s * 1.3, -.25, .5), path(reach, .9, 0 if s > 0 else .5, duty), sole=tagged(n + "_foot"))
+        m.add(f"arm{s}", tagged(f"arm{s}"), (s * 1.0, 2.2, 5.6), lambda t, s=s: mv([(X, 4 + 7 * S(t, 2, .1 * s))]))
+    m.add("neck", tagged("neck"), (0, 2.2, 6.3), lambda t: mv([(X, -4 * S(t, 2, .1)), (Z, -4 * S(t, 1, .25))]))
+    m.add("head", tagged("head"), (0, 2.75, 7.45), lambda t: mv([(X, 4 * S(t, 2, .2)), (Z, 7 * S(t, 1, .1))]), "neck")
+    m.add("jaw", tagged("jaw"), (0, 2.9, 7.05), lambda t: mv([(X, -15 * up(S(t, 1, .1)))]), "head")
+    m.sliding = {"jaw"}
+    for i in range(3):
+        m.add(f"tail{i}", tagged(f"tail{i}"), r.path[i], lambda t, i=i: mv([(Z, 8 * S(t, 1, -.1 - i * .12)), (X, 2 * S(t, 2, -i * .1))]), f"tail{i - 1}" if i else "body")
+    return m
+
+
+def krakenium(r):
+    m = Moves("Swim", 2.4, (0, 3.0))
+    # The arms close and push it up, then open again
+    m.body(lambda t: mv([(X, 3 * S(t, 1, .2)), (Y, 2 * S(t))], (0, 0, .7 + .55 * S(t, 1, -.15))), (0, 0, 5.6))
+    m.parts["ring"] = (tagged("ring"), "body", V((0, 0, 6.7)), spin(Z, 1))
+    m.sliding = {"ring"}
+    for i, (hip, knee, d) in enumerate(r.path):
+        ax = V((-d.y, d.x, 0))
+        m.add(f"arm{i}", tagged(f"arm{i}"), hip, lambda t, ax=ax, i=i: mv([(ax, -(4 + 15 * S(t, 1, .03 * (i % 2))))]))
+        m.add(f"tip{i}", tagged(f"tip{i}"), knee, lambda t, ax=ax, i=i: mv([(ax, -17 * S(t, 1, -.18 + .03 * (i % 2)))]), f"arm{i}")
+    return m
+
+
+def plasmastodon(r):
+    reach = .8
+    m = Moves("Walk", 2.2, (0, 2 * reach / .6))
+    m.body(lambda t: mv([(Y, 1.5 * S(t)), (X, 1 * S(t, 2))], (0, 0, -.3 + .07 * S(t, 2, .1))), (0, -.5, 4.8))
+    prowl(r, m, {"front": ((1.15, 1.15, 4.2), (1.25, 1.29, 2.2), (1.25, 1.15, .4)), "back": ((1.15, -2.0, 4.2), (1.25, -2.18, 2.2), (1.25, -2.0, .4))},
+          reach, .6, {("front", -1): 0, ("front", 1): .5, ("back", -1): .75, ("back", 1): .25}, .6)
+    # The plates float above its back
+    m.add("plates", tagged("plates"), r.middle, lambda t: mv([], (0, 0, .14 + .14 * S(t, 1, .2))))
+    m.sliding = {"plates"}
+    m.add("head", tagged("head"), (0, 1.9, 6.1), lambda t: mv([(X, 3 * S(t, 2, .2)), (Z, 5 * S(t))]))
+    for s in (-1, 1):
+        m.add(f"ear{s}", tagged(f"ear{s}"), (s * 1.15, 2.4, 6.6), lambda t, s=s: mv([(Z, -s * (9 + 9 * S(t, 2)))]), "head")
+    for i in range(4):
+        m.add(f"trunk{i}", tagged(f"trunk{i}"), r.path[i], lambda t, i=i: mv([(X, 5 * S(t, 1, -i * .1)), (Y, 5 * S(t, 1, .25 - i * .1))]), f"trunk{i - 1}" if i else "head")
+    m.add("tail", tagged("tail"), (0, -3.0, 5.2), lambda t: mv([(Y, 13 * S(t, 2))]))
+    return m
+
+
+# ---------------------------------------------------------------- Starcore, second group
+def cosmowhale(r):
+    m = Moves("Swim", 3.0, (0, 6.0))
+    m.body(lambda t: mv([(X, 4 * S(t, 1, .25))], (0, 0, .5 + .5 * S(t))), (0, .6, 4.2))
+    # Planets circle round it
+    m.parts["halo"] = (tagged("halo"), "body", r.middle, spin(r.axis, 1))
+    m.sliding = {"halo"}
+    for s in (-1, 1):
+        m.add(f"fin{s}", tagged(f"fin{s}"), r.path[0] + V((s * 1.75, 3.1, -.85)), lambda t, s=s: mv([(Y, s * 16 * S(t, 1, .1))]))
+    m.add("tail0", tagged("tail0"), r.path[0], lambda t: mv([(X, 9 * S(t, 1, .05))]))
+    m.add("tail1", tagged("tail1"), r.path[1], lambda t: mv([(X, 15 * S(t, 1, -.1))]), "tail0")
+    return m
+
+
+def supernovix(r):
+    c = V((0, 0, 5.4))
+    m = Moves("Fly", 1.8)
+    m.body(lambda t: mv([(X, 3 * S(t, 1, .1))], (0, 0, .5 + .45 * S(t, 1, -.1))), c)
+    for s in (-1, 1):
+        sh = c + V((s * .85, -.1, .75)); el = sh + V((s * 1.9, -.25, 1.0))
+        m.add(f"wing{s}", tagged(f"wing{s}"), sh, lambda t, s=s: mv([(Y, -s * 19 * S(t, 1, .25))]))
+        m.add(f"tip{s}", tagged(f"tip{s}"), el, lambda t, s=s: mv([(Y, -s * 17 * S(t, 1, .1))]), f"wing{s}")
+        m.add(f"claw{s}", tagged(f"claw{s}"), c + V((s * .42, .1, -1.35)), lambda t, s=s: mv([(X, -9 + 8 * S(t, 1, .2 * s))]))
+    m.add("neck", tagged("neck"), c + V((0, .25, 1.1)), lambda t: mv([(X, -4 * S(t, 1, .2)), (Z, 6 * S(t))]))
+    m.add("head", tagged("head"), c + V((0, .75, 2.25)), lambda t: mv([(X, 5 * S(t, 1, .1)), (Z, 9 * S(t, 1, -.08))]), "neck")
+    m.parts["halo"] = (tagged("halo"), "body", r.middle, spin(Y, 1))
+    for i in range(3):
+        a = r.path[i]; x = i - 1; b = a + V((x * .55, -.9, -1.2))
+        m.add(f"tail{i}", tagged(f"tail{i}"), a, lambda t, i=i: mv([(X, 7 * S(t, 1, -.1)), (Y, 4 * S(t, 1, .1 * i))]))
+        m.add(f"plume{i}", tagged(f"plume{i}"), b, lambda t, i=i: mv([(X, 12 * S(t, 1, -.25)), (Y, 6 * S(t, 1, .1 * i - .1))]), f"tail{i}")
+    return m
+
+
 # ---------------------------------------------------------------- Events
 from motion_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam, titanling  # noqa: E402,F401

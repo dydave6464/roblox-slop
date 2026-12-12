@@ -23,8 +23,9 @@ The 24 robots have joints and pass `robots/build/check_motion.py`.
 
 ### 2. The other 32 robots
 Names are approved. Model 26 for the old rarities first, then 6 for the new ones.
-Scrap to Laser are modelled; 13 of the new robots are in the game, 8 (Turbo, Laser) wait for
-the user's approval. 11 to go: Fusion, Starcore and the 3 new rarities.
+Scrap to Starcore are modelled. 13 of the new robots are in the game, 8 (Turbo, Laser) are
+uploaded and wait for a turn in Studio, 5 (Fusion, Starcore) wait for the user's approval.
+6 to go: the 3 new rarities.
 Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 `motion.py`, 0 problems in `check_motion.py`, at most 5,000 triangles.
 

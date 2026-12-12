@@ -304,5 +304,35 @@
     "triangles": 1956,
     "updated": "2026-12-13T03:23:06+08:00",
     "note": ""
+  },
+  "reactosaur": {
+    "status": "done",
+    "triangles": 4208,
+    "updated": "2026-12-13T03:34:54+08:00",
+    "note": ""
+  },
+  "krakenium": {
+    "status": "done",
+    "triangles": 4750,
+    "updated": "2026-12-13T03:34:55+08:00",
+    "note": ""
+  },
+  "plasmastodon": {
+    "status": "done",
+    "triangles": 4570,
+    "updated": "2026-12-13T03:34:56+08:00",
+    "note": ""
+  },
+  "cosmowhale": {
+    "status": "done",
+    "triangles": 3732,
+    "updated": "2026-12-13T03:34:57+08:00",
+    "note": ""
+  },
+  "supernovix": {
+    "status": "done",
+    "triangles": 4066,
+    "updated": "2026-12-13T03:34:57+08:00",
+    "note": ""
   }
 }
