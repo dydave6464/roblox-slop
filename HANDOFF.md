@@ -16,10 +16,12 @@ _Last updated: 2026-12-13_
 - **Cores Galaxy, Black Hole, Infinity:** uploaded on 2026-12-13, ids in
   `cores/roblox_assets.json`. Don't upload them again. Not in the place, `Config` or
   `rarities.json` yet: they have no robots until World 4.
-- **37 robots are in the game** with their movements: all of Scrap, Wind-Up and Battery.
-  Checked in Studio: the 13 new ones walk the right way on a land and their feet don't
-  slide. Not checked by hand: getting a new one out of a core. The 8 new Turbo
-  and Laser robots are modelled, not approved or uploaded yet. 11 to go after those. The display is wider now (`map/display_layout.json`). The user must save the place.
+- **50 robots are in the game** with their movements: every robot of the 7 old rarities.
+  Checked in Studio: all walk the right way on a land, 60 frames a second on this Mac.
+  6 to go, the giants of the 3 new rarities, which can only be found from World 4.
+- **Before publishing:** take the robot display by the spawn away. The game copies the
+  robots from `workspace.RobotDisplay`, so first move them to hidden storage and change
+  `Main`, `tools/build_robots.py` and the admin panel's list.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
 - The user saved the place with the bigger lands and roaming on 2026-12-13.

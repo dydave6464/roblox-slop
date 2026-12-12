@@ -23,7 +23,7 @@ test]** the idea is approved, the numbers are a first version and may change.
 ### Robots and rarities
 - Plugging in a core gives a random robot of that core's rarity. The core never
   shows which robot is inside.
-- **[approved]** 56 robots in 10 rarities. 37 robots in 7 rarities are in the game.
+- **[approved]** 56 robots in 10 rarities. 50 robots in 7 rarities are in the game.
 - **[approved]** The rarer the robot, the bigger. The heights above 20 studs are for the
   new rarities; the first 7 rarities keep their size.
 - **[approved]** Robots keep their full size everywhere: roaming at home, in the team and in fights.
@@ -33,10 +33,10 @@ test]** the idea is approved, the numbers are a first version and may change.
 | Scrap | 10 | 10 | 11 | 1 | 5 | in game |
 | Wind-Up | 9 | 9 | 14 | 3 | 12 | in game |
 | Battery | 9 | 9 | 13 | 10 | 30 | in game |
-| Turbo | 3 | 7 | 14 | 30 | 75 | in game |
-| Laser | 2 | 6 | 17 | 100 | 200 | in game |
-| Fusion | 2 | 5 | 19 | 400 | 600 | in game |
-| Starcore | 2 | 4 | 20 | 2,000 | 2,000 | in game |
+| Turbo | 7 | 7 | 14 | 30 | 75 | in game |
+| Laser | 6 | 6 | 17 | 100 | 200 | in game |
+| Fusion | 5 | 5 | 19 | 400 | 600 | in game |
+| Starcore | 4 | 4 | 20 | 2,000 | 2,000 | in game |
 | Galaxy | 0 | 2 | 26 | 10,000 | 6,000 | approved |
 | Black Hole | 0 | 2 | 33 | 50,000 | 20,000 | approved |
 | Infinity | 0 | 2 | 40 | 250,000 | 60,000 | approved |

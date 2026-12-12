@@ -1,11 +1,11 @@
 {
-  "note": "Robot display, right of the spawn. x = right, y = forward from the back of the base. size = along x, along y. Robots stand in columns of 5, in the order of robots/robots.json without the event robots, weakest rarity nearest the spawn, facing it. Room for 40. It can grow to the right (x), not towards the lands.",
+  "note": "Robot display, right of the spawn. x = right, y = forward from the back of the base. size = along x, along y. Robots stand in columns of 5, in the order of robots/robots.json without the event robots, weakest rarity nearest the spawn, facing it. Room for 50. The display is only for building the game: before publishing, move the robots to hidden storage (Main copies them from here). It can grow to the right (x), not towards the lands.",
   "center": [
-    154,
+    180,
     715
   ],
   "size": [
-    218,
+    270,
     140
   ],
   "top_above_base": 0.2,
@@ -14,7 +14,7 @@
     63,
     663
   ],
-  "columns": 8,
+  "columns": 10,
   "rows": 5,
   "robot_scale": 2
 }

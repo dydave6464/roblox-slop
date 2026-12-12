@@ -23,9 +23,7 @@ The 24 robots have joints and pass `robots/build/check_motion.py`.
 
 ### 2. The other 32 robots
 Names are approved. Model 26 for the old rarities first, then 6 for the new ones.
-Scrap to Starcore are modelled. 13 of the new robots are in the game, 8 (Turbo, Laser) are
-uploaded and wait for a turn in Studio, 5 (Fusion, Starcore) wait for the user's approval.
-6 to go: the 3 new rarities.
+50 robots are in the game, every one of the 7 old rarities. 6 to go: the 3 new rarities.
 Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 `motion.py`, 0 problems in `check_motion.py`, at most 5,000 triangles.
 
@@ -89,6 +87,7 @@ fail if a rarity in `Config` has no effect.
 
 ### 8. Before publishing
 - Servers of at most 6 players (now 60), because there are 6 lands.
+- Take the robot display away and keep the robots in hidden storage (see `HANDOFF.md`).
 - Play with 2 real players and on a phone. Neither has been tried.
 - (done 2026-12-13) Real guard models instead of simple shapes.
 - A game name that isn't taken.
