@@ -67,6 +67,43 @@ def charging_base(r):
     r.box("d", (0, 57, 19), (54, 3, 4)); r.cyl("s", (0, 55.8, 23), (0, 58.2, 23), 7, n=28); bolt(r, "g", (0, 58.6, 23), 2.2, 1)
 
 
+# The 200 x 200 land where robots roam. The entrance is at +Y.
+HOME = 200
+MACHINE = (0, 62)
+TEAM = [(-40, -64), (0, -64), (40, -64)]
+
+
+def charging_home(r):
+    """Everything except the ground, the machine (charging_dock) and the red team spots."""
+    e = HOME / 2 - 1
+    for c, s in (((0, -e), (200, 2)), ((-e, 0), (2, 196)), ((e, 0), (2, 196)), ((-70, e), (60, 2)), ((70, e), (60, 2))):
+        r.box("d", (*c, 3), (*s, 6), bev=0); r.box("g", (*c, 6.25), (s[0] if s[0] > 2 else 1, s[1] if s[1] > 2 else 1, .5), bev=0)
+    # A path from the gate round the machine, and a stage for the team
+    r.box("s", (0, 87, .08), (44, 26, .16), bev=0); r.cyl("s", (0, 62, 0), (0, 62, .16), 24, n=48)
+    r.ring("g", (0, 62, .18), 24, .4, n=56); r.box("s", (0, -64, .08), (126, 40, .16), bev=0)
+    for q in LR:
+        r.box("g", (0, -64 + q * 20, .12), (126, .8, .2), bev=0); r.box("g", (q * 63, -64, .12), (.8, 40, .2), bev=0)
+        r.box("g", (q * 22, 91.5, .12), (.8, 17, .2), bev=0)
+    for s in LR:
+        # Gate
+        r.box("d", (s * 38, 97, 14), (4, 4, 28)); r.box("g", (s * 38, 99.1, 14), (1, .3, 22), bev=0); r.ball("g", (s * 38, 97, 30), 2.4)
+        # Main batteries at the back
+        x = s * 36
+        r.cyl("d", (x, -91, 0), (x, -91, 3), 7.5, n=28); r.cyl("w", (x, -91, 3), (x, -91, 37), 6.8, n=28); r.cyl("s", (x, -91, 37), (x, -91, 40), 7.2, n=28); r.cyl("d", (x, -91, 40), (x, -91, 42.5), 3, n=18)
+        for i in range(5):
+            r.box("g", (x, -84.4, 7 + i * 6.3), (7.5, 1, 4.4), bev=0)
+        # Cable from the batteries along the wall, with a charging post and a small battery at each stop
+        r.tube("d", [(s * 43, -92, 1), (s * 88, -92, .9), (s * 95, -86, .9), (s * 95, 80, .9)], .9, 8)
+        for y in (-44, 4, 52):
+            b = V((s * 95.5, y, 0)); k = V((-s, 0, 0)); up = V((0, 0, 1))
+            r.cyl("d", b, b + up * 1.6, 2.6, n=18); r.tube("w", [b, b + up * 11, b + k * 2 + up * 15, b + k * 6 + up * 17], [1.3, 1.1, 1, .8], 10); r.ball("g", b + k * 6.8 + up * 17, 1.4)
+        for y in (-20, 28):
+            for d, h in ((-3.6, 7), (0, 9.5), (3.6, 7)):
+                b = V((s * 95, y + d, 0)); r.cyl("w", b, b + V((0, 0, h)), 1.7, n=16); r.cyl("g", b + V((0, 0, h * .55)), b + V((0, 0, h * .55 + 1.4)), 1.78, n=16); r.cyl("s", b + V((0, 0, h)), b + V((0, 0, h + .9)), 1.2, n=14)
+    r.box("s", (0, -95, 28), (60, 3, 15)); bolt(r, "g", (0, -93, 28), 3, 1)
+    r.box("d", (0, 97, 27), (74, 4, 5)); r.cyl("s", (0, 95.6, 32), (0, 98.4, 32), 9, n=32); bolt(r, "g", (0, 98.9, 32), 2.8, 1)
+
+
 def charging_station(r):
     floor(r, "p"); charging_base(r)
     for x, y in SLOTS:

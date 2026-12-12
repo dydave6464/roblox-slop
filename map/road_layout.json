@@ -4,8 +4,8 @@
   "sections": [
     {
       "name": "Base",
-      "length": 460,
-      "width": 320,
+      "length": 700,
+      "width": 480,
       "color": [
         150,
         150,
@@ -63,5 +63,5 @@
       ]
     }
   ],
-  "spawn_from_back": 430
+  "spawn_from_back": 670
 }

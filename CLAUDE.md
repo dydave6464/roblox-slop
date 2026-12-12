@@ -24,29 +24,37 @@ Use the Superpowers skills for all development here:
 - If either has no tools, say so and help fix the connection. Don't pretend a
   change was made or tested.
 
-## Two Studio windows
+## One Studio window
 
-**At most 2 at once.** The Mac has 16 GB of memory, and Blender and several chats use
-it too. Quit Blender when nobody needs it. Never open a third Studio.
+The user wants **one** Roblox Studio, with the real place open. Never open a second one:
+two windows of the same place can overwrite each other.
 
-| Window | What is open | Who uses it |
-|---|---|---|
-| **Main** | The real place | One chat at a time. The only place to build or save |
-| **Test** | A copy on this Mac: `sandbox/test.rbxl` | Any other chat, for trying scripts and playtests |
+- **Chats take turns.** Before building, syncing or pressing Play, message the other chats
+  and wait until it is free. Tell them when you are done.
+- Never press Play or Stop while another chat is using Studio.
+- Look up the Studio id again after Studio restarts (`list_roblox_studios`).
+- Only the user saves to Roblox or publishes.
 
-- **Never open the real place in both windows.** Without Team Create, the last one
-  saved overwrites the other.
-- **Make the copy** from Main with File > Save to File As, into `sandbox/` (Git
-  ignores it). Make a new copy when it is out of date. Throw away what is built in it.
-- **Pick the window by its id**, never by its position in the list. Run
-  `list_roblox_studios`, pass that `studio_id` to every Studio tool, and look the id up
-  again after Studio restarts. For our own tools:
-  `ROBLOX_STUDIO=<id> ... tools/studio.py test`. Without it they use the real place, and
-  stop if it is open twice.
-- **Saving players' progress can't be tested in the copy.** Use Main for that.
-- **Before using Main,** message the other chats and wait until it is free. Tell them
-  when you are done. Never press Play or Stop in a window another chat is using.
-- Only the user publishes or saves Main to Roblox.
+## Money and balance
+
+For **every** change that affects gameplay or money (income, cores, robots, levels, events,
+speed, spaces, guards, rewards, anything sold for Robux), look at the whole game's upgrade
+costs before calling the design finished:
+
+1. **Work out the extra money:** how much more or less players earn, early, in the middle and
+   late.
+2. **Check every price** in `gameplay.md` and `src/shared/Config.luau`: speed, robot levels,
+   spaces, and the planned prices of worlds 2 to 6. Also guard power and world gates, if
+   the change affects power or speed.
+3. **Measure it:** `python3 tools/economy.py` compares the game before and after. Add the new
+   feature to it first. It only plays World 1 and knows no teams, so work out the rest by
+   hand, and say so.
+4. **Change the prices that no longer fit,** in the same piece of work. Leaving a price as it
+   is needs a reason too.
+5. **Write it down** in `gameplay.md`: the new numbers, why, and how much faster or slower
+   players get.
+
+Players' saves must not lose money, robots or upgrades because of a new price.
 
 ## Rules
 

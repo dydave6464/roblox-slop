@@ -14,16 +14,16 @@ The order of the work, for every agent on this project. Rules and numbers:
 
 ## Steps
 
-### 1. Robots that really move
+### 1. Robots that really move (done 2026-12-13)
 The 24 robots have joints and pass `robots/build/check_motion.py`.
 - **Gate:** the user approves the movements and the upload.
-- Upload them, play the same movement in the game, remove the floating (`Idle.luau`,
-  `RobotIdle.client.luau`).
+- Upload them, play the same movement in the game, remove the floating (now `Motion.luau`
+  and `RobotMotion.client.luau`).
 - Done when: 24 robots move in a playtest, also seen from far away.
 
 ### 2. The other 32 robots
 Names are approved. Model 26 for the old rarities first, then 6 for the new ones.
-The 4 Scrap robots are modelled and wait for the user's approval; 28 to go.
+Scrap, Wind-Up and Battery are modelled (13 new robots); 19 to go, from Turbo up.
 Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 `motion.py`, 0 problems in `check_motion.py`, at most 5,000 triangles.
 
@@ -42,13 +42,9 @@ Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 
 - **Gate:** the user approves the pictures and the upload.
 
-### 3. Roaming
-- **Gate:** the user approves the design, `docs/superpowers/specs/2026-12-13-roaming-design.md`.
-- Keep in mind: 5 robots earn at the start, up to 12 with bought spaces; 3 fight. Land is 120 x
-  120 studs and the tallest robots will be 40. Robots shouldn't push or trap players. Move
-  them on each player's device, not on the server. Old saves must still load.
-- Must be finished **before** robots of the 3 new rarities go into the game: they don't
-  fit on a 24 x 24 dock.
+### 3. Roaming: done
+In the game, with lands of 200 x 200. Still to do before robots of the 3 new rarities: play
+with a real 40-stud robot, and check the team spots (40 studs apart).
 
 ### 4. Money has a use: done
 Robot levels are in the game (`Config.LevelBonus`, `Config.LevelSeconds`, `Session:levelUp`).

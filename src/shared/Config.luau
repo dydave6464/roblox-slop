@@ -28,7 +28,9 @@ return {
 	LevelBonus = 0.25,
 	LevelSeconds = { 300, 600, 1200, 2400 },
 
-	Docks = 5,
+	-- Spaces for earning robots: how many a land starts with, and one price per extra space
+	StartSpaces = 5,
+	SpacePrices = { 500, 2500, 10000, 50000, 250000, 1000000, 5000000 },
 
 	-- Which cores appear in each biome. A bigger number is more common.
 	Biomes = {

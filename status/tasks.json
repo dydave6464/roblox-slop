@@ -238,9 +238,9 @@
     "title": "Idle animation for robots",
     "group": "Robots",
     "owner": "Claude",
-    "status": "in_progress",
-    "note": "4 robots reworked. Look at the Movement tab",
-    "updated": "2026-12-13T02:42:54+08:00"
+    "status": "done",
+    "note": "24 robots move in the game. Save to Roblox",
+    "updated": "2026-12-13T03:00:59+08:00"
   },
   {
     "id": "team",
@@ -275,8 +275,8 @@
     "group": "Robots",
     "owner": "You + Claude",
     "status": "in_progress",
-    "note": "4 Scrap robots ready to look at, 28 to go",
-    "updated": "2026-12-13T02:53:36+08:00"
+    "note": "37 of 56 modelled. Look at Wind-Up and Battery",
+    "updated": "2026-12-13T03:06:01+08:00"
   },
   {
     "id": "cores-new",

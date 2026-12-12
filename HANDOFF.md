@@ -8,30 +8,63 @@ _Last updated: 2026-12-13_
 
 ## Waiting for the user
 
-- **Look at the Movement tab** (http://127.0.0.1:8777/#moves) and say which
-  movements are good. Nothing of it is uploaded or in the game yet.
-  Reworked on the user's request: Novawyrm (head, jaw and whole body move),
-  Springhopper (slim back legs outside the body), Prickleplug (arms swing outwards)
-  and Prismoth (no display pole).
 - Pick a game name. "Steal a Robot" is taken.
 - Say which of the suggestions in `gameplay.md` to build.
-- **Upload the 3 new cores?** Models can't be deleted from Roblox, and only the user can
-  archive them, in the Creator Dashboard. Not needed until World 4.
 - Save in Studio with **File > Save to Roblox** (not Publish).
 
 - The order of the work and the list of 32 new robots are in `docs/roadmap.md`.
-- **Cores Galaxy, Black Hole, Infinity:** models in `cores/`, approved by the user.
-  Their effects are ready and were tried on stand-in shapes. Not uploaded, not in
-  `Config` or `rarities.json`.
+- **Cores Galaxy, Black Hole, Infinity:** uploaded on 2026-12-13, ids in
+  `cores/roblox_assets.json`. Don't upload them again. Not in the place, `Config` or
+  `rarities.json` yet: they have no robots until World 4.
+- **13 new robots** are modelled with movements: 4 Scrap (the user approved them), 4
+  Wind-Up and 5 Battery (not approved yet). Not uploaded, not in the game. 19 to go.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
-- **Roaming:** designed with the user on 2026-12-13. Read the spec
-  `docs/superpowers/specs/2026-12-13-roaming-design.md` (not committed) and say yes or what
-  to change. Nothing is built. The movements must be approved first.
+- **Save in Studio** (File > Save to Roblox): the bigger lands and roaming are in the open
+  place but not saved yet.
+- **Prices:** the speed prices of worlds 2 to 6 now assume 12 earning robots and events.
+  Work them out again if the maximum of 12 changes.
+
+- **Events:** the user approved the ideas on 2026-12-13: 5 small events (every 10 minutes)
+  and an hourly Titan Attack; robots from event cores keep their look and extra income.
+  Design approved: `docs/superpowers/specs/2026-12-13-events-design.md` (not committed).
+  Added later and waiting for a yes: a core movement per event and 6 event robots.
+  Nothing is built; after that yes, the next step is the build plan. It touches `Session`, `Config` and
+  `Main`, as roaming does, so agree who goes first.
+- **Prices with events:** decided on 2026-12-13, see "Money and events" in `gameplay.md`.
+  `Config.SpacePrices` still has the old last 3 prices: change them, `tests/spaces.spec.luau`
+  and the roaming spec when events are built. `tools/economy.py` compares the game with and
+  without events (World 1 only; it knows no teams).
+- **Found by the simulation:** a new core only appears after one is plugged in. Once nobody
+  wants the cores on the road, it stays the same. Events help a little. Not decided.
 
 ## Working in the game
 
-Cores, docks, random robots, income, speed shop, saving, guards, 5 biomes with
+**Roaming and bigger lands**, built and played in Studio on 2026-12-13: 6 lands of 200 x
+200, one charging machine near the gate, team spots in a row at the back, robots that walk
+around, level up and add to team on the robot next to you, buying space 6, sending a robot
+back, a new robot from the machine, the list on a full station (cancel and replace), and
+all of it kept after a restart. 108 tests pass. 72 of the biggest robots in 6 lands: 50
+frames a second on the Mac (59 without them).
+- Spec: `docs/superpowers/specs/2026-12-13-roaming-design.md`. Robots keep their full size
+  and take 1 space each, giants too. A robot without a step for 10 seconds walks through
+  the others (`Roam.luau`).
+- Lands: `map/land_layout.json` and `tools/build_lands.py` (safe to run again). Land 1 and 4
+  are now nearest to the road. `plots/roblox/place_station.luau` and `docs/base-layout.svg`
+  show the old 120 x 120 land.
+- Walking happens on each player's device (`RobotRoam`), so players can see a robot in
+  different places. Buttons and the list: `RobotMenu`. The server checks every request.
+- Not checked: the list on a phone or with a controller, two players, a real 40-stud robot,
+  and walking away from the machine while the list is open.
+- Screenshots don't show the button bubbles (ProximityPrompts), even when they are there.
+
+**Robots that really move (2026-12-13):** the 24 robots are uploaded with moving parts
+(`robots/roblox/assets.json`; never upload these again) and built into the place. The
+floating is gone. Checked in Studio: all 24 move on display at 60 frames a second, on docks,
+in the team and in a fight; a resting robot stands still; plugging in and replacing still
+work. 106 tests pass. Not checked: phones, two players.
+
+Cores, random robots, income, speed shop, saving, guards, 5 biomes with
 walls, team spots, team fights, guards 30 to 40 studs tall.
 
 Checked by playing in Studio on 2026-12-13: adding to the team, winning in the
@@ -55,10 +88,8 @@ team robot back to a free dock by hand (only in tests).
 
 ## Next steps
 
-1. After approval of the movements: upload the 24 rebuilt robots (permanent, so ask
-   first), give the game the same movement, and remove the floating
-   (`src/shared/Idle.luau`, `src/client/RobotIdle.client.luau`). Until then robots
-   in the game still float. The models in the game are the older, one-piece ones.
+1. Bigger lands, then roaming (the roaming chat does this). Roaming moves a robot by setting
+   its `Home` attribute, and `Moving` = false makes it rest.
 2. Design 5 real guard robots, show them on the live page, then upload.
 3. Before publishing: set the maximum players of a server to 6 (now 60).
 
@@ -87,6 +118,11 @@ not only in Blender.
 - **Robots:** shapes in `robots/build/designs.py`, moving parts and movements in
   `robots/build/motion.py`. Rebuild:
   `blender -b --factory-startup --python robots/build/build.py -- [ids]`.
+- **Robots in the game:** after a change to a robot, run `robots/build/export_roblox.py -- <ids>`,
+  upload `robots/roblox/<id>.glb` once (permanent, so ask first), then
+  `tools/build_robots.py <ids>`. A change to the movement only needs the export and
+  `build_robots.py`, not an upload. `src/client/RobotMotion.client.luau` plays it, using
+  `src/shared/Motion.luau`.
 - **Uploads** are permanent. Every `roblox_assets.json` lists what is already
   uploaded; never upload those again.
 - **Live page:** `python3 -B dashboard/serve.py`.

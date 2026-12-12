@@ -13,8 +13,8 @@ test]** the idea is approved, the numbers are a first version and may change.
 
 1. Walk down the road into a biome and grab a Power Core.
 2. The guard wakes. Your team fights it while you run.
-3. Plug the core into a dock at home: it becomes a random robot.
-4. Choose for each robot: **earn** on a dock, or **fight** in the team.
+3. Plug the core into the charging machine at home: it becomes a random robot.
+4. Choose for each robot: **earn** by walking around at home, or **fight** in the team.
 5. Buy speed, build a stronger team, go to a further biome.
 6. **[approved]** Beat the last guard of a world to open the gate to the next world.
 
@@ -26,6 +26,7 @@ test]** the idea is approved, the numbers are a first version and may change.
 - **[approved]** 56 robots in 10 rarities. 24 robots in 7 rarities are in the game.
 - **[approved]** The rarer the robot, the bigger. The heights above 20 studs are for the
   new rarities; the first 7 rarities keep their size.
+- **[approved]** Robots keep their full size everywhere: roaming at home, in the team and in fights.
 
 | Rarity | Robots now | Robots in the end | Tallest, studs | Income per second | Team power | |
 |---|---|---|---|---|---|---|
@@ -42,10 +43,11 @@ test]** the idea is approved, the numbers are a first version and may change.
 
 - **Movement [approved]:** robots move by type instead of floating: walk, crawl, roll,
   slither, hop, fly, swim or spin. Shown on the live page first, then the game.
-- **Roaming [approved, not built]** (`docs/superpowers/specs/2026-12-13-roaming-design.md`)**:** robots walk, swim or slither around the land
-  instead of standing on docks, and the docks go away. A land starts with space for 5
-  earning robots; players buy more, up to about 12 **[numbers to test]**. On a full land
-  the player chooses which robot a new one replaces.
+- **Roaming [in game]:** robots walk around the land in their own way and earn money. Next
+  to their owner they stop and show "Add to team" and "Level up". Players walk through them.
+- **Spaces [in game, numbers to test]:** 5 at the start, up to 12. Spaces 6 to 12 cost $500,
+  $2.5K, $10K, $50K, $250K, $1M and $5M, at the charging machine. On a full land the player
+  chooses which robot a new one replaces. Every robot takes 1 space, giants too.
 - **Core effects [in game]:** each core has its own light, particles and movement in its
   glow colour, bigger for rarer cores. A carried core shows less and has no beam.
 
@@ -93,9 +95,9 @@ Why these numbers:
   where it was found. The same happens if they die while carrying it.
 
 ### Team and fights
-- Each land has 3 team spots (red pads). Hold a button on a docked robot to add it
-  to the team, or on a team robot to send it back. A full team swaps out its
-  weakest robot. **Team robots earn nothing.**
+- Each land has 3 team spots (red pads) in a row at the back. Hold a button on a walking
+  robot to add it to the team, or on a team robot to send it back. A full team swaps out
+  its weakest robot. **Team robots earn nothing.**
 - A fight takes 3 seconds at most, and the player keeps running.
 - Team power at least the guard's: the guard is knocked out, so a safe walk home.
   Weaker: it holds the guard back for a part of the 3 seconds, then the chase starts.
@@ -103,35 +105,76 @@ Why these numbers:
 
 ### Robot levels [in game]
 - 5 levels. Each one adds 25% of the first income and power, so level 5 is twice level 1.
-- Hold the second button at a dock (R on a keyboard). Stars on the name tag show the level.
+- Hold the second button next to a robot (R on a keyboard). Stars on the name tag show the level.
 - The price is 5, 10, 20 and 40 minutes of the robot's first income. Scrap: $300 to
   $2,400. Starcore: $600K to $4.8M.
 - A robot keeps its level in the team and in the save. Replacing a robot loses its level,
   and the button says so.
 
 ### Land and base
-- 6 lands of 120 x 120 studs, 3 on each side of an 80-stud walkway, open towards
-  it (`docs/base-layout.svg`). Design: Charging Station (`plots/`).
-- 5 docks each. Plugging into a full dock replaces the robot there; the button
-  says so and must be held longer.
+- 6 lands of 200 x 200 studs, 3 on each side of an 80-stud walkway, open towards it
+  (`plots/renders/charging-home-top.png`). Design: Charging Station (`plots/`).
+- One charging machine near the entrance turns cores into robots.
 - Players start in an open area between the lands and the road.
 
 ### Money, speed and saving
 - **Speed shop:** start at 16, +2 per upgrade, 15 upgrades, top speed 46, $25 to
   $18,000 ($47,639 for all of them). Dying does not lose speed.
 - **More speed [numbers to test]:** each new world adds 3 upgrades of +2. About 5 to 13
-  minutes of income each in worlds 3 to 6, with 5 docks full of that world's best robots.
+  minutes of income each in worlds 3 to 6, with 12 spaces full of that world's best robots
+  and the extra income from events.
 
 | World | Top speed | Prices |
 |---|---|---|
-| 2 | 52 | 500K, 1M, 2M |
-| 3 | 58 | 3M, 5M, 8M |
-| 4 | 64 | 15M, 25M, 40M |
-| 5 | 70 | 75M, 125M, 200M |
-| 6 | 76 | 375M, 625M, 1B |
+| 2 | 52 | 1.5M, 3M, 6M |
+| 3 | 58 | 9M, 15M, 24M |
+| 4 | 64 | 45M, 75M, 120M |
+| 5 | 70 | 225M, 375M, 600M |
+| 6 | 76 | 1.1B, 1.9B, 3B |
 
-- **Saving:** money, speed, docked robots and the team are kept. A carried core is
+- **Saving:** money, speed, robots, spaces and the team are kept. A carried core is
   not. Testing in Studio uses separate saves from the real game.
+
+### Events [approved, not built]
+Details: `docs/superpowers/specs/2026-12-13-events-design.md`. **[numbers to test]**
+- A small event every 10 minutes for 3 minutes: Thunderstorm, Deep Freeze, Power Cut, Gold
+  Rush, Meteor Shower. Every hour a Titan Attack for 5 minutes.
+- Robots from event cores keep their look forever and earn more. No extra power.
+
+- **[waiting for a yes]** Each event has its own core movement and one robot that only comes from that event.
+  1 in 5 event cores gives it, a Titan core always. It has the rarity of its core, so it changes no prices.
+
+| Event | Look | Income | Event robot | Also |
+|---|---|---|---|---|
+| Thunderstorm | Charged | x2 | Thunderam (ram) | Lightning changes cores |
+| Deep Freeze | Frozen | x1.5 | Frostusk (walrus) | Guards run 20% slower |
+| Power Cut | Neon | x1.5 | Glimmerbat (bat) | Guards wake after 5 seconds |
+| Gold Rush | Golden | x2.5 | Goldoink (piggy bank) | Only 2 golden cores per biome |
+| Meteor Shower | Molten | x2 | Meteordillo (armadillo) | Extra cores, better chance of the rarer ones |
+| Titan Attack | Titan | x3 | Titanling (small Titan) | Rarity of your strongest team robot, at most Fusion |
+
+- Later: weekend and holiday events.
+
+### Money and events [approved, not built]
+Prices follow the money events bring in. Measured with `tools/economy.py`. **[numbers to test]**
+- **Levels:** the price is multiplied by the event income too. Level 2 of a Scrap robot costs
+  $300, of a Golden one $750. A level pays itself back in the same time as now. The other
+  side: an event robot meant for the team costs more to level up, for the same power.
+- **Spaces:** $500, $2,500, $10K, $50K, $300K, $1.5M, $7.5M. The last 3 were $250K, $1M, $5M.
+- **Speed, World 1:** unchanged. Everyone has bought it before events matter.
+- **Speed, worlds 2 to 6:** 3 times the first plan, because a land now holds 12 earning robots
+  instead of 5 (x2.4) and event robots add about 25%. The table above has the new prices.
+
+World 1, a simulated player who never rests:
+
+| | No events, old prices | Events and new prices, playing alone | The same, busy server |
+|---|---|---|---|
+| All 12 spaces after | 5.8 hours | 4.6 hours | 5.2 hours |
+| Income per second after 5 hours | $15,100 | $23,800 | $20,500 |
+| After 20 hours | $39,300 | $46,600 | $44,300 |
+
+So events still make players faster, most of all in the middle of the game. That is meant:
+it is the reward for joining in. Real players are slower than these times.
 
 ## Suggested, not approved yet
 
@@ -142,7 +185,7 @@ Best first.
 2. **Robot Index:** a collection book with a reward for each full rarity.
 3. **Promise against bad luck:** after many cores without the rarest one, the next is
    certain. A Starcore in the Volcano takes 100 cores on average.
-4. **Offline earnings:** docks earn a little while the player is away.
+4. **Offline earnings:** robots earn a little while the player is away.
 
 ## Still to decide
 

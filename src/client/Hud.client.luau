@@ -57,7 +57,7 @@ local function update()
 	if player:GetAttribute("Speed") == nil then
 		hint.Text = "Loading your save..."
 	else
-		hint.Text = carrying and "Carry the core to your land and plug it into a dock" or ""
+		hint.Text = carrying and "Carry the core to your land and plug it into the charging machine" or ""
 	end
 
 	local speed, price = player:GetAttribute("Speed") or 16, player:GetAttribute("SpeedPrice")
@@ -69,10 +69,10 @@ local function update()
 	for _, prompt in CollectionService:GetTagged("CorePrompt") do
 		prompt.Enabled = land ~= nil and not carrying
 	end
-	for _, prompt in CollectionService:GetTagged("DockPrompt") do
+	for _, prompt in CollectionService:GetTagged("PlugPrompt") do
 		prompt.Enabled = carrying ~= nil and prompt:GetAttribute("LandId") == land
 	end
-	for _, tag in { "ToTeamPrompt", "TeamPrompt", "LevelPrompt" } do
+	for _, tag in { "TeamPrompt", "SpacePrompt" } do
 		for _, prompt in CollectionService:GetTagged(tag) do
 			prompt.Enabled = not carrying and prompt:GetAttribute("LandId") == land and prompt:GetAttribute("Filled") == true
 		end
@@ -85,10 +85,10 @@ local function update()
 	end
 end
 
-for _, name in { "Carrying", "LandId", "Money", "Income", "Power", "Speed", "SpeedPrice" } do
+for _, name in { "Carrying", "LandId", "Money", "Income", "Power", "Speed", "SpeedPrice", "SpacePrice" } do
 	player:GetAttributeChangedSignal(name):Connect(update)
 end
-for _, tag in { "CorePrompt", "DockPrompt", "ToTeamPrompt", "TeamPrompt", "LevelPrompt", "GuardLabel" } do
+for _, tag in { "CorePrompt", "PlugPrompt", "SpacePrompt", "TeamPrompt", "GuardLabel" } do
 	CollectionService:GetInstanceAddedSignal(tag):Connect(update)
 end
 update()

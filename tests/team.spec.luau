@@ -1,4 +1,4 @@
-return function(Config, Session, Chase, _Store, Idle)
+return function(Config, Session, Chase, _Store, Motion)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
@@ -114,7 +114,7 @@ return function(Config, Session, Chase, _Store, Idle)
 		{ "fighting robots jump at the guard without sinking", function()
 			local far = 0
 			for i = 0, 600 do
-				local cf = Idle.offset("fight", i / 60)
+				local cf = Motion.fight(i / 60)
 				assert(cf.Y >= 0, "sank")
 				far = math.min(far, cf.Z)
 			end

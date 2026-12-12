@@ -33,10 +33,24 @@ function Session.new(config, robots, landIds)
 		rarityOf = rarityOf,
 		freeLands = table.clone(landIds),
 		waiting = {},
-		players = {}, -- player -> { land, carrying, money, upgrades, docks, team, dockLevels, teamLevels }
+		players = {}, -- player -> { land, carrying, money, upgrades, spaces, docks, team, dockLevels, teamLevels }
 		teams = {}, -- land id -> its player's team: { team spot -> robot id }
 		docks = {}, -- land id -> its player's docks: { slot id -> robot id }
 	}, Session)
+end
+
+-- A saved number of spaces, put right if it is missing or wrong. Never hides a robot.
+function Session:_spaces(saved, docks)
+	local start = self.config.StartSpaces
+	local spaces = tonumber(saved) or start
+	if spaces ~= spaces then -- not a number
+		spaces = start
+	end
+	spaces = math.clamp(math.floor(spaces), start, start + #self.config.SpacePrices)
+	for slot in docks do
+		spaces = math.max(spaces, slot)
+	end
+	return spaces
 end
 
 function Session:_giveLand(player)
@@ -75,6 +89,7 @@ function Session:addPlayer(player, saved)
 	self.players[player] = {
 		money = saved.money or 0,
 		upgrades = math.min(saved.upgrades or 0, #self.config.SpeedPrices),
+		spaces = self:_spaces(saved.spaces, docks),
 		docks = docks,
 		team = team,
 		dockLevels = levels(saved.dockLevels, docks),
@@ -100,6 +115,7 @@ function Session:export(player)
 	return {
 		money = p.money,
 		upgrades = p.upgrades,
+		spaces = p.spaces,
 		docks = copy(p.docks),
 		team = copy(p.team),
 		dockLevels = copy(p.dockLevels),
@@ -201,6 +217,38 @@ function Session:_mover(player, land)
 	return p and p.land == land and not p.carrying and p or nil
 end
 
+function Session:spacesOf(player)
+	return self.players[player].spaces
+end
+
+-- The first space without a robot, or nil on a full land
+function Session:freeSpace(player)
+	local p = self.players[player]
+	for slot = 1, p.spaces do
+		if not p.docks[slot] then
+			return slot
+		end
+	end
+	return nil
+end
+
+-- Price of the next space, or nil at the maximum
+function Session:spacePrice(player)
+	return self.config.SpacePrices[self.players[player].spaces - self.config.StartSpaces + 1]
+end
+
+-- Returns the new number of spaces, or nil if nothing was bought
+function Session:buySpace(player, land)
+	local p = self:_mover(player, land)
+	local price = p and self:spacePrice(player)
+	if not price or p.money < price then
+		return nil
+	end
+	p.money -= price
+	p.spaces += 1
+	return p.spaces
+end
+
 -- Moves a robot from a dock to the team. In a full team it swaps with the weakest robot.
 -- Returns the team spot, or nil if nothing moved.
 function Session:toTeam(player, land, slot)
@@ -228,14 +276,12 @@ function Session:toDock(player, land, spot)
 	if not p or not p.team[spot] then
 		return nil
 	end
-	for slot = 1, self.config.Docks do
-		if not p.docks[slot] then
-			p.docks[slot], p.team[spot] = p.team[spot], nil
-			p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], nil
-			return slot
-		end
+	local slot = self:freeSpace(player)
+	if slot then
+		p.docks[slot], p.team[spot] = p.team[spot], nil
+		p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], nil
 	end
-	return nil
+	return slot
 end
 
 -- Price of the next level of a docked robot, or nil if there is none
@@ -281,6 +327,9 @@ function Session:plug(player, land, slot, roll)
 	local p = self.players[player]
 	if not p or not p.carrying or p.land ~= land then
 		return nil
+	end
+	if type(slot) ~= "number" or slot % 1 ~= 0 or slot < 1 or slot > p.spaces then
+		return nil -- not one of the player's spaces
 	end
 	local choices = self.robots[p.carrying]
 	local robot = choices[math.floor(roll * #choices) + 1]

@@ -11,6 +11,7 @@ local short = require(Shared:WaitForChild("Short"))
 local Session = require(script.Parent:WaitForChild("Session"))
 local Chase = require(script.Parent:WaitForChild("Chase"))
 local Store = require(script.Parent:WaitForChild("Store"))
+local Roam = require(Shared:WaitForChild("Roam"))
 
 local REACH = 30 -- studs; a little more than the buttons allow, to forgive lag
 local HOVER = 2 -- how high cores float above the road
@@ -22,6 +23,10 @@ notify.Parent = Shared
 local buySpeed = Instance.new("RemoteEvent")
 buySpeed.Name = "BuySpeed"
 buySpeed.Parent = Shared
+-- Server to player: choose a robot to replace. Player to server: what they do with one robot.
+local robotAction = Instance.new("RemoteEvent")
+robotAction.Name = "RobotAction"
+robotAction.Parent = Shared
 
 -- The models on display are also the originals that get copied
 
@@ -47,8 +52,10 @@ for _, model in workspace.RobotDisplay:GetChildren() do
 	if model:IsA("Model") then
 		local id, rarity = model:GetAttribute("RobotId"), model:GetAttribute("Rarity")
 		robotModels[id] = model:Clone()
+		local _, size = model:GetBoundingBox()
+		robotModels[id]:SetAttribute("Radius", (size.X + size.Z) / 4)
 		model:SetAttribute("Home", model:GetPivot())
-		CollectionService:AddTag(model, "Robot") -- RobotIdle moves everything with this tag
+		CollectionService:AddTag(model, "Robot") -- RobotMotion moves everything with this tag
 		robotsByRarity[rarity] = robotsByRarity[rarity] or {}
 		table.insert(robotsByRarity[rarity], id)
 	end
@@ -80,6 +87,7 @@ local function publish(player)
 	player:SetAttribute("Power", session:powerOf(player))
 	player:SetAttribute("Speed", session:speedOf(player))
 	player:SetAttribute("SpeedPrice", session:speedPrice(player))
+	player:SetAttribute("SpacePrice", session:spacePrice(player))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		stats.Money.Value = session:money(player)
@@ -201,9 +209,13 @@ local function showFight(player, c)
 	local guard = guardHome(c.biome)
 	c.fighters = Instance.new("Folder")
 	c.fighters.Name = "Fighters"
+	local apart = 20
+	for _, robotId in session.teams[landId] do
+		apart = math.max(apart, 2 * robotModels[robotId]:GetAttribute("Radius") + 2)
+	end
 	for spot, robotId in session.teams[landId] do
 		local robot = robotModels[robotId]:Clone()
-		local place = guard + Vector3.new((spot - 2) * 20, 0, 24)
+		local place = guard + Vector3.new((spot - 2) * apart, 0, 24)
 		robot:PivotTo(CFrame.lookAt(place, Vector3.new(guard.X, place.Y, guard.Z)))
 		robot:SetAttribute("Home", robot:GetPivot())
 		robot:SetAttribute("Style", "fight")
@@ -366,10 +378,16 @@ function spawnCore(biome, spot, rarity)
 	core.Parent = cores
 end
 
--- Docks
+-- Lands: the charging machine, the robots that walk around and the team
 
-local prompts = {} -- land id -> { slot id -> { plug, toTeam, levelUp } }
-local teamSpots = {} -- land id -> { team spot -> { part, prompt } }
+local frames = {} -- land id -> middle of its floor, looking at the entrance
+local machines = {} -- land id -> { part, plug, buy }
+local teamSpots = {} -- land id -> { team spot -> { part, prompt, frame } }
+for landId, land in lands do
+	local floor = land.Floor
+	local middle = floor.Position + Vector3.yAxis * floor.Size.Y / 2
+	frames[landId] = CFrame.lookAt(middle, middle + Vector3.new(-math.sign(middle.X), 0, 0))
+end
 
 local function nameOf(robotId)
 	return labels(robotModels[robotId]).name.Text
@@ -379,39 +397,52 @@ local function stars(level)
 	return string.rep("★", level)
 end
 
-local function placeRobot(land, name, robotId, frame, line, level)
-	local robot = robotModels[robotId]:Clone()
-	robot:PivotTo(frame)
-	local text = labels(robot).rarity
-	text.Text = text.Text .. "  " .. line .. (if level > 1 then "  " .. stars(level) else "")
-	robot.Name = name
-	robot:SetAttribute("Home", frame)
-	CollectionService:AddTag(robot, "Robot")
-	robot.Parent = land.Robots
+-- Adds the robot, or changes only its text if it is already there. A new robot without a
+-- place walks: every player's device moves it (RobotRoam), starting at "from" or anywhere.
+local function showRobot(land, name, robotId, level, line, place, from)
+	local robot = land.Robots:FindFirstChild(name)
+	if robot and robot:GetAttribute("RobotId") ~= robotId then
+		robot:Destroy()
+		robot = nil
+	end
+	local isNew = not robot
+	robot = robot or robotModels[robotId]:Clone()
+	robot:SetAttribute("Level", level)
+	labels(robot).rarity.Text = labels(robotModels[robotId]).rarity.Text .. "  " .. line .. (if level > 1 then "  " .. stars(level) else "")
+	if isNew then
+		robot.Name = name
+		robot:PivotTo(place or frames[land:GetAttribute("LandId")])
+		robot:SetAttribute("Home", place)
+		CollectionService:AddTag(robot, "Robot")
+		if not place then
+			robot:SetAttribute("From", from)
+			robot:SetAttribute("LandId", land:GetAttribute("LandId"))
+			robot:SetAttribute("LandFrame", frames[land:GetAttribute("LandId")])
+			CollectionService:AddTag(robot, "Roams")
+		end
+		robot.Parent = land.Robots
+	end
 end
 
--- Shows every robot of a land where the session says it is, and updates the buttons
-function renderLand(landId, teamIsAway)
-	local land = lands[landId]
-	land.Robots:ClearAllChildren()
-	for slotId, prompt in prompts[landId] do
-		local robotId = session:robotAt(landId, slotId)
-		prompt.toTeam:SetAttribute("Filled", robotId ~= nil)
+-- Shows every robot of a land where the session says it is, and updates the buttons.
+-- from: space -> where its new robot starts walking
+function renderLand(landId, teamIsAway, from)
+	local land, owner = lands[landId], session:ownerOf(landId)
+	local shown = {}
+	local spaces = if owner then session:spacesOf(owner) else 0
+	local used = 0
+	for slot = 1, spaces do
+		local robotId = session:robotAt(landId, slot)
 		if robotId then
-			local rarity = robotModels[robotId]:GetAttribute("Rarity")
-			local level = session:levelAt(landId, slotId)
-			local income, power = Session.strength(Config, rarity, level)
-			local loses = if level > 1 then " (you lose level " .. level .. ")" else ""
-			prompt.plug.ActionText, prompt.plug.HoldDuration = "Replace " .. nameOf(robotId) .. loses, 1.5
-			prompt.toTeam.ObjectText = nameOf(robotId) .. ", power " .. short(power)
-			local price = session:levelPrice(session:ownerOf(landId), landId, slotId)
-			prompt.levelUp:SetAttribute("Filled", price ~= nil)
-			prompt.levelUp.ObjectText = nameOf(robotId) .. " " .. stars(level)
-			prompt.levelUp.ActionText = price and "Level up for $" .. short(price) or ""
-			placeRobot(land, "Robot" .. slotId, robotId, land.Docks["Dock" .. slotId]:GetPivot() + Vector3.yAxis * 1.2, "+$" .. short(income) .. "/s", level)
-		else
-			prompt.plug.ActionText, prompt.plug.HoldDuration = "Plug in core", 0.4
-			prompt.levelUp:SetAttribute("Filled", false)
+			used += 1
+			local name, level = "Robot" .. slot, session:levelAt(landId, slot)
+			local income, power = Session.strength(Config, robotModels[robotId]:GetAttribute("Rarity"), level)
+			shown[name] = true
+			showRobot(land, name, robotId, level, "+$" .. short(income) .. "/s", nil, from and from[slot])
+			local robot, price = land.Robots[name], session:levelPrice(owner, landId, slot)
+			robot:SetAttribute("Slot", slot)
+			robot:SetAttribute("PowerText", short(power))
+			robot:SetAttribute("LevelPriceText", price and short(price))
 		end
 	end
 	for spot, place in teamSpots[landId] do
@@ -423,10 +454,24 @@ function renderLand(landId, teamIsAway)
 			if not teamIsAway then
 				local level = session:teamLevelAt(landId, spot)
 				local _, power = Session.strength(Config, robotModels[robotId]:GetAttribute("Rarity"), level)
-				placeRobot(land, "Team" .. spot, robotId, place.frame, "Power " .. short(power), level)
+				shown["Team" .. spot] = true
+				showRobot(land, "Team" .. spot, robotId, level, "Power " .. short(power), place.frame)
 			end
 		end
 	end
+	for _, robot in land.Robots:GetChildren() do
+		if not shown[robot.Name] then
+			robot:Destroy()
+		end
+	end
+
+	local machine = machines[landId]
+	machine.plug.ObjectText = string.format("Charging machine, %d of %d spaces used", used, spaces)
+	machine.plug.ActionText = if used < spaces then "Plug in core" else "Plug in and replace a robot"
+	local price = owner and session:spacePrice(owner)
+	machine.buy:SetAttribute("Filled", price ~= nil)
+	machine.buy.ObjectText = machine.plug.ObjectText
+	machine.buy.ActionText = price and string.format("Buy space %d for $%s", spaces + 1, short(price)) or ""
 end
 
 local function resetLand(landId)
@@ -434,21 +479,19 @@ local function resetLand(landId)
 	renderLand(landId)
 end
 
--- Three red pads in the middle of the land, facing the entrance
+-- The team's red pads, in a row at the back
 local function buildTeamSpots(landId, land)
-	local floor = land.Floor
-	local toWalkway = Vector3.new(-math.sign(floor.Position.X), 0, 0)
 	local folder = Instance.new("Folder")
 	folder.Name = "TeamSpots"
 	teamSpots[landId] = {}
 	for spot = 1, Config.TeamSize do
-		local top = floor.Position + Vector3.yAxis * floor.Size.Y / 2 + toWalkway * (60 - 24 * spot)
+		local place = frames[landId] * CFrame.new(Roam.Team[spot].X, 0, Roam.Team[spot].Y)
 		local part
 		for _, p in { { 20, 0.3, "ff3b5c", Enum.Material.Neon }, { 18.6, 0.4, "3a2430", Enum.Material.SmoothPlastic } } do
 			part = Instance.new("Part")
 			part.Name, part.Shape = "Spot" .. spot, Enum.PartType.Cylinder
 			part.Size = Vector3.new(p[2], p[1], p[1])
-			part.CFrame = CFrame.new(top + Vector3.yAxis * p[2] / 2) * CFrame.Angles(0, 0, math.rad(90))
+			part.CFrame = CFrame.new(place.Position + Vector3.yAxis * p[2] / 2) * CFrame.Angles(0, 0, math.rad(90))
 			part.Color, part.Material = Color3.fromHex(p[3]), p[4]
 			part.Anchored = true
 			part.Parent = folder
@@ -456,23 +499,57 @@ local function buildTeamSpots(landId, land)
 		local gui = floatingText(UDim2.fromScale(12, 4), 150, { "TEAM " .. spot, "empty" })
 		gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
 		gui.Parent = part
-		local prompt = addPrompt(part, "TeamPrompt", "", "Send to a dock", 0.4, 14)
+		local prompt = addPrompt(part, "TeamPrompt", "", "Send back to walk and earn", 0.4, 14)
 		prompt:SetAttribute("LandId", landId)
-		local base = top + Vector3.yAxis * 0.4
-		teamSpots[landId][spot] = { part = part, prompt = prompt, frame = CFrame.lookAt(base, base + toWalkway) }
+		teamSpots[landId][spot] = { part = part, prompt = prompt, frame = place + Vector3.yAxis * 0.4 }
 		prompt.Triggered:Connect(function(player)
 			if not isNear(player, part.Position) then
 				return
 			end
-			if session:toDock(player, landId, spot) then
-				renderLand(landId)
+			local slot = session:toDock(player, landId, spot)
+			if slot then
+				renderLand(landId, false, { [slot] = Roam.Team[spot] })
 				publish(player)
 			elseif session:landOf(player) == landId and not session:carrying(player) then
-				notify:FireClient(player, "All your docks are full.")
+				notify:FireClient(player, "Your station is full. Buy a space at the charging machine.")
 			end
 		end)
 	end
 	folder.Parent = land
+end
+
+local function plugIn(player, landId, slot)
+	local robotId = session:plug(player, landId, slot, random:NextNumber())
+	if not robotId then
+		return
+	end
+	stopCarrying(player)
+	task.delay(Config.CoreRespawnSeconds, spawnCore, taken[player].biome)
+	taken[player] = nil
+	local old = lands[landId].Robots:FindFirstChild("Robot" .. slot)
+	if old then
+		old:Destroy() -- even if the new robot is the same kind, it comes out of the machine
+	end
+	renderLand(landId, false, { [slot] = Roam.Machine })
+	publish(player)
+	notify:FireClient(player, "You got " .. nameOf(robotId) .. "!")
+end
+
+-- Sends the player their robots, to choose the one a new robot replaces
+local function askWhichRobot(player, landId)
+	local list = {}
+	for slot = 1, session:spacesOf(player) do
+		local robotId = session:robotAt(landId, slot)
+		local level = session:levelAt(landId, slot)
+		local rarity = robotModels[robotId]:GetAttribute("Rarity")
+		local income = Session.strength(Config, rarity, level)
+		local rarityText = labels(robotModels[robotId]).rarity
+		table.insert(list, { slot = slot, robotId = robotId, name = nameOf(robotId), rarity = rarityText.Text, color = rarityText.TextColor3, level = level, income = income })
+	end
+	table.sort(list, function(a, b)
+		return if a.income == b.income then a.slot < b.slot else a.income < b.income
+	end)
+	robotAction:FireClient(player, list, machines[landId].part.Position)
 end
 
 for landId, land in lands do
@@ -480,76 +557,95 @@ for landId, land in lands do
 	robots.Name = "Robots"
 	robots.Parent = land
 
-	local floor = land.Floor
 	local sign = Instance.new("Part")
 	sign.Name = "Sign"
 	sign.Size = Vector3.one
-	sign.Position = Vector3.new(floor.Position.X - math.sign(floor.Position.X) * 57, 37, floor.Position.Z)
+	sign.CFrame = frames[landId] * CFrame.new(0, 48, -97)
 	sign.Transparency, sign.Anchored, sign.CanCollide, sign.CanQuery = 1, true, false, false
-	floatingText(UDim2.fromScale(40, 6), 400, { "" }).Parent = sign
+	floatingText(UDim2.fromScale(40, 6), 500, { "" }).Parent = sign
 	sign.Parent = land
 	buildTeamSpots(landId, land)
 
-	prompts[landId] = {}
-	for _, slot in land.Slots:GetChildren() do
-		local slotId = slot:GetAttribute("SlotId")
-		local prompt = addPrompt(slot, "DockPrompt", "Charging dock", "Plug in core", 0.4, 16)
-		prompt:SetAttribute("LandId", landId)
-		local toTeam = addPrompt(slot, "ToTeamPrompt", "", "Add to team", 0.4, 16)
-		toTeam:SetAttribute("LandId", landId)
-		local levelUp = addPrompt(slot, "LevelPrompt", "", "Level up", 0.6, 16)
-		levelUp.KeyboardKeyCode, levelUp.GamepadKeyCode = Enum.KeyCode.R, Enum.KeyCode.ButtonY
-		levelUp.UIOffset = Vector2.new(0, -90) -- below the team button
-		levelUp:SetAttribute("LandId", landId)
-		prompts[landId][slotId] = { plug = prompt, toTeam = toTeam, levelUp = levelUp }
-		levelUp.Triggered:Connect(function(player)
-			if not isNear(player, slot.Position) then
-				return
-			end
-			local price, level = session:levelPrice(player, landId, slotId), session:levelUp(player, landId, slotId)
-			if level then
-				renderLand(landId)
-				publish(player)
-				notify:FireClient(player, nameOf(session:robotAt(landId, slotId)) .. " is now level " .. level .. "!")
-			elseif price and not session:carrying(player) then
-				notify:FireClient(player, "You need $" .. short(price) .. " to level up this robot.")
-			end
-		end)
-		toTeam.Triggered:Connect(function(player)
-			if not isNear(player, slot.Position) then
-				return
-			end
-			local joining = session:robotAt(landId, slotId)
-			if session:toTeam(player, landId, slotId) then
-				renderLand(landId)
-				publish(player)
-				notify:FireClient(player, nameOf(joining) .. " joined your team!")
-			end
-		end)
-		prompt.Triggered:Connect(function(player)
-			if not isNear(player, slot.Position) then
-				return
-			end
-			local robotId = session:plug(player, landId, slotId, random:NextNumber())
-			if not robotId then
-				return
-			end
-			stopCarrying(player)
-			task.delay(Config.CoreRespawnSeconds, spawnCore, taken[player].biome)
-			taken[player] = nil
-			-- Step off the dock, so nobody ends up inside the new robot
-			local dock = land.Docks["Dock" .. slotId]:GetPivot()
-			if (player.Character.PrimaryPart.Position - dock.Position).Magnitude < 12 then
-				local front = dock * Vector3.new(0, 3.5, -16)
-				player.Character:PivotTo(CFrame.lookAt(front, Vector3.new(dock.X, front.Y, dock.Z)))
-			end
+	local part = Instance.new("Part")
+	part.Name = "MachineButtons"
+	part.Size = Vector3.one
+	part.CFrame = frames[landId] * CFrame.new(Roam.Machine.X, 5, Roam.Machine.Y)
+	part.Transparency, part.Anchored, part.CanCollide, part.CanQuery = 1, true, false, false
+	part.Parent = land
+	local plug = addPrompt(part, "PlugPrompt", "", "", 0.4, 18)
+	local buy = addPrompt(part, "SpacePrompt", "", "", 0.6, 18)
+	plug:SetAttribute("LandId", landId)
+	buy:SetAttribute("LandId", landId)
+	machines[landId] = { part = part, plug = plug, buy = buy }
+	plug.Triggered:Connect(function(player)
+		if session:landOf(player) ~= landId or not session:carrying(player) or not isNear(player, part.Position) then
+			return
+		end
+		local slot = session:freeSpace(player)
+		if slot then
+			plugIn(player, landId, slot)
+		else
+			askWhichRobot(player, landId)
+		end
+	end)
+	buy.Triggered:Connect(function(player)
+		if session:landOf(player) ~= landId or not isNear(player, part.Position) then
+			return
+		end
+		local price, spaces = session:spacePrice(player), session:buySpace(player, landId)
+		if spaces then
 			renderLand(landId)
 			publish(player)
-			notify:FireClient(player, "You got " .. nameOf(robotId) .. "!")
-		end)
-	end
+			notify:FireClient(player, "You can now keep " .. spaces .. " walking robots!")
+		elseif price and not session:carrying(player) then
+			notify:FireClient(player, "You need $" .. short(price) .. " for another space.")
+		end
+	end)
 	resetLand(landId)
 end
+
+-- Is the player on this land, or just outside it?
+local function isOnLand(player, landId)
+	local root = player.Character and player.Character.PrimaryPart
+	if not root then
+		return false
+	end
+	local at = frames[landId]:PointToObjectSpace(root.Position)
+	return math.abs(at.X) < 115 and math.abs(at.Z) < 115 and math.abs(at.Y) < 60
+end
+
+-- robotId and level are what the player saw: if the robot changed meanwhile, nothing happens
+robotAction.OnServerEvent:Connect(function(player, action, slot, robotId, level)
+	local landId = session:landOf(player)
+	if not landId or type(slot) ~= "number" or type(robotId) ~= "string" or not isOnLand(player, landId) then
+		return
+	end
+	if session:robotAt(landId, slot) ~= robotId or session:levelAt(landId, slot) ~= level then
+		return
+	end
+	if action == "replace" then
+		if isNear(player, machines[landId].part.Position) and not session:freeSpace(player) then
+			plugIn(player, landId, slot)
+		end
+	elseif action == "team" then
+		local spot = session:toTeam(player, landId, slot)
+		if spot then
+			-- In a full team the weakest robot comes back and walks from its team spot
+			renderLand(landId, false, { [slot] = Roam.Team[spot] })
+			publish(player)
+			notify:FireClient(player, nameOf(robotId) .. " joined your team!")
+		end
+	elseif action == "level" then
+		local price, newLevel = session:levelPrice(player, landId, slot), session:levelUp(player, landId, slot)
+		if newLevel then
+			renderLand(landId)
+			publish(player)
+			notify:FireClient(player, nameOf(robotId) .. " is now level " .. newLevel .. "!")
+		elseif price and not session:carrying(player) then
+			notify:FireClient(player, "You need $" .. short(price) .. " to level up this robot.")
+		end
+	end
+end)
 
 -- Speed shop
 
@@ -710,7 +806,7 @@ RunService.Heartbeat:Connect(function(dt)
 		local state = c.chase:step(dt, root.Position)
 		if state == "safe" then
 			stopChase(player)
-			notify:FireClient(player, "You got away! Plug the core into a dock.")
+			notify:FireClient(player, "You got away! Plug the core into your charging machine.")
 		elseif state == "caught" then
 			loseCore(player)
 			publish(player)

@@ -17,7 +17,7 @@ spec.loader.exec_module(b)
 out, info = b.ROOT / "plots/roblox", {}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 c = b.COLORS["charging-station"]
-for name, fn in (("charging-base", b.plots.charging_base), ("charging-dock", b.plots.charging_dock)):
+for name, fn in (("charging-base", b.plots.charging_base), ("charging-dock", b.plots.charging_dock), ("charging-home", b.plots.charging_home)):
     r = b.Robot({"primary": c[0], "secondary": c[1], "glow": c[2]})
     fn(r)
     lo, hi = r.bounds()

@@ -8,5 +8,10 @@
     "operation": "7ba62a7e-e625-47d3-b55c-708c98e9ff57",
     "assetId": "116130055084440",
     "moderation": "Approved"
+  },
+  "charging-home": {
+    "operation": "e5979654-bb29-4935-a6b8-bd704b0190da",
+    "assetId": "108118643104312",
+    "moderation": "Approved"
   }
 }

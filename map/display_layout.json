@@ -2,7 +2,7 @@
   "note": "Robot display square, right of the spawn. x = right, y = forward from the back of the base. Robots stand in a 5 x 5 grid, weakest rarity nearest the spawn, facing it.",
   "center": [
     115,
-    475
+    715
   ],
   "size": 140,
   "top_above_base": 0.2,
