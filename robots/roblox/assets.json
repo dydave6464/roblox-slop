@@ -253,5 +253,30 @@
     "operation": "521b67ca-1a7e-4328-9614-33f249592045",
     "assetId": "91634663712230",
     "moderation": "Approved"
+  },
+  "reactosaur": {
+    "operation": "e699c17a-e7e9-476b-9dfe-b8f0238a4554",
+    "assetId": "75835102677582",
+    "moderation": "Approved"
+  },
+  "krakenium": {
+    "operation": "0f2ab6ec-aafa-4f18-9eef-aa9d8bdffa8e",
+    "assetId": "132821937077569",
+    "moderation": "Approved"
+  },
+  "plasmastodon": {
+    "operation": "e715faf4-57db-44ff-8708-c02fd70bcb81",
+    "assetId": "92449365509059",
+    "moderation": "Approved"
+  },
+  "cosmowhale": {
+    "operation": "6112f34d-e8c2-453d-9772-1cfe2f564019",
+    "assetId": "70924583929153",
+    "moderation": "Approved"
+  },
+  "supernovix": {
+    "operation": "b473743e-ac0a-4064-88f7-eb6e0e9cc0e6",
+    "assetId": "109353204861150",
+    "moderation": "Approved"
   }
 }
