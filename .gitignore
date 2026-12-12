@@ -24,3 +24,6 @@
 # Python cache (contains local folder paths)
 __pycache__/
 *.pyc
+
+# Test copy of the place
+sandbox/

@@ -2,7 +2,8 @@
 
   ~/.local/share/uv/tools/blender-mcp/bin/python tools/studio.py {test|sync}
 
-Needs Studio open in Edit mode with its MCP server on."""
+Needs Studio open in Edit mode with its MCP server on. With two Studio windows open,
+set ROBLOX_STUDIO to the id of the one to use (see CLAUDE.md)."""
 import asyncio
 import json
 import os
@@ -29,6 +30,31 @@ FILES = {
     "src/server/Main.server.luau": ('game:GetService("ServerScriptService")', "Game", "Main", "Script"),
     "src/client/Hud.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "Hud", "LocalScript"),
 }
+
+
+def pick(studios, wanted):
+    """The Studio to work in: the one named by its id, or else the only one with the real place."""
+    found = [x for x in studios if (x["id"] == wanted if wanted else x.get("placeId") == PLACE)]
+    seen = "".join(f"\n  {x['id']}  {x['name']}  {x['mode']}" for x in studios) or " none"
+    if not found:
+        raise SystemExit(f"That Studio or place is not open. Open now:{seen}")
+    if len(found) > 1:
+        raise SystemExit(f"The place is open in more than one Studio. Set ROBLOX_STUDIO to an id:{seen}")
+    if found[0]["mode"] != "Edit":
+        raise SystemExit("Stop Play in Studio first.")
+    return found[0]
+
+
+def run(work):
+    """Runs async work, and shows only the message when it stopped on purpose."""
+    stopped = None
+    try:
+        return asyncio.run(work)
+    except* SystemExit as group:
+        while isinstance(group, BaseExceptionGroup):
+            group = group.exceptions[0]
+        stopped = str(group)
+    sys.exit(stopped)
 
 
 def quote(text):
@@ -79,10 +105,7 @@ async def main(what):
             await s.initialize()
             await s.list_tools()
             studios = json.loads((await s.call_tool("list_roblox_studios", {})).content[0].text)["studios"]
-            place = next((x for x in studios if x["placeId"] == PLACE), None)
-            if not place or place["mode"] != "Edit":
-                print("Open the place in Studio and stop Play first.")
-                return False
+            place = pick(studios, os.environ.get("ROBLOX_STUDIO"))
             text = (await s.call_tool("execute_luau", {"code": code, "datamodel_type": "Edit", "studio_id": place["id"]})).content[0].text
             print(text)
             return what == "sync" or ", 0 failed" in text
@@ -91,4 +114,4 @@ async def main(what):
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in ("test", "sync"):
         sys.exit(__doc__)
-    sys.exit(0 if asyncio.run(main(sys.argv[1])) else 1)
+    sys.exit(0 if run(main(sys.argv[1])) else 1)

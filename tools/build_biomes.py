@@ -1,7 +1,6 @@
 """Builds the biomes in the open place from biomes/. Safe to run again.
 
   ~/.local/share/uv/tools/blender-mcp/bin/python tools/build_biomes.py [biome ids]"""
-import asyncio
 import json
 import os
 import sys
@@ -10,7 +9,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from studio import PLACE, ROOT, STUDIO
+from studio import ROOT, STUDIO, pick, run
 
 LUA = """
 local HS = game:GetService("HttpService")
@@ -76,10 +75,7 @@ async def main(want):
             await s.initialize()
             await s.list_tools()
             studios = json.loads((await s.call_tool("list_roblox_studios", {})).content[0].text)["studios"]
-            place = next((x for x in studios if x["placeId"] == PLACE), None)
-            if not place or place["mode"] != "Edit":
-                print("Open the place in Studio and stop Play first.")
-                return
+            place = pick(studios, os.environ.get("ROBLOX_STUDIO"))
             for b in data["biomes"]:
                 i = b["id"]
                 if want and i not in want:
@@ -92,4 +88,4 @@ async def main(want):
                 print((await s.call_tool("execute_luau", {"code": LUA.replace("@DATA@", json.dumps(d)), "datamodel_type": "Edit", "studio_id": place["id"]})).content[0].text)
 
 
-asyncio.run(main(sys.argv[1:]))
+run(main(sys.argv[1:]))

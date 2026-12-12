@@ -25,7 +25,9 @@ _Last updated: 2026-12-13_
   `Config` or `rarities.json`.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
-- **Roaming:** wanted, but needs a design with the user after the movements.
+- **Roaming:** designed with the user on 2026-12-13. Read the spec
+  `docs/superpowers/specs/2026-12-13-roaming-design.md` (not committed) and say yes or what
+  to change. Nothing is built. The movements must be approved first.
 
 ## Working in the game
 
@@ -68,6 +70,11 @@ to the body at the hip, bend at the knee and keep their feet on the ground
 `blender -b --factory-startup --python robots/build/check_motion.py -- [ids]`. It
 must report 0 problems: no joints sliding apart, no parts cutting through each
 other, nothing below the ground.
+
+The file must hold **one** clip with every part in it; the live page plays only one.
+Until 2026-12-13 each part had its own clip, so on the page only one part moved.
+`build.py` now fails when that happens. Always check movements on the live page itself,
+not only in Blender.
 
 ## How things work
 

@@ -42,8 +42,10 @@ test]** the idea is approved, the numbers are a first version and may change.
 
 - **Movement [approved]:** robots move by type instead of floating: walk, crawl, roll,
   slither, hop, fly, swim or spin. Shown on the live page first, then the game.
-- **Roaming [approved, not designed]:** robots walk, swim or slither around the land
-  instead of standing in slots.
+- **Roaming [approved, not built]** (`docs/superpowers/specs/2026-12-13-roaming-design.md`)**:** robots walk, swim or slither around the land
+  instead of standing on docks, and the docks go away. A land starts with space for 5
+  earning robots; players buy more, up to about 12 **[numbers to test]**. On a full land
+  the player chooses which robot a new one replaces.
 - **Core effects [in game]:** each core has its own light, particles and movement in its
   glow colour, bigger for rarer cores. A carried core shows less and has no beam.
 
@@ -146,5 +148,4 @@ Best first.
 
 - **Game name.** "Steal a Robot" is already used by several Roblox games, and one of
   them has nearly the same idea (grab robot parts from a boss and run them home).
-- Roaming: how many robots fit on a land, and what happens to the docks
 - Whether players can steal robots from each other

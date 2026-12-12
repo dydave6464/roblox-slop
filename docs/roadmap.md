@@ -42,9 +42,8 @@ Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 - **Gate:** the user approves the pictures and the upload.
 
 ### 3. Roaming
-- **Gate:** a design with the user: how many robots fit, what docks become, how the owner
-  picks one robot out of a crowd.
-- Keep in mind: income and team rules stay the same (5 earning, 3 fighting). Land is 120 x
+- **Gate:** the user approves the design, `docs/superpowers/specs/2026-12-13-roaming-design.md`.
+- Keep in mind: 5 robots earn at the start, up to 12 with bought spaces; 3 fight. Land is 120 x
   120 studs and the tallest robots will be 40. Robots shouldn't push or trap players. Move
   them on each player's device, not on the server. Old saves must still load.
 - Must be finished **before** robots of the 3 new rarities go into the game: they don't
