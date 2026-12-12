@@ -213,5 +213,45 @@
     "operation": "9a3a26f3-9337-4b1a-bcbf-32190f572e8a",
     "assetId": "101172813012683",
     "moderation": "Approved"
+  },
+  "sharkjet": {
+    "operation": "c8d09818-d5dc-4b6a-b460-7436559788ff",
+    "assetId": "110819971589400",
+    "moderation": "Approved"
+  },
+  "cheetorque": {
+    "operation": "9e106c46-f580-465a-bdd3-9bd2c79fef00",
+    "assetId": "98768185444619",
+    "moderation": "Approved"
+  },
+  "rotorhawk": {
+    "operation": "4dee882b-2c5c-4945-9386-ce156036eabf",
+    "assetId": "97515201406635",
+    "moderation": "Approved"
+  },
+  "dunebuggle": {
+    "operation": "aa7eb530-011f-4ccd-b1af-b2c01104ecf2",
+    "assetId": "84613557035920",
+    "moderation": "Approved"
+  },
+  "lazerpent": {
+    "operation": "d4f31d89-3bfe-43a6-a7a3-62fb7a029839",
+    "assetId": "115031676160376",
+    "moderation": "Approved"
+  },
+  "raybit": {
+    "operation": "a2682734-d07c-4026-97df-9d839397fd45",
+    "assetId": "73954263959065",
+    "moderation": "Approved"
+  },
+  "photonray": {
+    "operation": "a0f268b6-4634-4866-9ab1-c35750c342ab",
+    "assetId": "112302122831191",
+    "moderation": "Approved"
+  },
+  "prowlaser": {
+    "operation": "521b67ca-1a7e-4328-9614-33f249592045",
+    "assetId": "91634663712230",
+    "moderation": "Approved"
   }
 }
