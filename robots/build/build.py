@@ -66,6 +66,21 @@ def shoot(cam, root, path, d=(.62, -1, .38), aspect=1):
     bpy.ops.render.render(write_still=True)
 
 
+def check_clip(path, moves):
+    """Every part must move in one clip: the page plays one, and parts outside it would stand still."""
+    data = path.read_bytes()
+    gltf = json.loads(data[20:20 + int.from_bytes(data[12:16], "little")])
+    clips = gltf.get("animations", [])
+    if len(clips) != 1:
+        raise ValueError(f"{len(clips)} clips in the file instead of 1")
+    moving = {gltf["nodes"][c["target"]["node"]].get("extras", {}).get("part") for c in clips[0]["channels"]}
+    start = {n: moves.world(n, 0) for n in moves.parts}
+    still = [n for n in moves.parts if n not in moving and any(
+        max(abs(a - b) for x, y in zip(moves.world(n, k / 8), start[n]) for a, b in zip(x, y)) > .01 for k in range(1, 8))]
+    if still:
+        raise ValueError(f"parts that do not move in the file: {still}")
+
+
 def main():
     roster = json.loads((ROBOTS / "robots.json").read_text())
     want = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -92,7 +107,8 @@ def main():
             for o in (root, *root.children_recursive):
                 o.select_set(True)
             tmp = ROBOTS / "models" / f".{r['id']}.glb"
-            bpy.ops.export_scene.gltf(filepath=str(tmp), export_format="GLB", use_selection=True, export_yup=True, export_extras=True, export_animations=True, export_animation_mode="SCENE", export_force_sampling=True, export_optimize_animation_size=False)
+            bpy.ops.export_scene.gltf(filepath=str(tmp), export_format="GLB", use_selection=True, export_yup=True, export_extras=True, export_animations=True, export_animation_mode="SCENE", export_anim_scene_split_object=False, export_force_sampling=True, export_optimize_animation_size=False)
+            check_clip(tmp, moves)
             os.replace(tmp, ROBOTS / "models" / f"{r['id']}.glb")
             over = "OVER BUDGET " if tris > 5000 else ""
             print(f"OK {r['id']:13} {moves.kind:8} parts={len(moves.parts)} {over}tris={tris} size={size.x:.1f}x{size.y:.1f}x{size.z:.1f} want_h={r['height_studs']}")
