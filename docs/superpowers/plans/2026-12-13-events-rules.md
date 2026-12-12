@@ -37,7 +37,7 @@
   `EventClock.at(config, now: number) -> (running?, next)`, both `{ id: string, starts: number, ends: number }`.
   Event ids: `storm`, `freeze`, `dark`, `gold`, `meteor`, `titan`.
 
-- [ ] **Step 1: Write the failing test** in `tests/events.spec.luau`
+- [x] **Step 1: Write the failing test** in `tests/events.spec.luau`
 
 ```lua
 return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, EventClock, Traits, Titan)
@@ -92,7 +92,7 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 end
 ```
 
-- [ ] **Step 2: Load the new files in `tools/studio.py`.** In `FILES`, after the `Roam` line:
+- [x] **Step 2: Load the new files in `tools/studio.py`.** In `FILES`, after the `Roam` line:
 
 ```python
     "src/shared/EventClock.luau": ('game:GetService("ReplicatedStorage")', "Game", "EventClock", "ModuleScript"),
@@ -113,9 +113,9 @@ for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, TeamSpec, CoreFxS
     for _, t in spec(Config, Session, Chase, Store, Motion, CoreEffects, Roam, EventClock, Traits, Titan) do
 ```
 
-- [ ] **Step 3: Run the tests.** Expected: the 4 new tests FAIL with "attempt to call a nil value", all others ok.
+- [x] **Step 3: Run the tests.** Expected: the 4 new tests FAIL with "attempt to call a nil value", all others ok.
 
-- [ ] **Step 4: Add the numbers to `Config.luau`**
+- [x] **Step 4: Add the numbers to `Config.luau`**
 
 ```lua
 
@@ -128,7 +128,7 @@ for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, TeamSpec, CoreFxS
 	},
 ```
 
-- [ ] **Step 5: Write `src/shared/EventClock.luau`**
+- [x] **Step 5: Write `src/shared/EventClock.luau`**
 
 ```lua
 -- Which event runs at a moment. It only depends on the time, so every server agrees.
@@ -173,7 +173,7 @@ end
 return EventClock
 ```
 
-- [ ] **Step 6: Run the tests.** Expected: all ok, 0 failed.
+- [x] **Step 6: Run the tests.** Expected: all ok, 0 failed.
 
 ### Task 2: Traits and tiers
 
@@ -188,7 +188,7 @@ return EventClock
   `Traits.pick(config, event: string, roll: number) -> string`;
   `Session.pickCore(config, biome, roll, rarer: number?)`: `rarer` multiplies the weight of every rarity except the first.
 
-- [ ] **Step 1: Write the failing tests.** Add to `tests` in `tests/events.spec.luau`:
+- [x] **Step 1: Write the failing tests.** Add to `tests` in `tests/events.spec.luau`:
 
 ```lua
 		{ "the tiers follow the agreed table", function()
@@ -233,9 +233,9 @@ return EventClock
 		end },
 ```
 
-- [ ] **Step 2: Run the tests.** Expected: the 5 new tests FAIL.
+- [x] **Step 2: Run the tests.** Expected: the 5 new tests FAIL.
 
-- [ ] **Step 3: Add to `Config.luau`**, after `Events`:
+- [x] **Step 3: Add to `Config.luau`**, after `Events`:
 
 ```lua
 
@@ -258,7 +258,7 @@ return EventClock
 	},
 ```
 
-- [ ] **Step 4: Write `src/shared/Traits.luau`**
+- [x] **Step 4: Write `src/shared/Traits.luau`**
 
 ```lua
 -- What an event does to a core and its robot. A trait is the event and its tier: "gold4".
@@ -301,7 +301,7 @@ end
 return Traits
 ```
 
-- [ ] **Step 5: Change `Session.pickCore`**
+- [x] **Step 5: Change `Session.pickCore`**
 
 ```lua
 -- roll is a random number from 0 up to, but not including, 1.
@@ -325,7 +325,7 @@ function Session.pickCore(config, biome, roll, rarer)
 end
 ```
 
-- [ ] **Step 6: Run the tests.** Expected: all ok, 0 failed.
+- [x] **Step 6: Run the tests.** Expected: all ok, 0 failed.
 
 ### Task 3: Robots keep their trait
 
@@ -345,7 +345,7 @@ end
   - `Session:titanRarity(player) -> string?`
   - Saves gain `dockTraits` and `teamTraits`.
 
-- [ ] **Step 1: Write the failing tests.** Above `local tests` add:
+- [x] **Step 1: Write the failing tests.** Above `local tests` add:
 
 ```lua
 	local ROBOTS = { scrap = { "s" }, laser = { "l" }, starcore = { "z" } }
@@ -454,9 +454,9 @@ and to `tests`:
 		end },
 ```
 
-- [ ] **Step 2: Run the tests.** Expected: the 13 new tests FAIL, all old ones ok.
+- [x] **Step 2: Run the tests.** Expected: the 13 new tests FAIL, all old ones ok.
 
-- [ ] **Step 3: Change `Session.luau`.** Start of `Session.new`, and the two new fields:
+- [x] **Step 3: Change `Session.luau`.** Start of `Session.new`, and the two new fields:
 
 ```lua
 -- robots: rarity -> list of robot ids. traits: the Traits module.
@@ -642,7 +642,7 @@ In `Config.luau`, after `Traits`:
 	TitanBest = "fusion", -- the rarest core the Titan gives
 ```
 
-- [ ] **Step 4: Run the tests.** Expected: all ok, 0 failed. The old level tests prove that robots without a trait cost and earn the same as before.
+- [x] **Step 4: Run the tests.** Expected: all ok, 0 failed. The old level tests prove that robots without a trait cost and earn the same as before.
 
 ### Task 4: Guards during Deep Freeze and Power Cut
 
@@ -654,7 +654,7 @@ In `Config.luau`, after `Traits`:
 - Produces: `Config.Events.Guards: { [event id] = { speed: number?, wake: number? } }`;
   `Chase.new(config, biome, from, homeZ, teamPower, change?)`: `change.speed` multiplies the speed, `change.wake` replaces the seconds asleep.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```lua
 		{ "Deep Freeze makes guards 20% slower", function()
@@ -676,15 +676,15 @@ In `Config.luau`, after `Traits`:
 		end },
 ```
 
-- [ ] **Step 2: Run the tests.** Expected: the 3 new tests FAIL.
+- [x] **Step 2: Run the tests.** Expected: the 3 new tests FAIL.
 
-- [ ] **Step 3: Add to `Events` in `Config.luau`**
+- [x] **Step 3: Add to `Events` in `Config.luau`**
 
 ```lua
 		Guards = { freeze = { speed = 0.8 }, dark = { wake = 5 } }, -- for chases that start during the event
 ```
 
-- [ ] **Step 4: Change `Chase.new`**
+- [x] **Step 4: Change `Chase.new`**
 
 ```lua
 -- from: where the guard sleeps. homeZ: players past this line are safe.
@@ -705,7 +705,7 @@ function Chase.new(config, biome, from, homeZ, teamPower, change)
 end
 ```
 
-- [ ] **Step 5: Run the tests.** Expected: all ok, 0 failed.
+- [x] **Step 5: Run the tests.** Expected: all ok, 0 failed.
 
 ### Task 5: The Titan fight, only the maths
 
@@ -722,7 +722,7 @@ end
   `titan:helpers() -> {player}`, `titan:isHelping(player) -> boolean`, `titan:health() -> (left, most)`,
   `titan:warning() -> number?`: seconds until the stomp, only in the last 2 seconds.
 
-- [ ] **Step 1: Write the failing tests.** Above `local tests` add:
+- [x] **Step 1: Write the failing tests.** Above `local tests` add:
 
 ```lua
 	local HERE, AWAY = { near = true, ready = true }, { near = false, ready = true }
@@ -812,9 +812,9 @@ and to `tests`:
 		end },
 ```
 
-- [ ] **Step 2: Run the tests.** Expected: the 10 new tests FAIL.
+- [x] **Step 2: Run the tests.** Expected: the 10 new tests FAIL.
 
-- [ ] **Step 3: Add to `Config.luau`**, after `TitanBest`:
+- [x] **Step 3: Add to `Config.luau`**, after `TitanBest`:
 
 ```lua
 	Titan = {
@@ -829,7 +829,7 @@ and to `tests`:
 	},
 ```
 
-- [ ] **Step 4: Write `src/server/Titan.luau`**
+- [x] **Step 4: Write `src/server/Titan.luau`**
 
 ```lua
 -- The fight against the Titan. It only does the maths, so it can be tested alone.
@@ -854,6 +854,9 @@ function Titan:_remove(player)
 	self.team[player] = nil
 	self.left = math.max(0, self.left - rest)
 	self.most = math.max(0, self.most - rest)
+	if next(self.team) == nil then
+		self.left, self.most = 0, 0 -- no crumbs left over from rounding
+	end
 end
 
 -- places: player -> { near, ready, hit } for everyone in the server
@@ -925,9 +928,9 @@ end
 return Titan
 ```
 
-- [ ] **Step 5: Run the tests.** Expected: all ok, 0 failed.
+- [x] **Step 5: Run the tests.** Expected: all ok, 0 failed.
 
-- [ ] **Step 6: Update `HANDOFF.md`:** part 1 done, number of tests, and that nothing of it shows in the game yet.
+- [x] **Step 6: Update `HANDOFF.md`:** part 1 done, number of tests, and that nothing of it shows in the game yet.
 
 ## Not covered here, on purpose
 

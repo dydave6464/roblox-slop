@@ -30,7 +30,7 @@ def flash(r, m, top, size, th):
 def thunderam(r):
     c = V((0, -.25, 3.15))
     r.tag = "body"
-    r.ball("p", c, (1.2, 1.6, 1.0), n=16, k=10)
+    r.ball("p", c, (1.2, 1.6, 1.0), n=12, k=7)
     for i, d in enumerate(around(17)):
         q = (.66, .55, .74, .6)[i % 4]
         m = "p" if d.z < .25 else "#8d99b8"  # lighter where the sun would be
@@ -57,7 +57,7 @@ def thunderam(r):
         for i in range(21):
             a, q = i / 20 * 2 * pi * 1.6, .86 - .62 * i / 20
             pts.append(o + V((x * (.05 + .75 * i / 20), -q * cos(a) * .95 - .1, q * sin(a))))
-        r.tube("#c98245", pts, [.24 - .13 * i / 20 for i in range(21)], 7)
+        r.tube("#c98245", pts, [.24 - .13 * i / 20 for i in range(21)], 6)
         for i in (2, 6, 10, 14):
             d = (pts[i + 1] - pts[i]).normalized()
             r.ring("g", pts[i], .25 - .13 * i / 20, .05, d, n=8, k=3)

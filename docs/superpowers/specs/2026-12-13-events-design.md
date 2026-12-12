@@ -2,8 +2,7 @@
 
 Status: approved by the user on 2026-12-13, with one change: balance the upgrade prices for the
 money events bring in (the part "Money"; the user agreed with the result). The user then asked
-for unique event robots (approved) and for 4 tiers of event cores: the part "Tiers" waits for a
-yes. Where the rest of this file names one trait per event, such as Charged, that is tier 2.
+for unique event robots and for 4 tiers of event cores, and approved both. Where the rest of this file names one trait per event, such as Charged, that is tier 2.
 Nothing is built. All numbers are first versions to test.
 
 ## Goal
@@ -108,7 +107,7 @@ the name tag still shows the rarity, with the trait in front: "Golden Laser Core
 - Lightning and lights never flash more than 3 times a second.
 - The Titan is made of simple shapes, like the guards. A real model comes with theirs.
 
-## Tiers (waiting for a yes)
+## Tiers
 
 Every event core has a tier from 1 to 4, next to its normal rarity. A higher tier is rarer,
 bigger, moves better and earns more.

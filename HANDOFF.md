@@ -29,13 +29,17 @@ _Last updated: 2026-12-13_
 - **Events:** the user approved the ideas on 2026-12-13: 5 small events (every 10 minutes)
   and an hourly Titan Attack; robots from event cores keep their look and extra income.
   Design approved: `docs/superpowers/specs/2026-12-13-events-design.md` (not committed).
-  Approved too: 4 tiers of event cores. Plan for part 1 (rules and tests, not started):
-  `docs/superpowers/plans/2026-12-13-events-rules.md`. It changes `Session`, `Config`, `Chase`
-  and `tools/studio.py`. Parts 2 (events on the road) and 3 (Titan) get their own plans.
-- **6 event robots** are modelled with movements, 0 problems in `check_motion.py`: Thunderam,
-  Frostusk, Glimmerbat, Goldoink, Meteordillo, Titanling. **The user must approve them**
-  (live page, rarity "event") before the upload. Shapes: `robots/build/designs_events.py`,
-  movements: `motion_events.py`.
+  Approved too: 4 tiers of event cores.
+  **Part 1 is done** (`docs/superpowers/plans/2026-12-13-events-rules.md`): `EventClock`,
+  `Traits`, `Titan`, and traits in `Session`, `Config` and `Chase`. 144 tests pass in Studio.
+  `Main` doesn't use it yet, so nothing of it shows in the game. Next: a plan for part 2
+  (events on the road, looks, countdown), then part 3 (the Titan fight).
+- **Check for part 2:** the Power Cut lets guards sleep 5 seconds instead of 2.5. If guards
+  wake at once from now on, that event needs another effect. `tools/economy.py` copies the
+  chase rules too, so change them there as well.
+- **6 event robots** are approved and uploaded (ids in `robots/roblox/assets.json`, never
+  upload them again): Thunderam, Frostusk, Glimmerbat, Goldoink, Meteordillo, Titanling. Not
+  in the place yet. Shapes: `robots/build/designs_events.py`, movements: `motion_events.py`.
 - **Prices with events:** decided on 2026-12-13, see "Money and events" in `gameplay.md`.
   `Config.SpacePrices` still has the old last 3 prices: change them, `tests/spaces.spec.luau`
   and the roaming spec when events are built. `tools/economy.py` compares the game with and

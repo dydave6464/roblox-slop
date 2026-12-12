@@ -35,12 +35,11 @@ SPEEDS, SPACE_PRICES, LEVELS = numbers(block("SpeedPrices")), numbers(block("Spa
 START_SPACES, BONUS = int(single("StartSpaces")), single("LevelBonus")
 WAKE, REACH = single("GuardWakeSeconds"), single("GuardReach")
 
-# From docs/superpowers/specs/2026-12-13-events-design.md. Read these from Config once events are built.
 # The income bonus of tiers 1 to 4, and how many of 100 event cores have that tier
-TIER_CHANCE = [60, 25, 12, 3]
-TRAIT = {"storm": [1.5, 2, 3, 5], "freeze": [1.25, 1.5, 2, 3], "dark": [1.25, 1.5, 2, 3],
-         "gold": [2, 2.5, 3.5, 6], "meteor": [1.5, 2, 3, 5]}
-TITAN = [2.5, 3, 4, 6]
+TIER_CHANCE = [float(n) for n in re.findall(r"chance = (\d+)", block("Tiers"))]
+TRAIT = {name: [float(n) for n in re.findall(r'\{ "[^"]+", ([\d.]+) \}', line)]
+         for name, line in re.findall(r"\n\t\t(\w+) = (\{ robot = .*)", block("Traits"))}
+TITAN = TRAIT.pop("titan")
 PLANNED_SPACES = [500, 2500, 10000, 50000, 300000, 1500000, 7500000]  # with events, see gameplay.md
 BIOME_LENGTH = 300
 BASE_WALK = 150  # studs from the start of the road to a dock, about
