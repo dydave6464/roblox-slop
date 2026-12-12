@@ -1,0 +1,12 @@
+[
+  {"id": "scrap-core", "name": "Scrap Core", "rarity": "scrap", "idea": "A dim heart tied up in a dented tin can with bolts and tape.", "height_studs": 3, "colors": {"primary": "#8d8579", "secondary": "#a65f35", "glow": "#ffc46b"}},
+  {"id": "wind-up-core", "name": "Wind-Up Core", "rarity": "wind-up", "idea": "A brass ball with cogs round it and a big winding key on top.", "height_studs": 3.4, "colors": {"primary": "#c98a3c", "secondary": "#8a4b2d", "glow": "#ffa05c"}},
+  {"id": "battery-core", "name": "Battery Core", "rarity": "battery", "idea": "A chunky battery with glowing charge bars.", "height_studs": 3.4, "colors": {"primary": "#e8edf2", "secondary": "#3b4756", "glow": "#4ade80"}},
+  {"id": "turbo-core", "name": "Turbo Core", "rarity": "turbo", "idea": "A small jet engine with fins and a spinning fan.", "height_studs": 3.6, "colors": {"primary": "#2f5fd0", "secondary": "#c9d3de", "glow": "#38bdf8"}},
+  {"id": "laser-core", "name": "Laser Core", "rarity": "laser", "idea": "A bright crystal held between two sharp claws.", "height_studs": 4, "colors": {"primary": "#2b2438", "secondary": "#7a2f5c", "glow": "#ff3d81"}},
+  {"id": "fusion-core", "name": "Fusion Core", "rarity": "fusion", "idea": "A reactor ball with rings and plates floating around it.", "height_studs": 4.2, "colors": {"primary": "#e6e0f5", "secondary": "#4a3a78", "glow": "#b56bff"}},
+  {"id": "starcore", "name": "Starcore", "rarity": "starcore", "idea": "A tiny real star inside golden rings.", "height_studs": 4.6, "colors": {"primary": "#f0b429", "secondary": "#232a55", "glow": "#ffe45c"}},
+  {"id": "galaxy-core", "name": "Galaxy Core", "rarity": "galaxy", "idea": "A tiny galaxy, with arms of stars winding round its bright centre.", "height_studs": 5.2, "colors": {"primary": "#1e2a5e", "secondary": "#8fb8e8", "glow": "#2ee6c8"}},
+  {"id": "black-hole-core", "name": "Black Hole Core", "rarity": "black-hole", "idea": "A black ball that swallows light, inside a burning ring.", "height_studs": 5.8, "colors": {"primary": "#3a3440", "secondary": "#6b6272", "glow": "#ff8a1f"}},
+  {"id": "infinity-core", "name": "Infinity Core", "rarity": "infinity", "idea": "A glowing loop without an end, with every colour round it.", "height_studs": 6.4, "colors": {"primary": "#2b2452", "secondary": "#f0c75e", "glow": "#f4f0ff"}}
+]

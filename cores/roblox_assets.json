@@ -1,0 +1,37 @@
+{
+  "scrap-core": {
+    "operation": "6d845188-0483-4eff-b935-a2c5a6123053",
+    "assetId": "83967307185031",
+    "moderation": "Approved"
+  },
+  "wind-up-core": {
+    "operation": "a011b85d-aeae-4b0a-b389-05458a369903",
+    "assetId": "138026941491977",
+    "moderation": "Approved"
+  },
+  "battery-core": {
+    "operation": "975dacca-a730-4994-955a-8aecef561a83",
+    "assetId": "131745900669456",
+    "moderation": "Approved"
+  },
+  "turbo-core": {
+    "operation": "47254398-2b82-47e5-9ce7-74de2cb84cf5",
+    "assetId": "103081134752763",
+    "moderation": "Approved"
+  },
+  "laser-core": {
+    "operation": "2f9c5076-6d95-466c-ae31-94834abbacc2",
+    "assetId": "91150417961974",
+    "moderation": "Approved"
+  },
+  "fusion-core": {
+    "operation": "117cc840-69d5-4ecf-a38d-c0202e445389",
+    "assetId": "136706342760523",
+    "moderation": "Approved"
+  },
+  "starcore": {
+    "operation": "b263af27-456f-4f08-bea5-909740828e6e",
+    "assetId": "77155153894833",
+    "moderation": "Approved"
+  }
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot game progress</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-pending" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.6 2.1"/></symbol>
+  <symbol id="i-building" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></symbol>
+  <symbol id="i-done" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="m4.8 8.2 2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="2"/></symbol>
+  <symbol id="i-failed" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="i-blocked" viewBox="0 0 16 16"><path d="M5 1h6l4 4v6l-4 4H5l-4-4V5z" fill="currentColor"/><path d="M4.5 8h7" stroke="#fff" stroke-width="2"/></symbol>
+  <symbol id="i-unknown" viewBox="0 0 16 16"><path d="M5 5.5a3 3 0 1 1 4.4 2.7C8.3 8.8 8 9.2 8 10.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="13.3" r="1.3" fill="currentColor"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <h1>Robot game progress</h1>
+  <nav aria-label="Pages">
+    <a href="#robots" id="nav-robots">Robots</a>
+    <a href="#moves" id="nav-moves">Movement</a>
+    <a href="#cores" id="nav-cores">Power Cores</a>
+    <a href="#plots" id="nav-plots">Plot designs</a>
+    <a href="#biomes" id="nav-biomes">Biomes</a>
+    <a href="#tasks" id="nav-tasks">Tasks</a>
+  </nav>
+  <div class="connection" id="connection" data-state="connecting">
+    <svg class="icon" aria-hidden="true"><use href="#i-pending"/></svg>
+    <span><strong id="connection-word" role="status">Connecting</strong>
+    <span id="updated">Waiting for first update</span></span>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div id="offline" class="notice offline" role="alert" hidden></div>
+  <ul id="notices" class="notices" aria-label="File problems"></ul>
+
+  <div class="totals">
+    <div class="total">
+      <p id="models-total-label"><strong>Robot models</strong> <span id="models-count">Loading</span></p>
+      <progress id="models-bar" aria-labelledby="models-total-label" max="1" value="0"></progress>
+      <p class="detail" id="models-detail"></p>
+    </div>
+    <div class="total">
+      <p id="tasks-total-label"><strong>Tasks</strong> <span id="tasks-count">Loading</span></p>
+      <progress id="tasks-bar" aria-labelledby="tasks-total-label" max="1" value="0"></progress>
+      <p class="detail" id="tasks-detail"></p>
+    </div>
+  </div>
+
+  <section id="view-robots" aria-labelledby="robots-title">
+    <h2 id="robots-title">Robots</h2>
+    <div class="filters">
+      <div class="chips" id="status-filter" role="group" aria-label="Show robots by status"></div>
+      <label>Rarity <select id="rarity-filter"><option value="">All rarities</option></select></label>
+    </div>
+    <p class="empty" id="robots-empty" role="status" hidden></p>
+    <div id="robot-groups"></div>
+  </section>
+
+  <section id="view-moves" aria-labelledby="moves-title" hidden>
+    <h2 id="moves-title">How the robots move</h2>
+    <p>Pick a type to look closer. Drag to turn, scroll or pinch to zoom.</p>
+    <div class="filters">
+      <div class="chips" id="moves-kinds" role="group" aria-label="Type of movement"></div>
+      <div class="chips"><button type="button" id="moves-slow" aria-pressed="false">Slow motion</button><button type="button" id="moves-pause" aria-pressed="false">Pause</button></div>
+    </div>
+    <div id="moves-holder"></div>
+    <p id="moves-message" role="status"></p>
+  </section>
+
+  <section id="view-cores" aria-labelledby="cores-title" hidden>
+    <h2 id="cores-title">Power Cores</h2>
+    <p>Players steal these. Plugging a core in gives a random robot of the same rarity. Select a core to see it in 3D.</p>
+    <p class="empty" id="cores-empty" hidden></p>
+    <ul id="core-cards" class="robots"></ul>
+  </section>
+
+  <section id="view-plots" aria-labelledby="plots-title" hidden>
+    <h2 id="plots-title">Plot designs</h2>
+    <p>A plot is the piece of land where each player keeps their robots. Look at the designs in 3D, then choose the one you like. You can change your mind at any time.</p>
+    <p id="plot-choice" class="choice"></p>
+    <p class="empty" id="plots-empty" hidden></p>
+    <ul id="plot-cards" class="large-cards"></ul>
+  </section>
+
+  <section id="view-biomes" aria-labelledby="biomes-title" hidden>
+    <h2 id="biomes-title">Biomes</h2>
+    <p>The areas along the road, in order, starting with the one nearest home. Open one to look around it in 3D.</p>
+    <p class="empty" id="biomes-empty" hidden></p>
+    <ul id="biome-cards" class="large-cards"></ul>
+  </section>
+
+  <section id="view-tasks" aria-labelledby="tasks-title" hidden>
+    <h2 id="tasks-title">Tasks</h2>
+    <p class="empty" id="tasks-empty" hidden></p>
+    <div id="task-columns"></div>
+  </section>
+</main>
+<p id="announcer" class="visually-hidden" role="status"></p>
+
+<dialog id="detail" aria-labelledby="detail-name">
+  <div class="detail-head">
+    <h2 id="detail-name"></h2>
+    <button type="button" id="detail-close">Close</button>
+  </div>
+  <div class="detail-body">
+    <div class="stage">
+      <div id="canvas-holder" hidden></div>
+      <img id="detail-picture" alt="" hidden>
+      <p id="stage-message" role="status"></p>
+      <div class="stage-controls" id="stage-controls" hidden>
+        <button type="button" id="spin" aria-pressed="false">Spin</button>
+        <button type="button" id="reset-view">Reset view</button>
+        <span>Drag to turn, scroll or pinch to zoom. Arrow keys and + / - also work.</span>
+      </div>
+    </div>
+    <div class="facts">
+      <p id="detail-concept"></p>
+      <div id="detail-choose" class="choose" hidden></div>
+      <dl id="detail-facts"></dl>
+    </div>
+  </div>
+</dialog>
+<noscript>This page needs JavaScript turned on.</noscript>
+</body>
+</html>

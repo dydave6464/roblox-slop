@@ -1,0 +1,7 @@
+[
+  {"id": "charging-station", "name": "Charging Station", "idea": "Robots stand on glowing charging docks wired to a big battery at the back.", "why": "It makes the power core idea obvious: bring a core home and plug it in.", "highlights": ["Glowing ring around every dock", "Cables from each dock to the main battery", "Lightning bolt over the entrance"], "recommended": true},
+  {"id": "robot-workshop", "name": "Robot Workshop", "idea": "An open garage where robots are built and repaired.", "why": "Feels busy and friendly, like a toy factory.", "highlights": ["Two big robot arms", "Conveyor belt and giant gears", "Striped work bays"], "recommended": false},
+  {"id": "scrapyard-fort", "name": "Scrapyard Fort", "idea": "A hideout made of junk: tyres, crates and metal sheets.", "why": "Fits the idea of stealing robots and the Scrap rarity.", "highlights": ["Magnet crane", "Walls of patched metal", "Stacks of tyres and crates"], "recommended": false},
+  {"id": "space-hangar", "name": "Space Hangar", "idea": "A landing base where robots stand on round launch pads.", "why": "Leads nicely to the best rarity, Starcore.", "highlights": ["Rocket at the back", "Radar dishes", "Landing lights to the entrance"], "recommended": false},
+  {"id": "neon-showroom", "name": "Neon Showroom", "idea": "A shiny stage that shows off your robots to everyone.", "why": "Best for bragging, because the robots stand high and bright.", "highlights": ["Stepped display stands", "Glowing arches", "Giant screen at the back"], "recommended": false}
+]

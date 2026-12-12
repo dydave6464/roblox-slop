@@ -1,0 +1,7 @@
+[
+  {"id": "forest", "name": "Forest", "idea": "A sunny dirt path through tall trees, with glowing mushrooms.", "highlights": ["Giant hollow tree", "Glowing mushrooms", "Pines, round trees and logs"], "road": "#b98d5a", "ground": "#5fa653", "wall": "#6b4a2e", "wall_top": "#5fa653"},
+  {"id": "lake", "name": "Lake", "idea": "A wide wooden bridge over bright blue water.", "highlights": ["Striped lighthouse", "Lily pads and reeds", "Little boats and buoys"], "road": "#c4935a", "ground": "#3b9be0", "wall": "#8d949c", "wall_top": "#f3f4f6"},
+  {"id": "desert", "name": "Desert", "idea": "Hot sand with old robot parts half buried in it.", "highlights": ["Stone arch over the road", "Giant buried cogs", "Cacti and palm trees"], "road": "#dcb26c", "ground": "#efd39a", "wall": "#c9824a", "wall_top": "#e2a566"},
+  {"id": "snow", "name": "Snow", "idea": "A frozen road between snowy pines and ice crystals.", "highlights": ["Ice gate over the road", "Robot snowmen", "Igloos and ice crystals"], "road": "#bcd9ec", "ground": "#f3f8fc", "wall": "#a9d4ea", "wall_top": "#ffffff"},
+  {"id": "volcano", "name": "Volcano", "idea": "Black rock and glowing lava, with a huge volcano at the very end.", "highlights": ["Huge volcano at the end of the road", "Lava pools", "Burnt trees and dark crystals"], "road": "#4b4247", "ground": "#2d272b", "wall": "#3f363b", "wall_top": "*#ff6a1f"}
+]

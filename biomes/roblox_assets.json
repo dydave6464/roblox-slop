@@ -1,0 +1,27 @@
+{
+  "forest": {
+    "operation": "12932e9e-0ad4-499f-a5b6-3e21bec2a879",
+    "assetId": "97334222651879",
+    "moderation": "Approved"
+  },
+  "lake": {
+    "operation": "6d5b0794-0bc5-4f5a-a14d-6869e2787f80",
+    "assetId": "126045158330129",
+    "moderation": "Approved"
+  },
+  "desert": {
+    "operation": "7c6aeabf-1ff6-4700-aeed-ce60b75cf126",
+    "assetId": "109131883564884",
+    "moderation": "Approved"
+  },
+  "snow": {
+    "operation": "b25d254c-6092-48a8-8a24-9a504f4ecad6",
+    "assetId": "101077996222417",
+    "moderation": "Approved"
+  },
+  "volcano": {
+    "operation": "a317010f-924e-452a-9809-25d6db99799e",
+    "assetId": "124104274048854",
+    "moderation": "Approved"
+  }
+}

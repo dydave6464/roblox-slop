@@ -1,0 +1,40 @@
+{
+  "note": "1 unit = 1 stud. 'depth' is distance from the entrance, 'across' is distance along the open side.",
+  "lands_per_side": 3,
+  "land_size": 120,
+  "land_gap": 20,
+  "walkway_width": 80,
+  "pad_height": 0.2,
+  "wall_height": 3,
+  "wall_thickness": 1,
+  "front_wall_length": 16,
+  "slot_size": 24,
+  "slot_height": 0.5,
+  "slots": [
+    {
+      "id": 1,
+      "depth": 16,
+      "across": 8
+    },
+    {
+      "id": 2,
+      "depth": 16,
+      "across": 88
+    },
+    {
+      "id": 3,
+      "depth": 52,
+      "across": 8
+    },
+    {
+      "id": 4,
+      "depth": 52,
+      "across": 88
+    },
+    {
+      "id": 5,
+      "depth": 88,
+      "across": 48
+    }
+  ]
+}

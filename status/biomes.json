@@ -1,0 +1,32 @@
+{
+  "forest": {
+    "status": "done",
+    "triangles": 29838,
+    "updated": "2026-12-13T02:01:46+08:00",
+    "note": ""
+  },
+  "lake": {
+    "status": "done",
+    "triangles": 16702,
+    "updated": "2026-12-13T02:01:47+08:00",
+    "note": ""
+  },
+  "desert": {
+    "status": "done",
+    "triangles": 21622,
+    "updated": "2026-12-13T02:01:48+08:00",
+    "note": ""
+  },
+  "snow": {
+    "status": "done",
+    "triangles": 20614,
+    "updated": "2026-12-13T02:01:48+08:00",
+    "note": ""
+  },
+  "volcano": {
+    "status": "done",
+    "triangles": 14974,
+    "updated": "2026-12-13T02:01:49+08:00",
+    "note": ""
+  }
+}

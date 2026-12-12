@@ -1,0 +1,26 @@
+.DS_Store
+
+# Secrets
+.env
+.env.*
+*.pem
+
+# Local Claude and worktree files
+.claude/settings.local.json
+.superpowers/
+.worktrees/
+
+# Roblox Studio lock and autosave files
+*.rbxl.lock
+*.rbxlx.lock
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Browser test output
+.playwright-mcp/
+
+# Python cache (contains local folder paths)
+__pycache__/
+*.pyc

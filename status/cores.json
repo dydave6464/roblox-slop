@@ -1,0 +1,62 @@
+{
+  "scrap-core": {
+    "status": "done",
+    "triangles": 1196,
+    "updated": "2026-12-13T01:10:48+08:00",
+    "note": ""
+  },
+  "wind-up-core": {
+    "status": "done",
+    "triangles": 1836,
+    "updated": "2026-12-13T01:10:49+08:00",
+    "note": ""
+  },
+  "battery-core": {
+    "status": "done",
+    "triangles": 1072,
+    "updated": "2026-12-13T01:10:50+08:00",
+    "note": ""
+  },
+  "turbo-core": {
+    "status": "done",
+    "triangles": 1316,
+    "updated": "2026-12-13T01:10:51+08:00",
+    "note": ""
+  },
+  "laser-core": {
+    "status": "done",
+    "triangles": 688,
+    "updated": "2026-12-13T01:10:52+08:00",
+    "note": ""
+  },
+  "fusion-core": {
+    "status": "done",
+    "triangles": 2536,
+    "updated": "2026-12-13T01:10:52+08:00",
+    "note": ""
+  },
+  "starcore": {
+    "status": "done",
+    "triangles": 1652,
+    "updated": "2026-12-13T01:11:01+08:00",
+    "note": ""
+  },
+  "galaxy-core": {
+    "status": "done",
+    "triangles": 1852,
+    "updated": "2026-12-13T02:28:34+08:00",
+    "note": ""
+  },
+  "black-hole-core": {
+    "status": "done",
+    "triangles": 2324,
+    "updated": "2026-12-13T02:28:13+08:00",
+    "note": ""
+  },
+  "infinity-core": {
+    "status": "done",
+    "triangles": 1980,
+    "updated": "2026-12-13T02:28:35+08:00",
+    "note": ""
+  }
+}

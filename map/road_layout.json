@@ -1,0 +1,67 @@
+{
+  "note": "1 unit = 1 stud. Sections are laid end to end in one straight line. The last 60 studs of the base are an open spawn area between the lands and the road.",
+  "thickness": 1,
+  "sections": [
+    {
+      "name": "Base",
+      "length": 460,
+      "width": 320,
+      "color": [
+        150,
+        150,
+        150
+      ]
+    },
+    {
+      "name": "Forest",
+      "length": 300,
+      "width": 80,
+      "color": [
+        96,
+        140,
+        84
+      ]
+    },
+    {
+      "name": "Lake",
+      "length": 300,
+      "width": 80,
+      "color": [
+        84,
+        130,
+        160
+      ]
+    },
+    {
+      "name": "Desert",
+      "length": 300,
+      "width": 80,
+      "color": [
+        196,
+        170,
+        112
+      ]
+    },
+    {
+      "name": "Snow",
+      "length": 300,
+      "width": 80,
+      "color": [
+        222,
+        230,
+        236
+      ]
+    },
+    {
+      "name": "Volcano",
+      "length": 300,
+      "width": 80,
+      "color": [
+        120,
+        62,
+        54
+      ]
+    }
+  ],
+  "spawn_from_back": 430
+}

@@ -1,0 +1,93 @@
+"""Runs the rule tests in Roblox Studio, or copies src/ into the open place.
+
+  ~/.local/share/uv/tools/blender-mcp/bin/python tools/studio.py {test|sync}
+
+Needs Studio open in Edit mode with its MCP server on."""
+import asyncio
+import json
+import os
+import pathlib
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PLACE = 99347022143294
+STUDIO = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"
+# file -> (service path, folder, name, class)
+FILES = {
+    "src/shared/Config.luau": ('game:GetService("ReplicatedStorage")', "Game", "Config", "ModuleScript"),
+    "src/shared/Idle.luau": ('game:GetService("ReplicatedStorage")', "Game", "Idle", "ModuleScript"),
+    "src/shared/CoreEffects.luau": ('game:GetService("ReplicatedStorage")', "Game", "CoreEffects", "ModuleScript"),
+    "src/client/CoreEffects.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "CoreEffects", "LocalScript"),
+    "src/client/RobotIdle.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotIdle", "LocalScript"),
+    "src/server/Session.luau": ('game:GetService("ServerScriptService")', "Game", "Session", "ModuleScript"),
+    "src/server/Chase.luau": ('game:GetService("ServerScriptService")', "Game", "Chase", "ModuleScript"),
+    "src/server/Store.luau": ('game:GetService("ServerScriptService")', "Game", "Store", "ModuleScript"),
+    "src/server/Main.server.luau": ('game:GetService("ServerScriptService")', "Game", "Main", "Script"),
+    "src/client/Hud.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "Hud", "LocalScript"),
+}
+
+
+def quote(text):
+    n = 1
+    while "]" + "=" * n + "]" in text:
+        n += 1
+    return f"[{'=' * n}[\n{text}]{'=' * n}]"
+
+
+def test_code():
+    out = ["local function load(n, src) local m = Instance.new('ModuleScript') m.Name = n m.Source = src m.Parent = game:GetService('ServerStorage') local ok, r = pcall(require, m) m:Destroy() if not ok then error(n .. ' did not load: ' .. tostring(r), 0) end return r end"]
+    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Idle", "src/shared/Idle.luau"), ("IdleSpec", "tests/idle.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau")):
+        f = ROOT / path
+        out.append(f"local {name} = load('{name}', {quote(f.read_text() if f.exists() else 'return {}')})")
+    out.append("""local lines, failed = {}, 0
+for _, spec in { SessionSpec, ChaseSpec, SaveSpec, IdleSpec, TeamSpec, CoreFxSpec } do
+    for _, t in spec(Config, Session, Chase, Store, Idle, CoreEffects) do
+        local ok, e = pcall(t[2])
+        if not ok then failed += 1 end
+        table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+    end
+end
+table.insert(lines, #lines .. ' tests, ' .. failed .. ' failed')
+return table.concat(lines, '\\n')""")
+    return "\n".join(out)
+
+
+def sync_code():
+    out = ["local made = {}"]
+    for path, (service, folder, name, cls) in FILES.items():
+        f = ROOT / path
+        if not f.exists():
+            continue
+        parent = service
+        out.append("do")
+        if folder:
+            out.append(f"local p = {service} local f = p:FindFirstChild('{folder}') or Instance.new('Folder') f.Name = '{folder}' f.Parent = p")
+            parent = "f"
+        out.append(f"local s = {parent}:FindFirstChild('{name}') or Instance.new('{cls}') s.Name = '{name}' s.Source = {quote(f.read_text())} s.Parent = {parent} table.insert(made, s:GetFullName()) end")
+    out.append("game:GetService('ChangeHistoryService'):SetWaypoint('Sync scripts') return table.concat(made, '\\n')")
+    return "\n".join(out)
+
+
+async def main(what):
+    code = {"test": test_code, "sync": sync_code}[what]()
+    async with stdio_client(StdioServerParameters(command=STUDIO), errlog=open(os.devnull, "w")) as (r, w):
+        async with ClientSession(r, w) as s:
+            await s.initialize()
+            await s.list_tools()
+            studios = json.loads((await s.call_tool("list_roblox_studios", {})).content[0].text)["studios"]
+            place = next((x for x in studios if x["placeId"] == PLACE), None)
+            if not place or place["mode"] != "Edit":
+                print("Open the place in Studio and stop Play first.")
+                return False
+            text = (await s.call_tool("execute_luau", {"code": code, "datamodel_type": "Edit", "studio_id": place["id"]})).content[0].text
+            print(text)
+            return what == "sync" or ", 0 failed" in text
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in ("test", "sync"):
+        sys.exit(__doc__)
+    sys.exit(0 if asyncio.run(main(sys.argv[1])) else 1)

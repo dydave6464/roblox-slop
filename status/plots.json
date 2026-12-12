@@ -1,0 +1,32 @@
+{
+  "charging-station": {
+    "status": "done",
+    "triangles": 8980,
+    "updated": "2026-12-13T01:05:30+08:00",
+    "note": "Robots and figure are only there to show the size"
+  },
+  "robot-workshop": {
+    "status": "done",
+    "triangles": 6468,
+    "updated": "2026-12-13T01:01:11+08:00",
+    "note": "Robots and figure are only there to show the size"
+  },
+  "scrapyard-fort": {
+    "status": "done",
+    "triangles": 13808,
+    "updated": "2026-12-13T01:01:12+08:00",
+    "note": "Robots and figure are only there to show the size"
+  },
+  "space-hangar": {
+    "status": "done",
+    "triangles": 14490,
+    "updated": "2026-12-13T01:01:27+08:00",
+    "note": "Robots and figure are only there to show the size"
+  },
+  "neon-showroom": {
+    "status": "done",
+    "triangles": 12652,
+    "updated": "2026-12-13T01:01:13+08:00",
+    "note": "Robots and figure are only there to show the size"
+  }
+}

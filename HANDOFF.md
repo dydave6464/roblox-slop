@@ -1,0 +1,136 @@
+# Handoff
+
+Where the project stands, for picking up work in a new or compacted chat. Keep it
+current: update it whenever something is decided, finished or left half done.
+This file is public, so no personal details. Rules of the game: `gameplay.md`.
+
+_Last updated: 2026-12-13_
+
+## Waiting for the user
+
+- **Look at the Movement tab** (http://127.0.0.1:8777/#moves) and say which
+  movements are good. Nothing of it is uploaded or in the game yet.
+  Not approved yet: the user asked for changes to Novawyrm, Springhopper and
+  Prickleplug. Optional: Prismoth flies but still stands on its display pole.
+- Pick a game name. "Steal a Robot" is taken.
+- Say which of the suggestions in `gameplay.md` to build (robot levels recommended).
+- Save in Studio with **File > Save to Roblox** (not Publish).
+
+- The order of the work and the list of 32 new robots are in `docs/roadmap.md`.
+- **Cores Galaxy, Black Hole, Infinity:** models in `cores/`, approved by the user. Not
+  uploaded, no effects yet, not in `Config` or `rarities.json`.
+- **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
+  Numbers are in `gameplay.md`.
+- **Roaming:** wanted, but needs a design with the user after the movements.
+
+## Working in the game
+
+Cores, docks, random robots, income, speed shop, saving, guards, 5 biomes with
+walls, team spots, team fights, guards 30 to 40 studs tall.
+
+Checked by playing in Studio on 2026-12-13: adding to the team, winning in the
+Forest, losing in the Snow (guard held, then caught), plugging in and replacing,
+the "docks are full" message, the side wall, team saved across a restart.
+64 tests pass.
+
+**Power Core effects** (`src/shared/CoreEffects.luau` has the settings,
+`src/client/CoreEffects.client.luau` shows them): each rarity has its own light,
+particles and movement. They work on every model tagged "Core". Checked in Studio: all
+7 on display, on the road, carried, and sent back after being caught. 74 tests pass now.
+Not checked: carrying a Laser core or Starcore by hand (the beam goes off, only in
+tests), phones.
+
+**Not checked:** two players, a phone, walking all the way to the Volcano, moving a
+team robot back to a free dock by hand (only in tests).
+
+## Next steps
+
+1. After approval of the movements: upload the 24 rebuilt robots (permanent, so ask
+   first), give the game the same movement, and remove the floating
+   (`src/shared/Idle.luau`, `src/client/RobotIdle.client.luau`). Until then robots
+   in the game still float. The models in the game are the older, one-piece ones.
+2. Design 5 real guard robots, show them on the live page, then upload.
+3. Before publishing: set the maximum players of a server to 6 (now 60).
+
+## Robot movements
+
+Reviewed on 2026-12-13 after the user saw parts sliding apart. Legs are now joined
+to the body at the hip, bend at the knee and keep their feet on the ground
+(`Moves.leg` in `robots/build/motion.py`). After any change to a robot, run
+`blender -b --factory-startup --python robots/build/check_motion.py -- [ids]`. It
+must report 0 problems: no joints sliding apart, no parts cutting through each
+other, nothing below the ground.
+
+## How things work
+
+- **Scripts:** `src/` is the source. `tools/studio.py sync` copies it into the open
+  place, `tools/studio.py test` runs `tests/`. Run both with
+  `~/.local/share/uv/tools/blender-mcp/bin/python -I`.
+- **Biomes:** `biomes/build/layout.py`, then `biomes/build/build.py` (pictures) and
+  `biomes/build/export_roblox.py` (files for Roblox). `tools/build_biomes.py` builds
+  them in the open place and is safe to run again.
+- **Robots:** shapes in `robots/build/designs.py`, moving parts and movements in
+  `robots/build/motion.py`. Rebuild:
+  `blender -b --factory-startup --python robots/build/build.py -- [ids]`.
+- **Uploads** are permanent. Every `roblox_assets.json` lists what is already
+  uploaded; never upload those again.
+- **Live page:** `python3 -B dashboard/serve.py`.
+- **Auto-compact:** `.claude/settings.local.json` compacts at about 85% full. Just
+  before that, `tools/handoff_stamp.py` adds the list of changed files below.
+
+## Good to know
+
+- Roblox only shows buttons that are on screen. Automated tests must point the
+  camera at a core or dock first, or the key press does nothing.
+- Models from `insert_asset` are packages that undo edits: copy the parts into plain
+  models instead.
+- Screenshots right after moving the camera miss lights and particles. Hold the camera
+  still for a few seconds first.
+- The Studio-only test save keeps growing with each playtest. The user has not said
+  whether to reset it.
+- Nothing is committed yet. Commit and push only when the user asks.
+
+<!-- automatic: written just before compacting -->
+
+## Files changed in the 6 hours before 2026-12-13 02:08
+
+- `tools/handoff_stamp.py` (02:08)
+- `src/client/Hud.client.luau` (02:06)
+- `src/server/Main.server.luau` (02:06)
+- `src/server/Session.luau` (02:06)
+- `src/server/Chase.luau` (02:06)
+- `src/client/RobotIdle.client.luau` (02:06)
+- `src/shared/Idle.luau` (02:06)
+- `src/shared/Config.luau` (02:06)
+- `tools/studio.py` (02:05)
+- `tests/team.spec.luau` (02:05)
+- `status/tasks.json` (02:05)
+- `tools/build_biomes.py` (02:04)
+- `biomes/roblox_assets.json` (02:03)
+- `biomes/roblox/pieces.json` (02:02)
+- `biomes/roblox/volcano.glb` (02:02)
+- `biomes/roblox/snow.glb` (02:02)
+- `biomes/roblox/desert.glb` (02:02)
+- `biomes/roblox/lake.glb` (02:02)
+- `biomes/roblox/forest.glb` (02:02)
+- `biomes/build/export_roblox.py` (02:02)
+- `status/biomes.json` (02:01)
+- `biomes/models/volcano.glb` (02:01)
+- `biomes/renders/volcano.png` (02:01)
+- `biomes/models/snow.glb` (02:01)
+- `biomes/renders/snow.png` (02:01)
+- `biomes/models/desert.glb` (02:01)
+- `biomes/renders/desert.png` (02:01)
+- `biomes/models/lake.glb` (02:01)
+- `biomes/renders/lake.png` (02:01)
+- `biomes/models/forest.glb` (02:01)
+- `biomes/renders/forest.png` (02:01)
+- `biomes/layout.json` (02:01)
+- `biomes/build/build.py` (02:01)
+- `biomes/build/layout.py` (02:01)
+- `biomes/build/props.py` (02:01)
+- `biomes/biomes.json` (02:01)
+- `tests/idle.spec.luau` (02:00)
+- `dashboard/style.css` (01:55)
+- `dashboard/app.js` (01:54)
+- `dashboard/index.html` (01:54)

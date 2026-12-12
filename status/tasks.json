@@ -1,0 +1,299 @@
+[
+  {
+    "id": "road",
+    "title": "Plain road with 5 biomes",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Built in Blender and Roblox",
+    "updated": "2026-12-13T00:30:59+08:00"
+  },
+  {
+    "id": "lands-blender",
+    "title": "Player lands in Blender",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "6 lands, 30 slots",
+    "updated": "2026-12-13T00:30:59+08:00"
+  },
+  {
+    "id": "lands-roblox",
+    "title": "Player lands in Roblox",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "6 lands, 30 slots. Place still needs saving in Studio",
+    "updated": "2026-12-13T00:31:59+08:00"
+  },
+  {
+    "id": "rarities",
+    "title": "Rarities and robot list",
+    "group": "Robots",
+    "owner": "Rarity agent",
+    "status": "done",
+    "note": "7 rarities, 24 robots",
+    "updated": "2026-12-13T00:33:57+08:00"
+  },
+  {
+    "id": "dashboard",
+    "title": "Live progress page",
+    "group": "Tools",
+    "owner": "Dashboard agent",
+    "status": "done",
+    "note": "http://127.0.0.1:8777",
+    "updated": "2026-12-13T00:38:40+08:00"
+  },
+  {
+    "id": "models",
+    "title": "Robot models (20+)",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "24 robots built in Blender",
+    "updated": "2026-12-13T00:39:53+08:00"
+  },
+  {
+    "id": "import-robots",
+    "title": "Bring robots into Roblox",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "24 robots beside the spawn. Save the place in Studio",
+    "updated": "2026-12-13T00:58:45+08:00"
+  },
+  {
+    "id": "gameplay",
+    "title": "Design the gameplay",
+    "group": "Gameplay",
+    "owner": "You + Claude",
+    "status": "pending",
+    "note": "Guards, stealing and earning are not designed yet",
+    "updated": "2026-12-13T00:31:00+08:00"
+  },
+  {
+    "id": "base-double",
+    "title": "Bigger base and new spawn",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Lands 120 x 120, spawn next to the road. Save the place in Studio",
+    "updated": "2026-12-13T00:39:53+08:00"
+  },
+  {
+    "id": "plot-designs",
+    "title": "Player plot designs",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "5 designs ready to view",
+    "updated": "2026-12-13T01:01:34+08:00"
+  },
+  {
+    "id": "plot-choice",
+    "title": "Choose a plot design",
+    "group": "Map",
+    "owner": "You",
+    "status": "done",
+    "note": "Charging Station",
+    "updated": "2026-12-13T01:05:25+08:00"
+  },
+  {
+    "id": "robots-double",
+    "title": "Robots twice as big",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Now 6 to 20 studs tall",
+    "updated": "2026-12-13T01:09:10+08:00"
+  },
+  {
+    "id": "plot-roblox",
+    "title": "Charging Station on all 6 lands",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "6 lands, 30 docks. Save the place in Studio",
+    "updated": "2026-12-13T01:09:10+08:00"
+  },
+  {
+    "id": "power-cores",
+    "title": "Power Core models",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "7 cores designed",
+    "updated": "2026-12-13T01:11:06+08:00"
+  },
+  {
+    "id": "cores-review",
+    "title": "Approve the Power Core designs",
+    "group": "Robots",
+    "owner": "You",
+    "status": "done",
+    "note": "Approved",
+    "updated": "2026-12-13T01:12:27+08:00"
+  },
+  {
+    "id": "cores-roblox",
+    "title": "Upload Power Cores to Roblox",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "7 cores by the spawn. Save the place in Studio",
+    "updated": "2026-12-13T01:20:18+08:00"
+  },
+  {
+    "id": "core-loop",
+    "title": "Grab, carry, plug in, earn money",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Playable. Save the place in Studio",
+    "updated": "2026-12-13T01:26:30+08:00"
+  },
+  {
+    "id": "try-game",
+    "title": "Try the first playable version",
+    "group": "Gameplay",
+    "owner": "You",
+    "status": "pending",
+    "note": "Play it and say what feels off",
+    "updated": "2026-12-13T01:26:30+08:00"
+  },
+  {
+    "id": "speed-shop",
+    "title": "Speed shop: pay to run faster",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Working. Save the place in Studio",
+    "updated": "2026-12-13T01:29:24+08:00"
+  },
+  {
+    "id": "guards",
+    "title": "Guards that chase you",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Working. Save the place in Studio",
+    "updated": "2026-12-13T01:37:32+08:00"
+  },
+  {
+    "id": "saving",
+    "title": "Save money and robots",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Tested with a real save",
+    "updated": "2026-12-13T01:50:20+08:00"
+  },
+  {
+    "id": "guard-models",
+    "title": "Design 5 guard robots",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "pending",
+    "note": "After the chase feels right",
+    "updated": "2026-12-13T01:34:36+08:00"
+  },
+  {
+    "id": "allow-saving",
+    "title": "Turn on saving in Studio",
+    "group": "Gameplay",
+    "owner": "You",
+    "status": "done",
+    "note": "On",
+    "updated": "2026-12-13T01:50:20+08:00"
+  },
+  {
+    "id": "biomes",
+    "title": "Decorate the 5 biomes",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "All 5",
+    "updated": "2026-12-13T02:05:20+08:00"
+  },
+  {
+    "id": "biomes-review",
+    "title": "Approve the biome designs",
+    "group": "Map",
+    "owner": "You",
+    "status": "done",
+    "note": "Yes, with thinner sides and a wall",
+    "updated": "2026-12-13T02:00:57+08:00"
+  },
+  {
+    "id": "biomes-roblox",
+    "title": "Build the biomes in Roblox",
+    "group": "Map",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Thin sides and walls. Save to Roblox",
+    "updated": "2026-12-13T02:05:20+08:00"
+  },
+  {
+    "id": "idle-anim",
+    "title": "Idle animation for robots",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "in_progress",
+    "note": "Joints fixed. Look at the Movement tab",
+    "updated": "2026-12-13T02:31:42+08:00"
+  },
+  {
+    "id": "team",
+    "title": "Team section and guard fights",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "Tested in Play",
+    "updated": "2026-12-13T02:22:18+08:00"
+  },
+  {
+    "id": "guard-size",
+    "title": "Bigger guards",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "30 to 40 studs",
+    "updated": "2026-12-13T02:22:18+08:00"
+  },
+  {
+    "id": "core-effects",
+    "title": "Power Core effects",
+    "group": "Robots",
+    "owner": "Claude",
+    "status": "done",
+    "note": "7 effects. Save the place in Studio",
+    "updated": "2026-12-13T02:25:11+08:00"
+  },
+  {
+    "id": "robots-50",
+    "title": "50 different robots",
+    "group": "Robots",
+    "owner": "You + Claude",
+    "status": "pending",
+    "note": "Names approved. Ready to model",
+    "updated": "2026-12-13T02:33:34+08:00"
+  },
+  {
+    "id": "cores-new",
+    "title": "Approve 3 new Power Cores",
+    "group": "Robots",
+    "owner": "You",
+    "status": "done",
+    "note": "Approved",
+    "updated": "2026-12-13T02:33:34+08:00"
+  },
+  {
+    "id": "biomes-30",
+    "title": "30 biomes",
+    "group": "Map",
+    "owner": "You + Claude",
+    "status": "pending",
+    "note": "6 worlds of 5, approved. See docs/roadmap.md",
+    "updated": "2026-12-13T02:33:34+08:00"
+  }
+]
