@@ -5,13 +5,14 @@ Chase.__index = Chase
 
 -- from: where the guard sleeps. homeZ: players past this line are safe.
 -- teamPower: how strong the player's team is (0 without a team).
-function Chase.new(config, biome, from, homeZ, teamPower)
+-- playerSpeed: a guard is always almost as fast as a fast player, so it stays close behind.
+function Chase.new(config, biome, from, homeZ, teamPower, playerSpeed)
 	local strength = math.min((teamPower or 0) / config.GuardPower[biome], 1)
 	return setmetatable({
 		config = config,
 		position = from,
 		homeZ = homeZ,
-		speed = config.GuardSpeeds[biome],
+		speed = math.max(config.GuardSpeeds[biome], (playerSpeed or 0) * config.GuardKeepsUp),
 		reach = config.GuardReach,
 		sleep = config.GuardWakeSeconds,
 		start = nil, -- where the player took the core

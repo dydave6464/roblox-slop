@@ -1,6 +1,7 @@
 -- Connects the rules in Session to the map: cores, docks, robots and income.
 local CollectionService = game:GetService("CollectionService")
 local DataStoreService = game:GetService("DataStoreService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,6 +13,7 @@ local short = require(Shared:WaitForChild("Short"))
 local Session = require(script.Parent:WaitForChild("Session"))
 local Chase = require(script.Parent:WaitForChild("Chase"))
 local Store = require(script.Parent:WaitForChild("Store"))
+local Admin = require(script.Parent:WaitForChild("Admin"))
 local Roam = require(Shared:WaitForChild("Roam"))
 
 local REACH = 30 -- studs; a little more than the buttons allow, to forgive lag
@@ -24,6 +26,9 @@ notify.Parent = Shared
 local buySpeed = Instance.new("RemoteEvent")
 buySpeed.Name = "BuySpeed"
 buySpeed.Parent = Shared
+local adminAction = Instance.new("RemoteEvent")
+adminAction.Name = "AdminAction"
+adminAction.Parent = Shared
 -- Server to player: choose a robot to replace. Player to server: what they do with one robot.
 local robotAction = Instance.new("RemoteEvent")
 robotAction.Name = "RobotAction"
@@ -114,6 +119,7 @@ local HOME_Z = road.Base.Position.Z - road.Base.Size.Z / 2
 local guards = Instance.new("Folder")
 guards.Name = "Guards"
 guards.Parent = workspace
+local guardPace = 1 -- set in the admin panel: 2 is twice as fast, 0 is no guards
 local sleepers, chasers = {}, {} -- biome -> model, player -> { chase, model, biome, awake }
 
 local function floatingText(size, distance, lines)
@@ -232,6 +238,9 @@ end
 
 local function startChase(player, biome)
 	stopChase(player)
+	if guardPace == 0 then
+		return
+	end
 	local model = makeGuard(biome)
 	model:PivotTo(sleepers[biome]:GetPivot())
 	local root = model.PrimaryPart
@@ -250,7 +259,7 @@ local function startChase(player, biome)
 	model.Parent = guards
 	root:SetNetworkOwner(nil)
 	chasers[player] = {
-		chase = Chase.new(Config, biome, guardHome(biome), HOME_Z, session:powerOf(player)),
+		chase = Chase.new(Config, biome, guardHome(biome), HOME_Z, session:powerOf(player), session:speedOf(player)),
 		model = model,
 		biome = biome,
 		awake = false,
@@ -258,6 +267,7 @@ local function startChase(player, biome)
 		position = position,
 		turn = turn,
 	}
+	chasers[player].chase.speed *= guardPace
 	showSleeper(biome)
 end
 
@@ -329,6 +339,7 @@ local function freeSpot(floor)
 end
 
 -- Without a spot and rarity, it makes a new random core
+local onRoad = {} -- core -> { biome, spot, rarity }
 function spawnCore(biome, spot, rarity)
 	rarity = rarity or Session.pickCore(Config, biome, random:NextNumber())
 	spot = spot or freeSpot(road[biome])
@@ -353,6 +364,7 @@ function spawnCore(biome, spot, rarity)
 			return
 		end
 		gone = true
+		onRoad[core] = nil
 		taken[player] = { biome = biome, spot = spot, rarity = rarity }
 		holdCore(player, rarity)
 		startChase(player, biome)
@@ -360,6 +372,26 @@ function spawnCore(biome, spot, rarity)
 		core:Destroy()
 	end)
 	core.Parent = cores
+	onRoad[core] = { biome = biome, spot = spot, rarity = rarity }
+
+	-- A core that is too deep for everyone must not stay forever. Not while somebody is close to it.
+	task.delay(Config.CoreStaySeconds * random:NextNumber(0.8, 1.2), function()
+		while not gone do
+			local near = false
+			for _, player in Players:GetPlayers() do
+				local root = player.Character and player.Character.PrimaryPart
+				near = near or root ~= nil and (root.Position - handle.Position).Magnitude < 60
+			end
+			if not near then
+				gone = true
+				onRoad[core] = nil
+				core:Destroy()
+				spawnCore(biome)
+				return
+			end
+			task.wait(5)
+		end
+	end)
 end
 
 -- Lands: the charging machine, the robots that walk around and the team
@@ -647,6 +679,106 @@ buySpeed.OnServerEvent:Connect(function(player)
 	end
 end)
 
+-- Admin panel, for testing. Only for the owner of the game, and for everyone in Studio.
+-- The panel is src/client/AdminPanel.client.luau. This side checks every request again.
+
+local admin = Admin.new(Config, session)
+
+local function isAdmin(player)
+	return RunService:IsStudio() or game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId
+end
+
+-- The biome a place on the road is in, or nil at home
+local function biomeAt(position)
+	for biome in Config.Biomes do
+		local floor = road[biome]
+		if math.abs(position.Z - floor.Position.Z) <= floor.Size.Z / 2 then
+			return biome
+		end
+	end
+	return nil
+end
+
+-- Actions that change the world. To add one: a function here that returns the message to show,
+-- or nil if it did nothing, and a button in AdminPanel that sends its name.
+-- Actions that only change a player's numbers belong in Admin.luau.
+local adminWorld = {}
+
+function adminWorld.guards(_player, pace)
+	if type(pace) ~= "number" or pace ~= pace then
+		return nil
+	end
+	guardPace = math.clamp(pace, 0, 5)
+	Shared:SetAttribute("GuardPace", guardPace) -- the panel shows it
+	return if guardPace == 0 then "Guards are off" else "Guards run " .. guardPace .. " times as fast. Starts with the next chase."
+end
+
+function adminWorld.go(player, place)
+	local landId = session:landOf(player)
+	local target
+	if place == "Home" and landId then
+		target = lands[landId].Sign.Position * Vector3.new(0, 0, 1)
+	elseif type(place) == "string" and Config.Biomes[place] then
+		local floor = road[place]
+		target = floor.Position + Vector3.new(0, 0, floor.Size.Z / 2 - 50) -- clear of the guard of the biome before
+	end
+	if not target or not player.Character then
+		return nil
+	end
+	player.Character:PivotTo(CFrame.new(target * Vector3.new(1, 0, 1) + Vector3.yAxis * 6))
+	return "Welcome to " .. place
+end
+
+function adminWorld.core(player, rarity)
+	local root = player.Character and player.Character.PrimaryPart
+	if not root or type(rarity) ~= "string" or not coreModels[rarity] or not robotsByRarity[rarity] then
+		return nil
+	end
+	local biome = biomeAt(root.Position)
+	if not biome then
+		return "Stand on the road first."
+	end
+	local spot = root.Position + root.CFrame.LookVector * 12
+	spawnCore(biome, Vector3.new(spot.X, road[biome].Position.Y + road[biome].Size.Y / 2 + HOVER, spot.Z), rarity)
+	return "Core summoned"
+end
+
+do
+	local list = {}
+	for id, model in robotModels do
+		local text = labels(model)
+		if session:rarityOfRobot(id) then
+			table.insert(list, { id = id, name = text.name.Text, rarity = model:GetAttribute("Rarity"), color = text.rarity.TextColor3:ToHex() })
+		end
+	end
+	local value = Instance.new("StringValue")
+	value.Name, value.Value = "AdminRobots", HttpService:JSONEncode(list)
+	value.Parent = Shared
+end
+
+adminAction.OnServerEvent:Connect(function(player, action, a, b)
+	if not isAdmin(player) or not session.players[player] or type(action) ~= "string" then
+		return
+	end
+	local done, why
+	if adminWorld[action] then
+		done = adminWorld[action](player, a, b)
+	else
+		done, why = admin:run(player, action, a, b)
+		if done then
+			applySpeed(player)
+			local landId = session:landOf(player)
+			if landId then
+				renderLand(landId)
+			end
+			publish(player)
+		end
+	end
+	if done or why then
+		notify:FireClient(player, done or why)
+	end
+end)
+
 -- Saving. Testing in Studio uses its own saves, apart from the real game.
 
 local AUTOSAVE_SECONDS = 30
@@ -732,6 +864,7 @@ local function onPlayer(player)
 		return
 	end
 	session:addPlayer(player, saved)
+	player:SetAttribute("Admin", isAdmin(player)) -- shows the panel
 	applySpeed(player)
 	welcome(player)
 	if not loaded then

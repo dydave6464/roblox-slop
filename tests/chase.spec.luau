@@ -63,13 +63,13 @@ return function(Config, _Session, Chase)
 			chase:step(100, target)
 			assert(chase.position.Z <= 300, "overshot to " .. chase.position.Z)
 		end },
-		{ "a new player without a team gets home from two thirds of the Forest", function()
+		{ "a new player without a team gets home from the nearest half of the Forest", function()
 			-- 15.5 instead of 16 stands for about half a second lost at the start
 			eq(run("Forest", 288, 15.5), "safe", "nearest")
-			eq(run("Forest", 100, 15.5), "safe", "two thirds in")
+			eq(run("Forest", 155, 15.5), "safe", "halfway")
 			eq(run("Forest", 12, 15.5), "caught", "deepest: needs a team or more speed")
 		end },
-		{ "every guard is faster than a new player, and the fastest player can outrun all of them", function()
+		{ "every guard is faster than the one before, and the fastest player reaches some cores everywhere", function()
 			local last = Config.StartSpeed
 			for _, biome in { "Forest", "Lake", "Desert", "Snow", "Volcano" } do
 				assert(Config.GuardSpeeds[biome] > last, biome .. " is not faster than the one before")
@@ -77,9 +77,24 @@ return function(Config, _Session, Chase)
 				eq(run(biome, 288, Config.StartSpeed + Config.SpeedPerUpgrade * #Config.SpeedPrices), "safe", biome)
 			end
 		end },
+		{ "a guard keeps up with a faster player, but doesn't catch one who keeps running", function()
+			local chase = Chase.new(Config, "Forest", Vector3.new(0, 1, 240), HOME, 0, 46)
+			assert(chase.speed > 40 and chase.speed < 46, "runs " .. chase.speed)
+			eq(Chase.new(Config, "Forest", Vector3.new(0, 1, 240), HOME, 0, 16).speed, Config.GuardSpeeds.Forest)
+			local z = 252 -- the deepest core
+			for _ = 1, 60 * 60 do
+				z += 46 / 60
+				local state = chase:step(1 / 60, Vector3.new(0, 4, z))
+				assert(state ~= "caught", "caught at " .. z)
+				if state == "safe" then
+					return
+				end
+			end
+			error("never got home")
+		end },
 	}
 	-- Without a team. biome, speed that is enough for the nearest core, too slow
-	for _, c in { { "Lake", 18, 14 }, { "Desert", 24, 20 }, { "Snow", 32, 28 }, { "Volcano", 38, 34 } } do
+	for _, c in { { "Lake", 22, 18 }, { "Desert", 30, 26 }, { "Snow", 38, 34 }, { "Volcano", 46, 42 } } do
 		table.insert(tests, { c[1] .. " needs the speed in the agreed table", function()
 			eq(run(c[1], 288, c[2]), "safe", "nearest core at " .. c[2])
 			eq(run(c[1], 288, c[3]), "caught", "nearest core at " .. c[3])

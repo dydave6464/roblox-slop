@@ -87,7 +87,7 @@ RunService.Heartbeat:Connect(function(dt)
 		guard.last = root.Position
 		guard.speed += (step - guard.speed) * math.min(dt * 8, 1)
 		-- The legs keep up with the ground; in a fight it stamps on the spot
-		guard.clock += dt * (if state == "fight" then 0.9 else math.clamp(guard.speed / guard.chase.speed, 0, 2))
+		guard.clock += dt * (if state == "fight" then 0.9 else math.clamp(guard.speed / guard.chase.speed, 0, 2.6))
 
 		local feet, at = root.CFrame * guard.feet, {}
 		for i, mesh in guard.meshes do

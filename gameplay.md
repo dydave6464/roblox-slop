@@ -62,11 +62,11 @@ World 1, Wild **[in game]**. Top speed 46.
 
 | Biome | Cores | Guard power | Guard speed | Guard height |
 |---|---|---|---|---|
-| Forest | Scrap, Wind-Up | 10 | 22 | 30 |
-| Lake | Wind-Up, Battery | 40 | 27 | 32 |
-| Desert | Battery, Turbo | 120 | 33 | 34 |
-| Snow | Turbo, Laser | 400 | 41 | 37 |
-| Volcano | Laser, Fusion, 1% Starcore | 1,500 | 46 | 40 |
+| Forest | Scrap, Wind-Up | 10 | 30 | 30 |
+| Lake | Wind-Up, Battery | 40 | 36 | 32 |
+| Desert | Battery, Turbo | 120 | 42 | 34 |
+| Snow | Turbo, Laser | 400 | 48 | 37 |
+| Volcano | Laser, Fusion, 1% Starcore | 1,500 | 54 | 40 |
 
 Worlds 2 to 6 **[numbers to test]**. All guards of a world have the same speed. The last
 column is the chance of the rarer core, biome by biome.
@@ -86,13 +86,21 @@ Why these numbers:
   arrived (it was all of it before guards woke at once; check again when building them). The deepest cores
   of the last biome can't be reached by speed alone, not even at top speed: they need a
   team. Checked with the same maths as `Chase.luau`.
-- World 1 is different: at top speed 46 every guard can be outrun without a team.
-- **Faster guards (2026-12-13):** World 1 went from 18 / 22 / 28 / 36 / 44 to 22 / 27 / 33 /
-  41 / 46, and guards no longer wait 2.5 seconds. A new player without a team gets home from
-  the first two thirds of the Forest. Speed needed for the nearest core without a team:
-  Lake 16, Desert 24, Snow 32, Volcano 38. Measured with `tools/economy.py` (no teams): the
-  first minutes are slower (top speed after 0.20 instead of 0.15 hours), from 1 hour on income
-  is the same, so no price changes. With 50 in the Volcano players got stuck.
+- **Guard speeds of World 1 [numbers to test] (2026-12-13):** 30 / 36 / 42 / 48 / 54, and
+  never slower than 95% of the player's own speed, so a guard stays close behind a fast
+  player but doesn't catch one who keeps running. The user tests them with the admin panel
+  and then decides. Without a team: a new player gets home from the nearest half of the
+  Forest; the nearest core needs speed 22 in the Lake, 30 in the Desert, 38 in the Snow and
+  46 in the Volcano. The deepest Volcano cores need a team.
+- **Cores move:** a core nobody takes for about 90 seconds makes room for a new one, with a
+  new rarity, somewhere else in its biome. Never while a player is within 60 studs. Without
+  this, cores that are too deep pile up and players get stuck: in the simulation without teams
+  income stopped at about $1,500 a second.
+- **Measured** (`tools/economy.py`, no teams, with moving cores): slower at first (top speed after
+  0.27 hours, was 0.20; $5,000 a second after 1.05 hours, was 0.74), the same from about 5
+  hours on. Teams make it faster. No price changed yet: wait for the final speeds. The guard
+  speeds and speed prices of worlds 2 to 6 were worked out with the old chase and need a
+  new calculation then.
 
 - One guard sleeps at the far end of each biome. It wakes as soon as a player walks 2 studs
   with a core (or after 2.5 seconds of standing still) and charges at that player until

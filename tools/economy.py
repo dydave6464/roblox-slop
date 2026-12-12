@@ -33,7 +33,8 @@ BIOMES = [(name, [(r, float(w)) for r, w in re.findall(r'\{ "([\w-]+)", (\d+) \}
           for name, line in re.findall(r"\n\t\t(\w+) = (\{ \{.*)", block("Biomes"))]
 SPEEDS, SPACE_PRICES, LEVELS = numbers(block("SpeedPrices")), numbers(block("SpacePrices")), numbers(block("LevelSeconds"))
 START_SPACES, BONUS = int(single("StartSpaces")), single("LevelBonus")
-WAKE, REACH = single("GuardWakeSeconds"), single("GuardReach")
+STAY = int(single("CoreStaySeconds"))  # then a core nobody took makes room for a new one
+WAKE, WAKE_STUDS, REACH = single("GuardWakeSeconds"), single("GuardWakeStuds"), single("GuardReach")
 
 # The income bonus of tiers 1 to 4, and how many of 100 event cores have that tier
 TIER_CHANCE = [float(n) for n in re.findall(r"chance = (\d+)", block("Tiers"))]
@@ -65,6 +66,8 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=Fals
     target = None
     while t < hours * 3600:
         t += 1
+        if t % STAY == 0:
+            road = [core(c[0]) if c[2] == 1 and not c[4] else c for c in road]
         money += total
         for item in [x for x in refill if x[0] <= t]:
             refill.remove(item); road.append(core(item[1]))
@@ -139,10 +142,9 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=Fals
         low = 0 if len(robots) < spaces else min(map(worth, robots))
         options = []
         for c in road:
-            far, g = (c[0] + 1) * BIOME_LENGTH, GUARD[BIOMES[c[0]][0]] * (0.8 if event == "freeze" else 1)
+            far, g = (c[0] + 1) * BIOME_LENGTH, GUARD[BIOMES[c[0]][0]]
             depth = c[0] * BIOME_LENGTH + c[3]
-            wake = 5 if event == "dark" else WAKE
-            if speed < g and far - g * max(0, depth / speed - wake) <= REACH + 5: continue
+            if speed < g and far - g * max(0, depth / speed - min(WAKE, WAKE_STUDS / speed)) <= REACH + 5: continue
             gain = INCOME[c[1]] * c[2] - low
             trip = 2 * (depth + BASE_WALK) / speed + 3
             options.append((gain / trip, trip, c))

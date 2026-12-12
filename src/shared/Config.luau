@@ -48,7 +48,8 @@ return {
 
 	-- Guards: how fast each one runs, when it wakes up, and how close it must get.
 	-- Speeds decide how fast players get rich: run tools/economy.py after a change.
-	GuardSpeeds = { Forest = 22, Lake = 27, Desert = 33, Snow = 41, Volcano = 46 },
+	GuardSpeeds = { Forest = 30, Lake = 36, Desert = 42, Snow = 48, Volcano = 54 },
+	GuardKeepsUp = 0.95, -- but never slower than this part of the player's own speed
 	GuardWakeStuds = 2, -- it wakes when a player walks this far with a core
 	GuardWakeSeconds = 2.5, -- or after this, if they stand still
 	GuardReach = 10,
@@ -61,6 +62,7 @@ return {
 
 	CoresPerBiome = 6,
 	CoreRespawnSeconds = 10,
+	CoreStaySeconds = 90, -- then a core nobody took makes room for a new one somewhere else in its biome
 
 	-- Events. All times in seconds. Their order: src/shared/EventClock.luau
 	Events = {

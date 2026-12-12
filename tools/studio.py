@@ -34,6 +34,8 @@ FILES = {
     "src/server/Session.luau": ('game:GetService("ServerScriptService")', "Game", "Session", "ModuleScript"),
     "src/server/Chase.luau": ('game:GetService("ServerScriptService")', "Game", "Chase", "ModuleScript"),
     "src/server/Store.luau": ('game:GetService("ServerScriptService")', "Game", "Store", "ModuleScript"),
+    "src/server/Admin.luau": ('game:GetService("ServerScriptService")', "Game", "Admin", "ModuleScript"),
+    "src/client/AdminPanel.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "AdminPanel", "LocalScript"),
     "src/server/Main.server.luau": ('game:GetService("ServerScriptService")', "Game", "Main", "Script"),
     "src/client/Hud.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "Hud", "LocalScript"),
 }
@@ -73,12 +75,12 @@ def quote(text):
 
 def test_code():
     out = ["local function load(n, src) local m = Instance.new('ModuleScript') m.Name = n m.Source = src m.Parent = game:GetService('ServerStorage') local ok, r = pcall(require, m) m:Destroy() if not ok then error(n .. ' did not load: ' .. tostring(r), 0) end return r end"]
-    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Titan", "src/server/Titan.luau"), ("EventsSpec", "tests/events.spec.luau")):
+    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Titan", "src/server/Titan.luau"), ("EventsSpec", "tests/events.spec.luau"), ("Admin", "src/server/Admin.luau"), ("AdminSpec", "tests/admin.spec.luau")):
         f = ROOT / path
         out.append(f"local {name} = load('{name}', {quote(f.read_text() if f.exists() else 'return {}')})")
     out.append("""local lines, failed = {}, 0
-for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, TeamSpec, CoreFxSpec, LevelsSpec, SpacesSpec, RoamSpec, EventsSpec } do
-    for _, t in spec(Config, Session, Chase, Store, Motion, CoreEffects, Roam, EventClock, Traits, Titan) do
+for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, TeamSpec, CoreFxSpec, LevelsSpec, SpacesSpec, RoamSpec, EventsSpec, AdminSpec } do
+    for _, t in spec(Config, Session, Chase, Store, Motion, CoreEffects, Roam, EventClock, Traits, Titan, Admin) do
         local ok, e = pcall(t[2])
         if not ok then failed += 1 end
         table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))

@@ -32,10 +32,10 @@ _Last updated: 2026-12-13_
   Approved too: 4 tiers of event cores.
   **Part 1 is done** (`docs/superpowers/plans/2026-12-13-events-rules.md`): `EventClock`,
   `Traits`, `Titan`, and traits in `Session`, `Config` and `Chase`. 144 tests pass in Studio.
-  `Main` doesn't use it yet, so nothing of it shows in the game. Next: a plan for part 2
-  (events on the road, looks, countdown), then part 3 (the Titan fight).
-- **Events never change guards** (decided by the user). `Config.Events.Guards` and `change` in
-  `Chase` must go; the guard chat was asked to do it.
+  `Main` doesn't use it yet, so nothing of it shows in the game. Part 2 (events
+  on the road, looks, countdown) is planned, not started:
+  `docs/superpowers/plans/2026-12-13-events-road.md`. Then part 3, the Titan fight.
+- **Events never change guards** (decided by the user).
 - `tools/economy.py` has its own copy of the chase rule. Change it together with `Chase`, then
   check the money again.
 - **6 event robots** are approved and uploaded (ids in `robots/roblox/assets.json`, never
@@ -49,6 +49,17 @@ _Last updated: 2026-12-13_
   wants the cores on the road, it stays the same. Events help a little. Not decided.
 
 ## Working in the game
+
+**Admin panel (2026-12-13):** the Admin button or the P key. Only the owner of the game, or
+anyone in Studio; the server checks every request. Your speed, money, spaces, robots at any
+level on the land or in the team, a core, guard speed, teleport, start over. The numbers are
+changed in `src/server/Admin.luau` (tested), the world in `adminWorld` in `Main`. **To add a
+button:** a function in `adminWorld` that returns the message, and a `section()` with
+`buttons()` in `src/client/AdminPanel.client.luau`. It changes the real save of the owner.
+
+**Waiting for the user:** which guard speed is right, tried at the starting speed 16. They
+had found the guards slow at their own speed of 40. See "Guard speeds of World 1" in
+`gameplay.md`.
 
 **Guards attack at once (2026-12-13, asked by the user):** they wake when a player walks 2
 studs with a core, charge, and the team steps in the way (`MeetStuds`, `FightSeconds` in
