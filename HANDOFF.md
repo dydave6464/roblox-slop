@@ -6,11 +6,49 @@ This file is public, so no personal details. Rules of the game: `gameplay.md`.
 
 _Last updated: 2026-12-13_
 
+## Open question: redesign of the runs (not decided, nothing built)
+
+On 2026-12-13 the user said: cores near the entrance make no sense, all cores should be near
+the guard, and 1 per biome is enough for now. They also asked for an honest critique of the
+whole layout.
+
+**Why it can't just be moved:** a new player has speed 16, no team, and Timberjaw runs at 30.
+With the only core next to the guard they are caught in about 2 seconds (worked out, not
+played), every time, so they never get a first robot.
+
+**Critique given:** the walk is too long (the Volcano is up to 1,500 studs from home, over 90
+seconds each way at speed 16); the guards you walk past do nothing; 1 core for 6 players means
+waiting; after the team wins, the walk home is empty; the guard stands on the border of two
+biomes instead of protecting something. Good and to keep: the straight road, the themes,
+earning or fighting with each robot, and the team stepping in front of the guard.
+
+**Proposal:** safe gate, open run, core on a pedestal, guard asleep right behind it.
+- 1 core per biome. Every player can take their own, as every thief already has their own guard.
+- The chase ends at the biome's gate, not at home. Reaching it with the core takes you home.
+- The gate also takes you back to biomes you have already beaten.
+- New players start with 1 Scrap robot in the team, and Timberjaw is weak enough for it. Today
+  he has power 10 and a Scrap robot 5, so his power or the start must change.
+- A run takes roughly 15 to 30 seconds in every biome. Build the Forest first, let the user
+  play it, then decide about the other four.
+
+**Asked, no answer yet:** build it in the Forest first; or the same without gates, still
+running all the way home; or something else. **Don't build before the user answers.**
+
+**If yes:** redo guard speeds and powers, prices, `tools/economy.py` and worlds 2 to 6, because
+cores come much faster. Events that change or drop several cores on the road (storm, gold,
+meteor) need a new design; the events chat knows.
+
 ## Waiting for the user
 
-- Pick a game name. "Steal a Robot" is taken.
-- Say which of the suggestions in `gameplay.md` to build.
-- Save in Studio with **File > Save to Roblox** (not Publish).
+- **Pick a game name.** "Steal a Robot" and "Steal a Core" are taken. Suggested: Rob a Bot
+  (favourite), Core Heist, Bot Heist, Grab a Core, Bot Burglars. They didn't show up in Roblox's
+  own search, but that search hides small games and the web searches were mostly blocked, so
+  check again before publishing. Search without an account:
+  `https://apis.roblox.com/search-api/omni-search?searchQuery=<name>&pageType=all&sessionId=1`.
+- **Which guard speed is right?** The user tries x 0.75, Normal and x 1.25 in the admin panel at
+  the starting speed 16. Then make it the real speed and check the prices again.
+- **Save in Studio** with **File > Save to Roblox** (not Publish), after every change to the
+  place. The events chat is waiting for the next save before it syncs and plays part 2.
 
 - The order of the work and the list of 32 new robots are in `docs/roadmap.md`.
 - **Cores Galaxy, Black Hole, Infinity:** uploaded on 2026-12-13, ids in
@@ -35,8 +73,10 @@ _Last updated: 2026-12-13_
   **Part 1 is done** (`docs/superpowers/plans/2026-12-13-events-rules.md`): `EventClock`,
   `Traits`, `Titan`, and traits in `Session`, `Config` and `Chase`. 144 tests pass in Studio.
   `Main` doesn't use it yet, so nothing of it shows in the game. Part 2 (events
-  on the road, looks, countdown) is planned, not started:
-  `docs/superpowers/plans/2026-12-13-events-road.md`. Then part 3, the Titan fight.
+  on the road, looks, weather, countdown, event robots, buttons in the admin panel) is written in
+  `src/` and 166 tests pass, but it is **not synced to the place and not played yet**:
+  `docs/superpowers/plans/2026-12-13-events-road.md`. Order: the user saves,
+  `tools/build_robots.py` with the 6 event robots, `tools/studio.py sync`, then play. Then part 3, the Titan fight.
 - **Events never change guards** (decided by the user).
 - `tools/economy.py` has its own copy of the chase rule. Change it together with `Chase`, then
   check the money again.
@@ -47,8 +87,24 @@ _Last updated: 2026-12-13_
   `Config.SpacePrices` still has the old last 3 prices: change them, `tests/spaces.spec.luau`
   and the roaming spec when events are built. `tools/economy.py` compares the game with and
   without events (World 1 only; it knows no teams).
-- **Found by the simulation:** a new core only appears after one is plugged in. Once nobody
-  wants the cores on the road, it stays the same. Events help a little. Not decided.
+- **Solved for now:** the road no longer stays the same once nobody wants its cores, because
+  cores move after about 90 seconds (see "Cores move").
+
+## Decisions of the user, and why
+
+All from 2026-12-13.
+- **Movements:** no floating. Each robot moves by its type. New looks are shown on the live page
+  first and only uploaded after a yes.
+- **Team:** 3 spots, team robots fight and don't earn. A fight must be short (2 seconds at most)
+  and the player keeps running.
+- **Guards:** at least 50% bigger than the tallest robot. They attack the moment a player walks
+  off with a core; the team steps in between. "Much faster" was asked at speed 40; at the
+  starting speed it still has to be tried.
+- **Biomes:** thin sides with a wall. Water and lava are decoration.
+- **One Studio window only.** The chats take turns (see `CLAUDE.md`).
+- **Admin panel** for testing, only for the owner.
+- **Saving the project to Git** was asked in another chat, which commits for everyone. It uses
+  the GitHub no-reply address.
 
 ## Working in the game
 
@@ -59,19 +115,23 @@ changed in `src/server/Admin.luau` (tested), the world in `adminWorld` in `Main`
 button:** a function in `adminWorld` that returns the message, and a `section()` with
 `buttons()` in `src/client/AdminPanel.client.luau`. It changes the real save of the owner.
 
-**Waiting for the user:** which guard speed is right, tried at the starting speed 16. They
-had found the guards slow at their own speed of 40. See "Guard speeds of World 1" in
-`gameplay.md`.
-
 **Guards attack at once (2026-12-13, asked by the user):** they wake when a player walks 2
 studs with a core, charge, and the team steps in the way (`MeetStuds`, `FightSeconds` in
-`Config`). Faster too; the numbers and why are in `gameplay.md`. Checked in Studio: a win in
-the Desert, a weak team in the Forest and the Snow. Events no longer change guards.
+`Config`). Even the weakest team holds a guard for half a second (`FightLeast`). Speeds now:
+30 / 36 / 42 / 48 / 54, and never slower than 95% of the player's own speed (`GuardKeepsUp`).
+Checked in Studio: a win in the Desert, a weak team in the Forest and the Snow, and an escape
+at speed 16 from the near part of the Forest with guards twice as fast.
+
+**Cores move (2026-12-13):** a core nobody takes for about 90 seconds (`CoreStaySeconds`) makes
+room for a new one elsewhere in its biome, never while a player is within 60 studs. Without it,
+fast guards leave the road full of cores nobody can reach, and players stay poor: $1,500 a
+second instead of $14,400 after 5 hours in the simulation. Checked: after 2 minutes none of the
+30 cores was in its old place.
 
 **The 5 guards (2026-12-13):** Timberjaw, Bulkhead, Sphinxor, Rhinoberg and Cinderlord
 replace the blocks. Checked in Studio: all 5 asleep, a won fight in the Forest (wakes,
 fights, falls over), a lost one in the Snow (chases at 36 studs a second, catches, sleeps
-again). 109 tests pass. Not checked: Lake, Desert and Volcano awake, phones, two players.
+again). The speeds were raised later, see above. Not checked: Lake, Desert and Volcano awake, phones, two players.
 
 **Roaming and bigger lands**, built and played in Studio on 2026-12-13: 6 lands of 200 x
 200, one charging machine near the gate, team spots in a row at the back, robots that walk
@@ -121,10 +181,11 @@ team robot back to a free dock by hand (only in tests).
 
 ## Next steps
 
-1. Bigger lands, then roaming (the roaming chat does this). Roaming moves a robot by setting
-   its `Home` attribute, and `Moving` = false makes it rest.
-2. (done) The 5 real guard robots.
-3. Before publishing: set the maximum players of a server to 6 (now 60).
+1. The user's answer about the redesign (top of this file). It changes what comes after it.
+2. Events part 2: save, build, sync and play (the events chat has the next turn in Studio).
+   It asked the others not to sync or commit its files until then.
+3. The final guard speeds, then prices and worlds 2 to 6.
+4. Before publishing: set the maximum players of a server to 6 (now 60).
 
 ## Robot movements
 
@@ -160,7 +221,7 @@ not only in Blender.
   `guards/build/motion.py`. Each has two: chasing (`<id>.glb`, red eyes) and sleeping
   (`<id>-sleep.glb`, dark eyes). Rebuild: `blender -b --factory-startup --python
   guards/build/build.py -- [ids]`; `--check` only looks for parts that clash. It still lists
-  14 small ones at necks, knees and shoulders, which were looked at and don't show. In the
+  14 small ones at necks, knees and shoulders, which were looked at and don't show.
   All 5 are uploaded (`guards/roblox/assets.json`; never again) and in the game. After a
   change to a movement: `guards/build/export_roblox.py`, then `tools/build_guards.py`, which
   fills `ServerStorage.GuardModels`. The server moves only the invisible root of a guard and
@@ -177,55 +238,17 @@ not only in Blender.
   camera at a core or dock first, or the key press does nothing.
 - Models from `insert_asset` are packages that undo edits: copy the parts into plain
   models instead.
+- Roaming and the movements share a robot: the attribute `Home` (a CFrame: feet, looking at -Z)
+  says where it stands, `Moving` = false makes it rest. Don't `PivotTo` a robot on the client.
+- Playing the Studio test as a new player: Admin panel, "Start over". Automated playtests change
+  the user's Studio save, so put their robots and money back afterwards.
+- Every movement must be in the robot's one clip, and loading `robots/build/motion.py` under
+  another name breaks it, because `motion_events.py` imports it as `motion`.
+- In zsh, `$IDS` is passed as one word. Use `xargs` or an array for lists of ids.
 - Screenshots right after moving the camera miss lights and particles. Hold the camera
   still for a few seconds first.
-- The Studio-only test save keeps growing with each playtest. The user has not said
-  whether to reset it.
+- The Studio-only test save was set back to speed 16 on the user's request. It can be reset in
+  the admin panel.
 - **Git:** the first version is on `main`; work goes on feature branches. The repository
   is public, so commit with the GitHub no-reply address, not the private email. Still not
   committed: the two `.blend` files (they contain a local folder path).
-
-<!-- automatic: written just before compacting -->
-
-## Files changed in the 6 hours before 2026-12-13 02:08
-
-- `tools/handoff_stamp.py` (02:08)
-- `src/client/Hud.client.luau` (02:06)
-- `src/server/Main.server.luau` (02:06)
-- `src/server/Session.luau` (02:06)
-- `src/server/Chase.luau` (02:06)
-- `src/client/RobotIdle.client.luau` (02:06)
-- `src/shared/Idle.luau` (02:06)
-- `src/shared/Config.luau` (02:06)
-- `tools/studio.py` (02:05)
-- `tests/team.spec.luau` (02:05)
-- `status/tasks.json` (02:05)
-- `tools/build_biomes.py` (02:04)
-- `biomes/roblox_assets.json` (02:03)
-- `biomes/roblox/pieces.json` (02:02)
-- `biomes/roblox/volcano.glb` (02:02)
-- `biomes/roblox/snow.glb` (02:02)
-- `biomes/roblox/desert.glb` (02:02)
-- `biomes/roblox/lake.glb` (02:02)
-- `biomes/roblox/forest.glb` (02:02)
-- `biomes/build/export_roblox.py` (02:02)
-- `status/biomes.json` (02:01)
-- `biomes/models/volcano.glb` (02:01)
-- `biomes/renders/volcano.png` (02:01)
-- `biomes/models/snow.glb` (02:01)
-- `biomes/renders/snow.png` (02:01)
-- `biomes/models/desert.glb` (02:01)
-- `biomes/renders/desert.png` (02:01)
-- `biomes/models/lake.glb` (02:01)
-- `biomes/renders/lake.png` (02:01)
-- `biomes/models/forest.glb` (02:01)
-- `biomes/renders/forest.png` (02:01)
-- `biomes/layout.json` (02:01)
-- `biomes/build/build.py` (02:01)
-- `biomes/build/layout.py` (02:01)
-- `biomes/build/props.py` (02:01)
-- `biomes/biomes.json` (02:01)
-- `tests/idle.spec.luau` (02:00)
-- `dashboard/style.css` (01:55)
-- `dashboard/app.js` (01:54)
-- `dashboard/index.html` (01:54)
