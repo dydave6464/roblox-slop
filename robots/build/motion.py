@@ -466,3 +466,62 @@ def astrolarch(r):
     for s in (-1, 1):
         m.add(f"arm{s}", lambda p, s=s: side(p, s) and 1.8 < abs(p.c.x) < 3.4 and p.c.y > .9 and 3.9 < p.c.z < 6, (s * 2.2, .7, 4.6), lambda t, s=s: mv([(X, 7 * S(t, 2, .25 * s))]))
     return m
+
+
+# ---------------------------------------------------------------- Scrap, second group
+def tagged(tag):
+    return lambda p: p.tag == tag
+
+
+def drainsnake(r):
+    m = Moves("Slither", 1.8, (0, 2.4))
+    m.body(lambda t: mv([(Z, 6 * S(t))]), (0, 1.6, .6))
+    # The wave runs from the neck to the tail
+    for k in range(5, -1, -1):
+        m.add(f"tail{k}", tagged(f"tail{k}"), r.path[k + 1], lambda t, k=k: mv([(Z, 15 * S(t, 1, (k - 6) * .13))]), f"tail{k + 1}" if k < 5 else "body")
+    m.add("neck", tagged("neck"), (0, 2.2, 1.95), lambda t: mv([(Z, -9 * S(t)), (X, 5 * S(t, 2, .1))]))
+    m.add("head", tagged("head"), (0, 2.1, 3.1), lambda t: mv([(Z, -8 * S(t, 1, -.05)), (X, -5 * S(t, 2, .1))]), "neck")
+    m.add("valve", tagged("valve"), (0, 2.0, 4.2), spin(Z, 1), "head")
+    m.add("tongue", tagged("tongue"), (0, 2.9, 3.0), lambda t: mv([], (0, -.6 + .6 * up(S(t, 2)), 0)), "head")
+    m.sliding = {"tongue"}
+    return m
+
+
+def toastrich(r):
+    m = Moves("Walk", 1.2, (0, 3.2))
+    m.body(lambda t: mv([(Y, 3 * S(t)), (X, 2 * S(t, 2))], (0, 0, -.12 + .1 * S(t, 2, -.1))), (0, 0, 2.95))
+    for s in (-1, 1):
+        n = f"leg{s}"
+        m.leg(n, tagged(n), tagged(n + "_low"), (s * .5, 0, 2.95), (s * .5, -.55, 1.6), (s * .5, .05, .2), path(.75, .5, 0 if s > 0 else .5), sole=tagged(n + "_foot"))
+        # One slice pops up at each step
+        m.add(f"toast{s}", tagged(f"toast{s}"), (s * .4, -.15, 4.4), lambda t, s=s: mv([], (0, 0, .5 * up(S(t, 1, 0 if s > 0 else .5)) ** 2)))
+        m.add(f"wing{s}", tagged(f"wing{s}"), (s * .9, .1, 3.8), lambda t, s=s: mv([(Y, -s * (14 + 12 * S(t, 2, .1)))]))
+    m.sliding = {"toast-1", "toast1"}
+    m.add("neck", tagged("neck"), (0, 1.05, 3.7), lambda t: mv([(X, 6 * S(t, 2, .3))]))
+    m.add("head", tagged("head"), (0, 1.6, 5.75), lambda t: mv([(X, -8 * S(t, 2, .25)), (Z, 7 * S(t))]), "neck")
+    m.add("plug", tagged("plug"), (0, -1.2, 3.65), lambda t: mv([(Z, 16 * S(t, 1, .1))]))
+    return m
+
+
+def bootsy(r):
+    m = Moves("Hop", 1.1, (0, 3.0))
+    j = jump(1.5)
+    air = lambda t: j(t)[0] / 1.5
+    m.body(lambda t: mv([(X, 9 * S(t, 1, -.28) * min(1, 3 * air(t)))], (0, 0, j(t)[0])), (0, -.6, .5))
+    # The loose sole opens like a mouth in the air
+    m.add("sole", tagged("sole"), (0, -1.5, .3), lambda t: mv([(X, -13 * air(t))]))
+    for s in (-1, 1):
+        m.add(f"lace{s}", tagged(f"lace{s}"), (s * .14, .52, 1.62), lambda t, s=s: mv([(Y, -s * 12 * air(t))]))
+    return m
+
+
+def canfish(r):
+    m = Moves("Swim", 1.6, (0, 3.0))
+    m.body(lambda t: mv([(Z, 6 * S(t)), (Y, 4 * S(t, 1, .2))], (0, 0, 1.0 + .25 * S(t, 2))), (0, 0, 1.1))
+    m.add("head", tagged("head"), (0, 1.5, 1.25), lambda t: mv([(Z, -10 * S(t, 1, -.05))]))
+    m.add("tail", tagged("tail"), (0, -1.9, 1.2), lambda t: mv([(Z, 17 * S(t, 1, -.2))]))
+    m.add("fluke", tagged("fluke"), (0, -2.9, 1.3), lambda t: mv([(Z, 24 * S(t, 1, -.35))]), "tail")
+    for s in (-1, 1):
+        m.add(f"fin{s}", tagged(f"fin{s}"), (s * 1.3, .9, 1.0), lambda t, s=s: mv([(Y, s * 22 * S(t, 2))]))
+    m.add("key", tagged("key"), (1.15, -1.45, 1.98), spin(X, 1))
+    return m

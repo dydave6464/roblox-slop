@@ -138,6 +138,98 @@
     "height_studs": 5.5
   },
   {
+    "id": "drainsnake",
+    "name": "Drainsnake",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "An old drainpipe that slithered out of the wall and never went back.",
+    "silhouette": "Long low snake of pipes with a raised neck and a tap wheel on its head.",
+    "body": "Six drainpipe pieces in a curve, thinner towards the tail, with copper rings.",
+    "head": "Open pipe end with two eyes on top, two small teeth and a red tap wheel.",
+    "arms": "None.",
+    "legs": "None, it slithers.",
+    "features": [
+      "Red tap wheel that turns",
+      "Forked tongue of glowing water",
+      "Plug at the end of the tail"
+    ],
+    "colors": {
+      "primary": "#5f9c86",
+      "secondary": "#b87a45",
+      "glow": "#8fe9ff"
+    },
+    "height_studs": 4.2
+  },
+  {
+    "id": "toastrich",
+    "name": "Toastrich",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A toaster that thinks it is an ostrich and pops toast when it runs.",
+    "silhouette": "Toaster body on two long thin legs with a tall bendy neck.",
+    "body": "Chrome toaster with rounded edges and two slots with glowing wires.",
+    "head": "Small round head with big eyes, a pointed beak and three feathers.",
+    "arms": "Two short red wings.",
+    "legs": "Long thin legs with knees and three-toed feet.",
+    "features": [
+      "Two slices of toast that pop up",
+      "Power plug as a tail",
+      "Dials on both sides"
+    ],
+    "colors": {
+      "primary": "#c3ccd2",
+      "secondary": "#c94f45",
+      "glow": "#ffa63d"
+    },
+    "height_studs": 5.5
+  },
+  {
+    "id": "bootsy",
+    "name": "Bootsy",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A lonely old boot that hops around looking for the other one.",
+    "silhouette": "One big worn boot with eyes and a loose sole.",
+    "body": "Leather boot with a toe cap, a patch and a pull loop at the back.",
+    "head": "Two big eyes with thick eyebrows on the front of the boot.",
+    "arms": "None, but the long laces flap about.",
+    "legs": "None, it hops on its sole.",
+    "features": [
+      "Loose sole that opens like a mouth",
+      "Three nail teeth",
+      "White laces in a bow"
+    ],
+    "colors": {
+      "primary": "#9a6236",
+      "secondary": "#4a3325",
+      "glow": "#ffe14d"
+    },
+    "height_studs": 4.4
+  },
+  {
+    "id": "canfish",
+    "name": "Canfish",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A fish that never left its tin and swims through the air in it.",
+    "silhouette": "Flat tin with a fish head in front, a tail behind and a rolled up lid.",
+    "body": "Rounded red sardine tin with silver edges and a label.",
+    "head": "Blue fish head with huge eyes and round lips.",
+    "arms": "Two glowing side fins.",
+    "legs": "None, it swims in the air.",
+    "features": [
+      "Rolled up lid with its key",
+      "Two small friends looking out of the tin",
+      "Glowing tail"
+    ],
+    "colors": {
+      "primary": "#d8433b",
+      "secondary": "#c7cfd4",
+      "glow": "#57e0ff"
+    },
+    "height_studs": 2.7
+  },
+  {
     "id": "snailspring",
     "name": "Snailspring",
     "rarity": "wind-up",

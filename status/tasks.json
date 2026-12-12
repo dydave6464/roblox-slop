@@ -274,9 +274,9 @@
     "title": "50 different robots",
     "group": "Robots",
     "owner": "You + Claude",
-    "status": "pending",
-    "note": "Names approved. Ready to model",
-    "updated": "2026-12-13T02:33:34+08:00"
+    "status": "in_progress",
+    "note": "4 Scrap robots ready to look at, 28 to go",
+    "updated": "2026-12-13T02:53:36+08:00"
   },
   {
     "id": "cores-new",

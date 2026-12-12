@@ -142,5 +142,29 @@
     "triangles": 4936,
     "updated": "2026-12-13T02:46:50+08:00",
     "note": ""
+  },
+  "drainsnake": {
+    "status": "done",
+    "triangles": 4044,
+    "updated": "2026-12-13T02:53:16+08:00",
+    "note": ""
+  },
+  "toastrich": {
+    "status": "done",
+    "triangles": 3056,
+    "updated": "2026-12-13T02:53:16+08:00",
+    "note": ""
+  },
+  "bootsy": {
+    "status": "done",
+    "triangles": 2542,
+    "updated": "2026-12-13T02:53:17+08:00",
+    "note": ""
+  },
+  "canfish": {
+    "status": "done",
+    "triangles": 3012,
+    "updated": "2026-12-13T02:53:18+08:00",
+    "note": ""
   }
 }

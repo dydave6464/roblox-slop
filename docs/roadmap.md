@@ -23,6 +23,7 @@ The 24 robots have joints and pass `robots/build/check_motion.py`.
 
 ### 2. The other 32 robots
 Names are approved. Model 26 for the old rarities first, then 6 for the new ones.
+The 4 Scrap robots are modelled and wait for the user's approval; 28 to go.
 Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 `motion.py`, 0 problems in `check_motion.py`, at most 5,000 triangles.
 
@@ -80,9 +81,9 @@ One at a time, same method. New rarities arrive with their world:
 
 | World | Rarity | Core model | Also needs |
 |---|---|---|---|
-| 4 Fantasy | Galaxy | done, approved | upload, Spiralynx, Orbitoise |
-| 5 Lost | Black Hole | done, approved | upload, Voidwyrm, Gravitaur |
-| 6 Space | Infinity | done, approved | upload, Eternadragon, Omegatron |
+| 4 Fantasy | Galaxy | uploaded | Spiralynx, Orbitoise |
+| 5 Lost | Black Hole | uploaded | Voidwyrm, Gravitaur |
+| 6 Space | Infinity | uploaded | Eternadragon, Omegatron |
 
 A rarity is ready when it is in `Config` (income, power, biomes), `robots/rarities.json`,
 `CoreEffects.Looks` and `CoreEffects`' light list, and has at least 2 robots. The tests

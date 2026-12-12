@@ -33,5 +33,20 @@
     "operation": "b263af27-456f-4f08-bea5-909740828e6e",
     "assetId": "77155153894833",
     "moderation": "Approved"
+  },
+  "galaxy-core": {
+    "operation": "74ce8689-b8b1-4d69-8afb-c1194169f7ab",
+    "assetId": "125754441527488",
+    "moderation": "Approved"
+  },
+  "black-hole-core": {
+    "operation": "07f4a40a-3f6c-4c7e-8c39-8518379aa541",
+    "assetId": "77017355227175",
+    "moderation": "Approved"
+  },
+  "infinity-core": {
+    "operation": "6d18d0a4-daba-4d79-9ab2-5b431f79b063",
+    "assetId": "133429463345027",
+    "moderation": "Approved"
   }
 }
