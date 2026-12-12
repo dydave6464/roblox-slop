@@ -1,0 +1,7 @@
+[
+ {"id": "timberjaw", "name": "Timberjaw", "biome": "Forest", "power": 10, "height_studs": 30, "about": "A gorilla built from old logs, with a bear trap for a mouth and saw blades down its back.", "colors": {"primary": "#8a5a34", "secondary": "#7d858e", "glow": "#ffb13b"}},
+ {"id": "bulkhead", "name": "Bulkhead", "biome": "Lake", "power": 40, "height_studs": 32, "about": "A giant deep-sea diver that walked out of the lake and kept its anchor as a club.", "colors": {"primary": "#c98f2c", "secondary": "#2f6f8f", "glow": "#6fe3ff"}},
+ {"id": "sphinxor", "name": "Sphinxor", "biome": "Desert", "power": 120, "height_studs": 34, "about": "A golden sphinx that lies still for a thousand years, until somebody touches a core.", "colors": {"primary": "#e0b04a", "secondary": "#2457a8", "glow": "#42f5d1"}},
+ {"id": "rhinoberg", "name": "Rhinoberg", "biome": "Snow", "power": 400, "height_studs": 37, "about": "Half rhino, half icebreaker ship. It doesn't walk around the ice, it goes through it.", "colors": {"primary": "#2f5d8c", "secondary": "#e8eef4", "glow": "#8fe9ff"}},
+ {"id": "cinderlord", "name": "Cinderlord", "biome": "Volcano", "power": 1500, "height_studs": 40, "about": "An armoured king of black rock with lava for blood and a hammer as big as a car.", "colors": {"primary": "#3a343c", "secondary": "#6d5f66", "glow": "#ff7a1a"}}
+]

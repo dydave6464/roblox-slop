@@ -926,3 +926,7 @@ def chargehog(r):
     for x in LR:
         r.eye(c + V((x * .46, 1.3, .3)), .25); r.ball("g", c + V((x * .78, 1.12, -.22)), (.17, .12, .13)); r.ball("p", c + V((x * .78, .9, .85)), (.26, .14, .28))
         r.ball("#f1d9b5", c + V((x * .5, 1.22, -.82)), (.2, .3, .18)); r.ball("#f1d9b5", c + V((x * .55, .62, -1.3)), (.24, .34, .2))
+
+
+# ---------------------------------------------------------------- Events
+from designs_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam, titanling  # noqa: E402,F401

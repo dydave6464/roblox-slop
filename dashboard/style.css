@@ -157,5 +157,8 @@ dialog::backdrop { background: rgb(15 23 42 / .65); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-#moves-holder { height: min(74vh, 820px); min-height: 380px; background: linear-gradient(#dcecfb, #f6f9fd); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-#moves-holder canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.moves-holder { height: min(74vh, 820px); min-height: 380px; background: linear-gradient(#dcecfb, #f6f9fd); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.moves-holder canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.guard-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 16px; }
+.guard-facts li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 4px; align-content: start; }

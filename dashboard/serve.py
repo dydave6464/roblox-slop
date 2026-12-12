@@ -40,8 +40,8 @@ PAGE_FILES.update({"/" + name: name for name in (
 
 # The only project files that can ever be served.
 PROJECT_FILES = re.compile(
-    r"/(?:(?:robots|status)/%s\.json|plots/plots\.json|cores/cores\.json|biomes/biomes\.json"
-    r"|(?:robots|plots|cores|biomes)/models/%s\.glb|(?:robots|plots|cores|biomes)/renders/%s\.png)" % (NAME, NAME, NAME))
+    r"/(?:(?:robots|status)/%s\.json|plots/plots\.json|cores/cores\.json|biomes/biomes\.json|guards/guards\.json"
+    r"|(?:robots|plots|cores|biomes|guards)/models/%s\.glb|(?:robots|plots|cores|biomes|guards)/renders/%s\.png)" % (NAME, NAME, NAME))
 
 CONTENT_TYPES = {
     ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -61,6 +61,7 @@ DATA_FILES = {
     "core_status": ("status/cores.json", dict),
     "biomes": ("biomes/biomes.json", list),
     "biome_status": ("status/biomes.json", dict),
+    "guards": ("guards/guards.json", list),
 }
 CHOICE_URL = "/api/plot-choice"
 MAX_CHOICE_BYTES = 1024
@@ -151,6 +152,7 @@ class ProjectState:
                 "core_renders": self.versions("cores/renders", ".png"),
                 "biome_models": self.versions("biomes/models", ".glb"),
                 "biome_renders": self.versions("biomes/renders", ".png"),
+                "guard_models": self.versions("guards/models", ".glb"),
             }
 
     def choose_plot(self, plot_id):

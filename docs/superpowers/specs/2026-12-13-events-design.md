@@ -2,8 +2,8 @@
 
 Status: approved by the user on 2026-12-13, with one change: balance the upgrade prices for the
 money events bring in (the part "Money"; the user agreed with the result). The user then asked
-for a core movement per event and for unique event robots: the parts "Core movement" and
-"Event robots" wait for a yes.
+for unique event robots (approved) and for 4 tiers of event cores: the part "Tiers" waits for a
+yes. Where the rest of this file names one trait per event, such as Charged, that is tier 2.
 Nothing is built. All numbers are first versions to test.
 
 ## Goal
@@ -82,6 +82,11 @@ Measured with `tools/economy.py`: 40 simulated players of 20 hours in World 1.
 | World 1 speed prices stay | All 15 upgrades are bought before events matter |
 | Speed prices of worlds 2 to 6 are 3 times higher | 12 earning robots instead of 5 (x2.4), and event robots on a land (about x1.25) |
 
+Checked again with the 4 tiers: no further price changes. Their average bonus is almost that of
+tier 2. After 5 hours a player earns $21,400 per second alone and $19,300 on a busy server
+(one bonus per event: $23,800 and $20,500; no events: $15,100). All 12 spaces take 5.0 and 5.4
+hours. The very best robot, a level 5 Midas Starcore, earns $24,000 per second.
+
 The new space prices go into `Config` together with the events, not before.
 
 ## Looks
@@ -103,21 +108,48 @@ the name tag still shows the rarity, with the trait in front: "Golden Laser Core
 - Lightning and lights never flash more than 3 times a second.
 - The Titan is made of simple shapes, like the guards. A real model comes with theirs.
 
-### Core movement
+## Tiers (waiting for a yes)
 
-An event core stops moving like its rarity and moves like its event. Normal cores keep their
-own movement, so event cores stand out from far away.
+Every event core has a tier from 1 to 4, next to its normal rarity. A higher tier is rarer,
+bigger, moves better and earns more.
 
-| Trait | Movement |
-|---|---|
-| Charged | Trembles, then jumps up with a spark every 2 seconds |
-| Frozen | Turns very slowly, stops, shivers, and turns on |
-| Neon | Turns in quick quarter steps; its light goes out and on again with each step |
-| Golden | Spins fast like a tossed coin, bounces twice and spins again |
-| Molten | Rocks heavily from side to side and swells as if about to burst |
-| Titan | Beats like a heart: two thumps, then a rest |
+| | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|
+| Chance | 60% | 25% | 12% | 3% |
+| Core size | normal | x1.25 | x1.6 | x2 |
+| Event robot inside | 10% | 25% | 50% | always |
+| Thunderstorm | Static x1.5 | Charged x2 | Thunder x3 | **Tempest x5** |
+| Deep Freeze | Frosty x1.25 | Frozen x1.5 | Glacier x2 | **Absolute Zero x3** |
+| Power Cut | Dim x1.25 | Neon x1.5 | Ultraviolet x2 | **Eclipse x3** |
+| Gold Rush | Gilded x2 | Golden x2.5 | Treasure x3.5 | **Midas x6** |
+| Meteor Shower | Ember x1.5 | Molten x2 | Volcanic x3 | **Cataclysm x5** |
+| Titan Attack | Iron x2.5 | Titan x3 | Colossus x4 | **Titan King x6** |
 
-A carried core keeps its light and particles but not the movement, as now.
+### Movement and effects per tier
+
+Each tier keeps the effects of the one before and adds to them.
+
+| Event | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|
+| Thunderstorm | Trembles, a few sparks | Jumps with a spark every 2 seconds | Small bolts run round it, own little storm cloud above | Floats high inside a spinning storm; lightning strikes it every 4 seconds and sends a ring over the road |
+| Deep Freeze | Turns slowly, cold mist | Stops, shivers, turns on | Ice spikes grow out of the ground and sink back | Hangs still in a slow blizzard; everything freezes for a moment, then the ice bursts and closes again |
+| Power Cut | Light goes out and on | Turns in quick quarter steps | Leaves glowing copies of itself behind | A black ball with a burning ring that swallows the light around it, then a wave of neon runs out |
+| Gold Rush | Slow shine | Spins like a tossed coin and bounces | Coins circle it and rain down | Spins high above a fountain of coins; the ground round it turns gold in waves |
+| Meteor Shower | Glows and smokes | Rocks and swells | Cracks open, lava drips, rocks circle it | Breaks into floating pieces round a burning heart, then slams together with a shock wave |
+| Titan Attack | One slow beat | Beats like a heart | The ground shakes with each beat, red rings | Floats between two giant ghost fists that clench on each beat, with a pillar of red light |
+
+- Event cores drop their rarity's movement. Normal cores keep theirs, so event cores stand
+  out from far away. Tiers 3 and 4 also have a pillar of light in the event's colour.
+- When a tier 4 core appears, the whole server reads it: "A Midas core landed in the Desert!"
+- The name tag shows tier and rarity: "Midas Laser Core".
+- A carried core keeps its light and particles but not the movement, and is never shown bigger
+  than x1.25, so the player can see where they run.
+- **Only cores grow.** A robot keeps the size of its rarity, because guards must stay 50%
+  taller than robots and 12 robots must fit on a land. A robot of tier 3 or 4 shows its tier
+  with stronger effects instead.
+- Each player's Titan core gets its own tier.
+- Phones show fewer particles. Ground effects only show nearby.
+- In the code every tier is its own trait, for example `gold4`, so it is saved as one word.
 
 ## Event robots
 
@@ -132,8 +164,9 @@ Each event has one robot that can't be found any other way.
 | Meteor Shower | **Meteordillo** | An armadillo with a shell of cracked lava rock | Curls up and rolls |
 | Titan Attack | **Titanling** | A small Titan: huge fists, tiny legs and one red eye | Walks on its fists |
 
-- A core from a small event gives its event robot 1 time in 5. Otherwise it gives a normal
-  robot of that rarity, with the event look. A Titan core **always** gives Titanling.
+- The tier decides the chance of the event robot: 10%, 25%, 50% or always, about 1 in 5 in
+  total. Otherwise it is a normal robot of that rarity, with the event look. A Titan core
+  gives Titanling at every tier.
 - The event robot has the rarity of the core it came from. So there is a Scrap Thunderam and a
   Starcore Thunderam: same shape, but bigger and stronger. Its height is that of an average
   robot of its rarity.
@@ -211,9 +244,9 @@ Roaming is also changing `Session`, `Config` and `Main`. Agree with that chat wh
 
 - Whether the body of core and robot models can be recoloured, or whether the colours are in
   a texture. If so, use a thin effect around the model instead and show the user a picture.
-- In World 1, a level 5 Starcore with the Titan trait isn't possible, because of the Fusion
-  limit. A level 5 Golden Starcore earns $10,000, as much as a level 1 Galaxy. Look at this
-  again before World 4.
+- In World 1, the best possible robot is a level 5 Midas Starcore with $24,000 per second,
+  more than a level 5 Galaxy without an event ($20,000). It is very rare: 3% of golden cores,
+  and a Starcore too. Look at this again before World 4.
 - Worlds 2 to 6 promise that their deepest cores need a team. Check that with slower and
   later guards when World 2 is built.
 

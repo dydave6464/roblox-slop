@@ -28,6 +28,7 @@
     <a href="#cores" id="nav-cores">Power Cores</a>
     <a href="#plots" id="nav-plots">Plot designs</a>
     <a href="#biomes" id="nav-biomes">Biomes</a>
+    <a href="#guards" id="nav-guards">Guards</a>
     <a href="#tasks" id="nav-tasks">Tasks</a>
   </nav>
   <div class="connection" id="connection" data-state="connecting">
@@ -71,7 +72,7 @@
       <div class="chips" id="moves-kinds" role="group" aria-label="Type of movement"></div>
       <div class="chips"><button type="button" id="moves-slow" aria-pressed="false">Slow motion</button><button type="button" id="moves-pause" aria-pressed="false">Pause</button></div>
     </div>
-    <div id="moves-holder"></div>
+    <div id="moves-holder" class="moves-holder"></div>
     <p id="moves-message" role="status"></p>
   </section>
 
@@ -88,6 +89,18 @@
     <p id="plot-choice" class="choice"></p>
     <p class="empty" id="plots-empty" hidden></p>
     <ul id="plot-cards" class="large-cards"></ul>
+  </section>
+
+  <section id="view-guards" aria-labelledby="guards-title" hidden>
+    <h2 id="guards-title">Guards</h2>
+    <p>The small grey figure is a player. Pick one guard to look closer. Drag to turn, scroll or pinch to zoom.</p>
+    <div class="filters">
+      <div class="chips" id="guards-kinds" role="group" aria-label="Guard"></div>
+      <div class="chips"><button type="button" id="guards-slow" aria-pressed="false">Slow motion</button><button type="button" id="guards-pause" aria-pressed="false">Pause</button></div>
+    </div>
+    <div id="guards-holder" class="moves-holder"></div>
+    <p id="guards-message" role="status"></p>
+    <ul id="guard-facts" class="guard-facts"></ul>
   </section>
 
   <section id="view-biomes" aria-labelledby="biomes-title" hidden>

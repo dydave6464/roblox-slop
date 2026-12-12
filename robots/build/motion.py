@@ -488,7 +488,7 @@ def drainsnake(r):
 
 
 def toastrich(r):
-    m = Moves("Walk", 1.2, (0, 3.2))
+    m = Moves("Walk", 1.2, (0, 3.0))
     m.body(lambda t: mv([(Y, 3 * S(t)), (X, 2 * S(t, 2))], (0, 0, -.12 + .1 * S(t, 2, -.1))), (0, 0, 2.95))
     for s in (-1, 1):
         n = f"leg{s}"
@@ -571,8 +571,8 @@ def coilbra(r):
 
 
 def drummonk(r):
-    m = Moves("Walk", 1.2, (0, 2.0))
-    m.body(lambda t: mv([(Y, 5 * S(t))]), (0, 0, 1.9))
+    m = Moves("Walk", 1.2, (0, 1.87))
+    m.body(lambda t: mv([(Y, 3 * S(t))]), (0, 0, 1.9))
     for s in (-1, 1):
         ph = 0 if s > 0 else .5
         m.add(f"leg{s}", tagged(f"leg{s}"), (s * .5, 0, 1.95), lambda t, ph=ph: mv([(X, 17 * step(t, ph)[0])]))
@@ -614,7 +614,7 @@ def voltoad(r):
 
 
 def ampaca(r):
-    m = Moves("Walk", 1.4, (0, 3.0))
+    m = Moves("Walk", 1.4, (0, 2.4))
     m.body(lambda t: mv([(X, 1.5 * S(t, 2)), (Y, 2 * S(t))], (0, 0, -.14 + .07 * S(t, 2, .1))), (0, 0, 2.6))
     for s in (-1, 1):
         for n, y, dy, ph in (("front", .85, .12, 0), ("back", -1.25, -.16, .5)):
@@ -644,3 +644,7 @@ def chargehog(r):
     m = Moves("Roll", 1.5, (0, 2 * pi * 1.95))
     m.body(spin(X, -1), r.middle)
     return m
+
+
+# ---------------------------------------------------------------- Events
+from motion_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam, titanling  # noqa: E402,F401

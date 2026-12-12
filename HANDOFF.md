@@ -8,6 +8,8 @@ _Last updated: 2026-12-13_
 
 ## Waiting for the user
 
+- **Look at the 5 guards** on the live page (http://127.0.0.1:8777/#guards), then say yes or
+  what to change. Not uploaded and not in the game: the guards there are still blocks.
 - Pick a game name. "Steal a Robot" is taken.
 - Say which of the suggestions in `gameplay.md` to build.
 - Save in Studio with **File > Save to Roblox** (not Publish).
@@ -16,19 +18,21 @@ _Last updated: 2026-12-13_
 - **Cores Galaxy, Black Hole, Infinity:** uploaded on 2026-12-13, ids in
   `cores/roblox_assets.json`. Don't upload them again. Not in the place, `Config` or
   `rarities.json` yet: they have no robots until World 4.
-- **13 new robots** are modelled with movements: 4 Scrap (the user approved them), 4
-  Wind-Up and 5 Battery (not approved yet). Not uploaded, not in the game. 19 to go.
+- **37 robots are in the game** with their movements: all of Scrap, Wind-Up and Battery.
+  Checked in Studio: the 13 new ones walk the right way on a land and their feet don't
+  slide. Not checked by hand: getting a new one out of a core. 19 robots to go, from Turbo
+  up. The display is wider now (`map/display_layout.json`). The user must save the place.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
-- **Save in Studio** (File > Save to Roblox): the bigger lands and roaming are in the open
-  place but not saved yet.
+- The user saved the place with the bigger lands and roaming on 2026-12-13.
 - **Prices:** the speed prices of worlds 2 to 6 now assume 12 earning robots and events.
   Work them out again if the maximum of 12 changes.
 
 - **Events:** the user approved the ideas on 2026-12-13: 5 small events (every 10 minutes)
   and an hourly Titan Attack; robots from event cores keep their look and extra income.
   Design approved: `docs/superpowers/specs/2026-12-13-events-design.md` (not committed).
-  Added later and waiting for a yes: a core movement per event and 6 event robots.
+  6 event robots are approved too. Waiting for a yes: 4 tiers of event cores (names, bonus,
+  size, movement).
   Nothing is built; after that yes, the next step is the build plan. It touches `Session`, `Config` and
   `Main`, as roaming does, so agree who goes first.
 - **Prices with events:** decided on 2026-12-13, see "Money and events" in `gameplay.md`.
@@ -123,6 +127,12 @@ not only in Blender.
   `tools/build_robots.py <ids>`. A change to the movement only needs the export and
   `build_robots.py`, not an upload. `src/client/RobotMotion.client.luau` plays it, using
   `src/shared/Motion.luau`.
+- **Guards:** `guards/guards.json`, shapes in `guards/build/designs.py`, movements in
+  `guards/build/motion.py`. Each has two: chasing (`<id>.glb`, red eyes) and sleeping
+  (`<id>-sleep.glb`, dark eyes). Rebuild: `blender -b --factory-startup --python
+  guards/build/build.py -- [ids]`; `--check` only looks for parts that clash. It still lists
+  14 small ones at necks, knees and shoulders, which were looked at and don't show. In the
+  game both movements belong to one model, so upload only `<id>.glb`'s shapes once.
 - **Uploads** are permanent. Every `roblox_assets.json` lists what is already
   uploaded; never upload those again.
 - **Live page:** `python3 -B dashboard/serve.py`.

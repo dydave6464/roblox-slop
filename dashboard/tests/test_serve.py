@@ -123,7 +123,7 @@ class AllowlistTests(ServerCase):
 class StateTests(ServerCase):
     def test_missing_files_are_reported_as_missing_not_invented(self):
         state = self.state()
-        self.assertEqual(set(state["files"]), {"rarities", "robots", "model_status", "tasks",
+        self.assertEqual(set(state["files"]), {"rarities", "robots", "model_status", "tasks", "guards",
                                                "plots", "plot_status", "plot_choice",
                                                "cores", "core_status", "biomes", "biome_status"})
         for entry in state["files"].values():

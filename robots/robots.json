@@ -852,5 +852,143 @@
       "glow": "#7df9ff"
     },
     "height_studs": 10
+  },
+  {
+    "id": "thunderam",
+    "name": "Thunderam",
+    "rarity": "event",
+    "event": "storm",
+    "concept": "A ram that fell asleep in a thunderstorm and woke up wearing it.",
+    "silhouette": "Wide cloud on four thin legs with two big coil horns.",
+    "body": "A storm cloud of grey puffs, with flashes hanging out below.",
+    "head": "Dark ram's head with glowing eyes and a fluffy top.",
+    "arms": "None.",
+    "legs": "Four thin legs with glowing rings and iron hooves.",
+    "features": [
+      "Copper coils for horns",
+      "Flashes hang out of its wool",
+      "Butts the air while it walks"
+    ],
+    "colors": {
+      "primary": "#59658a",
+      "secondary": "#2c3350",
+      "glow": "#ffe94a"
+    },
+    "height_studs": 5.5
+  },
+  {
+    "id": "frostusk",
+    "name": "Frostusk",
+    "rarity": "event",
+    "event": "freeze",
+    "concept": "A walrus that froze to its ice floe and took it along.",
+    "silhouette": "Big round body low on the ground, two long tusks in front.",
+    "body": "Round, with ice blocks and icicles frozen onto its back.",
+    "head": "Round head with whiskers and a crown of icicles.",
+    "arms": "Two wide flippers.",
+    "legs": "None, it slides on its belly.",
+    "features": [
+      "Two long icicle tusks",
+      "Ice blocks on its back",
+      "Crown of icicles"
+    ],
+    "colors": {
+      "primary": "#5aa9d6",
+      "secondary": "#2f6f9e",
+      "glow": "#b8f6ff"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "glimmerbat",
+    "name": "Glimmerbat",
+    "rarity": "event",
+    "event": "dark",
+    "concept": "A bat that swallowed a neon sign and became its own street light.",
+    "silhouette": "Small round body between two very wide wings, with tall ears.",
+    "body": "Small and black with three ribs of light.",
+    "head": "Wide head with two lamps for eyes, tall ears and two fangs.",
+    "arms": "Two wings in two halves, black skin in a neon frame.",
+    "legs": "Two little feet with glowing claws.",
+    "features": [
+      "Neon frame round its wings",
+      "Lamps for eyes",
+      "Only its lines show in the dark"
+    ],
+    "colors": {
+      "primary": "#1a1626",
+      "secondary": "#4b2a7d",
+      "glow": "#3dffd2"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "goldoink",
+    "name": "Goldoink",
+    "rarity": "event",
+    "event": "gold",
+    "concept": "A piggy bank that saved up for legs.",
+    "silhouette": "Fat round pig on four short legs, with coins jumping above it.",
+    "body": "A golden ball with a coin slot on top and a coin in each side.",
+    "head": "Round, with a flat snout and floppy ears.",
+    "arms": "None.",
+    "legs": "Four short legs.",
+    "features": [
+      "Coins jump out of its slot",
+      "Curly tail",
+      "A coin pressed into each side"
+    ],
+    "colors": {
+      "primary": "#f5b921",
+      "secondary": "#d0840f",
+      "glow": "#fff2a6"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "meteordillo",
+    "name": "Meteordillo",
+    "rarity": "event",
+    "event": "meteor",
+    "concept": "An armadillo that rolled off a comet and never stopped.",
+    "silhouette": "A rolling ball of cracked stone with a tail of fire behind it.",
+    "body": "Stone plates with fire glowing between them.",
+    "head": "Tucked against its belly, with a pointed nose.",
+    "arms": "Two small paws with claws.",
+    "legs": "Tucked in, it rolls.",
+    "features": [
+      "Fire between the stones",
+      "Comet tail that stays behind it",
+      "Rolls everywhere"
+    ],
+    "colors": {
+      "primary": "#4a3734",
+      "secondary": "#2e2224",
+      "glow": "#ff8a24"
+    },
+    "height_studs": 4.5
+  },
+  {
+    "id": "titanling",
+    "name": "Titanling",
+    "rarity": "event",
+    "event": "titan",
+    "concept": "A young Titan. It means well, but its fists are too big.",
+    "silhouette": "Wide shoulders and giant fists on tiny legs.",
+    "body": "Dark metal chest with a red heart.",
+    "head": "Small square head with one red eye and two horns.",
+    "arms": "Huge arms that end in fists as big as its chest.",
+    "legs": "Two tiny legs.",
+    "features": [
+      "One red eye",
+      "Walks on its fists",
+      "Two chimneys on its back"
+    ],
+    "colors": {
+      "primary": "#4b4f5e",
+      "secondary": "#2d3040",
+      "glow": "#ff3b30"
+    },
+    "height_studs": 6.5
   }
 ]

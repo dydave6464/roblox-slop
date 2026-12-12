@@ -4,7 +4,7 @@ const FILE_LABELS = {
   rarities: 'rarity list', robots: 'robot list', model_status: 'model progress', tasks: 'task list',
   plots: 'plot design list', plot_status: 'plot design progress', plot_choice: 'plot choice',
   cores: 'power core list', core_status: 'power core progress',
-  biomes: 'biome list', biome_status: 'biome progress',
+  biomes: 'biome list', guards: 'guard list', biome_status: 'biome progress',
 };
 const ROBOT_STATUS = {
   pending: 'Pending', building: 'Building', done: 'Done', failed: 'Failed', unknown: 'Unknown',
@@ -802,7 +802,7 @@ function show() {
   showPlots();
   showBiomes();
   showTasks(tasks);
-  showMoves();
+  showMoving();
   if (openId !== null) showDetail();
   announceChanges();
 }
@@ -836,6 +836,7 @@ async function update() {
   versions.robots = { models: state.models, renders: state.renders };
   versions.plots = { models: state.plot_models, renders: state.plot_renders };
   versions.cores = { models: state.core_models ?? {}, renders: state.core_renders ?? {} };
+  guardModels = state.guard_models ?? {};
   versions.biomes = { models: state.biome_models ?? {}, renders: state.biome_renders ?? {} };
   showConnection();
   show();
@@ -855,71 +856,114 @@ async function poll() {
   }
 }
 
-// ---------- movement ----------
+// ---------- pages with many moving robots: Movement and Guards ----------
 
-let movesOpen = false;
-let moves = null;              // promise of the 3D view
-let movesShown = '';
 const setPressed = (button, on) => button.setAttribute('aria-pressed', String(on));
 
-async function showMoves() {
-  if (!movesOpen) {
-    moves?.then((view) => view.stop());
-    return;
-  }
-  const ready = robots.filter((robot) => robot.status === 'done' && robot.model);
-  const signature = ready.map((robot) => `${robot.id}:${robot.model}`).join();
-  if (!ready.length) return;
-  const isNew = signature !== movesShown;
-  movesShown = signature;
-  try {
-    moves ??= import('/moves.js').then(({ createMoves, KINDS }) => {
-      const view = createMoves($('moves-holder'));
-      $('moves-kinds').append(...['All', ...KINDS].map((kind) => {
-        const button = el('button', '', kind);
-        button.type = 'button';
-        setPressed(button, kind === 'All');
-        button.addEventListener('click', () => {
-          for (const other of $('moves-kinds').children) setPressed(other, other === button);
-          view.focus(kind);
-        });
-        return button;
-      }));
-      const toggle = (id, apply) => $(id).addEventListener('click', (event) => {
-        const on = event.currentTarget.getAttribute('aria-pressed') !== 'true';
-        setPressed(event.currentTarget, on);
-        apply(on);
-      });
-      toggle('moves-slow', (on) => view.setSpeed(on ? 0.3 : 1));
-      toggle('moves-pause', (on) => view.setPlaying(!on));
-      if (reducedMotion.matches) $('moves-pause').click();
-      return view;
+// id: start of the element names. sizes: see moves.js. list(): the robots to show, sorted, and
+// the buttons to choose from, or nothing while they aren't known yet.
+function movingPage(id, sizes, list) {
+  let view = null;             // promise of the 3D view
+  let shown = '';
+  const start = async () => {
+    const { createMoves } = await import('/moves.js');
+    const made = createMoves($(`${id}-holder`), sizes);
+    const toggle = (name, apply) => $(`${id}-${name}`).addEventListener('click', (event) => {
+      const on = event.currentTarget.getAttribute('aria-pressed') !== 'true';
+      setPressed(event.currentTarget, on);
+      apply(on);
     });
-    const view = await moves;
-    if (movesOpen) view.start();
-    if (!isNew) return;
-    setText($('moves-message'), 'Loading the robots...');
-    const kinds = await (await fetch('/robots/moves.json', { cache: 'no-store' })).json();
-    const failed = await view.show(ready.map(({ id, name, model }) => (
-      { id, name, kind: kinds[id], url: `/robots/models/${encodeURIComponent(id)}.glb?v=${model}` })));
-    setText($('moves-message'), failed.length ? `Could not load: ${failed.join(', ')}` : '');
-  } catch (error) {
-    console.error(error);
-    movesShown = '';
-    setText($('moves-message'), "The 3D view couldn't start. Try reloading the page.");
+    toggle('slow', (on) => made.setSpeed(on ? 0.3 : 1));
+    toggle('pause', (on) => made.setPlaying(!on));
+    if (reducedMotion.matches) $(`${id}-pause`).click();
+    return made;
+  };
+  const choices = (made, kinds) => $(`${id}-kinds`).replaceChildren(...['All', ...kinds].map((kind) => {
+    const button = el('button', '', kind);
+    button.type = 'button';
+    setPressed(button, kind === 'All');
+    button.addEventListener('click', () => {
+      for (const other of $(`${id}-kinds`).children) setPressed(other, other === button);
+      made.focus(kind);
+    });
+    return button;
+  }));
+  return async (open) => {
+    if (!open) {
+      view?.then((made) => made.stop(), () => {});
+      return;
+    }
+    try {
+      const found = await list();
+      if (!found?.robots.length) return;
+      const signature = found.robots.map((robot) => robot.url).join();
+      const isNew = signature !== shown;
+      shown = signature;
+      view ??= start();
+      const made = await view;
+      if (!location.hash.startsWith(`#${id}`)) return;   // another page was opened meanwhile
+      made.start();
+      if (!isNew) return;
+      setText($(`${id}-message`), 'Loading the robots...');
+      choices(made, found.kinds);
+      made.focus('All');
+      const failed = await made.show(found.robots);
+      setText($(`${id}-message`), failed.length ? `Could not load: ${failed.join(', ')}` : '');
+    } catch (error) {
+      console.error(error);
+      shown = '';
+      view = null;
+      $(`${id}-holder`).replaceChildren();
+      setText($(`${id}-message`), "The 3D view couldn't start. Try reloading the page.");
+    }
+  };
+}
+
+const KINDS = ['Walk', 'Crawl', 'Roll', 'Slither', 'Hop', 'Fly', 'Swim', 'Spin'];
+let kindsFor = '';
+let kinds = {};
+const showMoves = movingPage('moves', {}, async () => {
+  const ready = robots.filter((robot) => robot.status === 'done' && robot.model);
+  const versions = ready.map((robot) => `${robot.id}:${robot.model}`).join();
+  if (versions !== kindsFor) {
+    kinds = await (await fetch('/robots/moves.json', { cache: 'no-store' })).json();
+    kindsFor = versions;
   }
+  return {
+    kinds: KINDS,
+    robots: KINDS.flatMap((kind) => ready.filter(({ id }) => kinds[id] === kind).map(({ id, name, model }) => (
+      { id, name, kind, url: `/robots/models/${encodeURIComponent(id)}.glb?v=${model}` }))),
+  };
+});
+
+// Guards are shown at half their size in the game, so a player is 2.5 tall
+let guardModels = {};
+const showGuards = movingPage('guards', { step: 21, tile: 18, row: 36, tall: 20, columns: 5, player: 2.5 }, async () => {
+  const guards = (Array.isArray(files.guards?.data) ? files.guards.data : []).filter(isObject);
+  const row = (suffix, state) => guards.filter(({ id }) => guardModels[`${id}${suffix}`]).map(({ id, name }) => (
+    { id, name: text(name), kind: text(name), caption: `${text(name)} · ${state}`, url: `/guards/models/${encodeURIComponent(id)}${suffix}.glb?v=${guardModels[`${id}${suffix}`]}` }));
+  $('guard-facts').replaceChildren(...guards.map((guard) => {
+    const item = el('li');
+    item.append(el('h3', '', text(guard.name)), el('p', 'detail', `${text(guard.biome)} · Power ${Number(guard.power).toLocaleString()} · ${text(guard.height_studs)} studs tall`), el('p', '', text(guard.about)));
+    return item;
+  }));
+  return { kinds: guards.map(({ name }) => text(name)), robots: [...row('-sleep', 'Asleep'), ...row('', 'Awake')] };
+});
+
+function showMoving() {
+  showMoves(location.hash === '#moves');
+  showGuards(location.hash === '#guards');
 }
 
 function showPage() {
-  const pages = ['robots', 'moves', 'cores', 'plots', 'biomes', 'tasks'];
+  const pages = ['robots', 'moves', 'cores', 'plots', 'biomes', 'guards', 'tasks'];
   const page = pages.find((name) => location.hash === `#${name}`) ?? 'robots';
   for (const name of pages) {
     $(`view-${name}`).hidden = name !== page;
     if (name === page) $(`nav-${name}`).setAttribute('aria-current', 'page');
     else $(`nav-${name}`).removeAttribute('aria-current');
   }
-  movesOpen = page === 'moves';
-  showMoves();
+  showMoving();
 }
 
 $('rarity-filter').addEventListener('change', (event) => {

@@ -24,12 +24,8 @@ from parts import FPS, Robot
 TO_ROBLOX = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 
 
-def export(robot, out):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    r = Robot(robot["colors"])
-    getattr(designs, robot["id"])(r)
-    m = getattr(motion, robot["id"])(r)
-    root, _, _ = r.finish(robot["id"], robot["height_studs"], motion=m)
+def pack(r, m, root):
+    """The finished robot r with movement m, as the numbers the game needs."""
     for o in root.children_recursive:
         o.animation_data_clear()
     bpy.context.view_layer.update()
@@ -63,14 +59,30 @@ def export(robot, out):
             numbers += [round(x * 1000) for x in at] + [round(x * 10000) for x in (turn.x, turn.y, turn.z, turn.w)]
         moves[name] = numbers
 
-    for o in root.children_recursive:
-        o.select_set(True)
-    root.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=str(out / f"{robot['id']}.glb"), export_format="GLB", use_selection=True, export_yup=True, export_animations=False)
-    data = {"kind": m.kind, "fps": FPS, "frames": frames, "go": [round(x * change.to_scale().x, 3) for x in m.go], "meshes": meshes,
+    return {"kind": m.kind, "fps": FPS, "frames": frames, "go": [round(x * change.to_scale().x, 3) for x in m.go], "meshes": meshes,
             "pivots": pivots, "jumps": [n for n in moves if n.startswith("tread")], "moves": moves}
-    (out / f"{robot['id']}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
-    print("EXPORT", robot["id"], len(meshes), "meshes", len(moves), "parts", frames, "frames", sum(map(len, moves.values())), "numbers")
+
+
+def write(path, data):
+    path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print("EXPORT", path.stem, len(data["meshes"]), "meshes", len(data["moves"]), "parts", data["frames"], "frames", sum(map(len, data["moves"].values())), "numbers")
+
+
+def write_shapes(path, root):
+    for o in (root, *root.children_recursive):
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True, export_yup=True, export_animations=False)
+
+
+def export(robot, out):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    r = Robot(robot["colors"])
+    getattr(designs, robot["id"])(r)
+    m = getattr(motion, robot["id"])(r)
+    root, _, _ = r.finish(robot["id"], robot["height_studs"], motion=m)
+    data = pack(r, m, root)
+    write_shapes(out / f"{robot['id']}.glb", root)
+    write(out / f"{robot['id']}.json", data)
 
 
 def main():

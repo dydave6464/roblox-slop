@@ -23,16 +23,16 @@ test]** the idea is approved, the numbers are a first version and may change.
 ### Robots and rarities
 - Plugging in a core gives a random robot of that core's rarity. The core never
   shows which robot is inside.
-- **[approved]** 56 robots in 10 rarities. 24 robots in 7 rarities are in the game.
+- **[approved]** 56 robots in 10 rarities. 37 robots in 7 rarities are in the game.
 - **[approved]** The rarer the robot, the bigger. The heights above 20 studs are for the
   new rarities; the first 7 rarities keep their size.
 - **[approved]** Robots keep their full size everywhere: roaming at home, in the team and in fights.
 
 | Rarity | Robots now | Robots in the end | Tallest, studs | Income per second | Team power | |
 |---|---|---|---|---|---|---|
-| Scrap | 6 | 10 | 11 | 1 | 5 | in game |
-| Wind-Up | 5 | 9 | 14 | 3 | 12 | in game |
-| Battery | 4 | 9 | 13 | 10 | 30 | in game |
+| Scrap | 10 | 10 | 11 | 1 | 5 | in game |
+| Wind-Up | 9 | 9 | 14 | 3 | 12 | in game |
+| Battery | 9 | 9 | 13 | 10 | 30 | in game |
 | Turbo | 3 | 7 | 14 | 30 | 75 | in game |
 | Laser | 2 | 6 | 17 | 100 | 200 | in game |
 | Fusion | 2 | 5 | 19 | 400 | 600 | in game |
@@ -141,17 +141,33 @@ Details: `docs/superpowers/specs/2026-12-13-events-design.md`. **[numbers to tes
   Rush, Meteor Shower. Every hour a Titan Attack for 5 minutes.
 - Robots from event cores keep their look forever and earn more. No extra power.
 
-- **[waiting for a yes]** Each event has its own core movement and one robot that only comes from that event.
-  1 in 5 event cores gives it, a Titan core always. It has the rarity of its core, so it changes no prices.
+- Each event has its own core movement and one robot that only comes from that event. It has
+  the rarity of its core, so it earns and fights like other robots of that rarity.
 
-| Event | Look | Income | Event robot | Also |
+| Event | Event robot | Also |
+|---|---|---|
+| Thunderstorm | Thunderam (ram) | Lightning changes cores |
+| Deep Freeze | Frostusk (walrus) | Guards run 20% slower |
+| Power Cut | Glimmerbat (bat) | Guards wake after 5 seconds |
+| Gold Rush | Goldoink (piggy bank) | Only 2 golden cores per biome |
+| Meteor Shower | Meteordillo (armadillo) | Extra cores, better chance of the rarer ones |
+| Titan Attack | Titanling (small Titan), always | Rarity of your strongest team robot, at most Fusion |
+
+**Tiers of event cores [waiting for a yes]**, next to the normal rarity. The number is the income bonus.
+
+| | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
 |---|---|---|---|---|
-| Thunderstorm | Charged | x2 | Thunderam (ram) | Lightning changes cores |
-| Deep Freeze | Frozen | x1.5 | Frostusk (walrus) | Guards run 20% slower |
-| Power Cut | Neon | x1.5 | Glimmerbat (bat) | Guards wake after 5 seconds |
-| Gold Rush | Golden | x2.5 | Goldoink (piggy bank) | Only 2 golden cores per biome |
-| Meteor Shower | Molten | x2 | Meteordillo (armadillo) | Extra cores, better chance of the rarer ones |
-| Titan Attack | Titan | x3 | Titanling (small Titan) | Rarity of your strongest team robot, at most Fusion |
+| Chance | 60% | 25% | 12% | 3% |
+| Core size | normal | x1.25 | x1.6 | x2 |
+| Event robot inside | 10% | 25% | 50% | always |
+| Thunderstorm | Static x1.5 | Charged x2 | Thunder x3 | Tempest x5 |
+| Deep Freeze | Frosty x1.25 | Frozen x1.5 | Glacier x2 | Absolute Zero x3 |
+| Power Cut | Dim x1.25 | Neon x1.5 | Ultraviolet x2 | Eclipse x3 |
+| Gold Rush | Gilded x2 | Golden x2.5 | Treasure x3.5 | Midas x6 |
+| Meteor Shower | Ember x1.5 | Molten x2 | Volcanic x3 | Cataclysm x5 |
+| Titan Attack | Iron x2.5 | Titan x3 | Colossus x4 | Titan King x6 |
+
+- The better the tier, the better its animation. Only cores grow; robots keep their size.
 
 - Later: weekend and holiday events.
 
@@ -169,9 +185,9 @@ World 1, a simulated player who never rests:
 
 | | No events, old prices | Events and new prices, playing alone | The same, busy server |
 |---|---|---|---|
-| All 12 spaces after | 5.8 hours | 4.6 hours | 5.2 hours |
-| Income per second after 5 hours | $15,100 | $23,800 | $20,500 |
-| After 20 hours | $39,300 | $46,600 | $44,300 |
+| All 12 spaces after | 5.8 hours | 5.0 hours | 5.4 hours |
+| Income per second after 5 hours | $15,100 | $21,400 | $19,300 |
+| After 20 hours | $39,300 | $44,700 | $42,200 |
 
 So events still make players faster, most of all in the middle of the game. That is meant:
 it is the reward for joining in. Real players are slower than these times.

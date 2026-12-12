@@ -152,7 +152,7 @@
   "toastrich": {
     "status": "done",
     "triangles": 3056,
-    "updated": "2026-12-13T02:53:16+08:00",
+    "updated": "2026-12-13T03:17:16+08:00",
     "note": ""
   },
   "bootsy": {
@@ -188,7 +188,7 @@
   "drummonk": {
     "status": "done",
     "triangles": 4142,
-    "updated": "2026-12-13T03:05:33+08:00",
+    "updated": "2026-12-13T03:17:17+08:00",
     "note": ""
   },
   "eelectra": {
@@ -206,7 +206,7 @@
   "ampaca": {
     "status": "done",
     "triangles": 4972,
-    "updated": "2026-12-13T03:06:11+08:00",
+    "updated": "2026-12-13T03:17:18+08:00",
     "note": ""
   },
   "lampguin": {
@@ -219,6 +219,42 @@
     "status": "done",
     "triangles": 3896,
     "updated": "2026-12-13T03:05:42+08:00",
+    "note": ""
+  },
+  "thunderam": {
+    "status": "done",
+    "triangles": 5102,
+    "updated": "2026-12-13T03:17:23+08:00",
+    "note": ""
+  },
+  "frostusk": {
+    "status": "done",
+    "triangles": 3360,
+    "updated": "2026-12-13T03:16:12+08:00",
+    "note": ""
+  },
+  "glimmerbat": {
+    "status": "done",
+    "triangles": 2960,
+    "updated": "2026-12-13T03:17:02+08:00",
+    "note": ""
+  },
+  "goldoink": {
+    "status": "done",
+    "triangles": 2848,
+    "updated": "2026-12-13T03:17:03+08:00",
+    "note": ""
+  },
+  "meteordillo": {
+    "status": "done",
+    "triangles": 3414,
+    "updated": "2026-12-13T03:17:04+08:00",
+    "note": ""
+  },
+  "titanling": {
+    "status": "done",
+    "triangles": 3256,
+    "updated": "2026-12-13T03:16:19+08:00",
     "note": ""
   }
 }
