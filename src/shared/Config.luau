@@ -46,13 +46,18 @@ return {
 	SpeedPerUpgrade = 2,
 	SpeedPrices = { 25, 40, 64, 100, 160, 260, 420, 670, 1100, 1700, 2700, 4400, 7000, 11000, 18000 },
 
-	-- Guards: how fast each one runs, when it wakes up, and how close it must get
-	GuardSpeeds = { Forest = 18, Lake = 22, Desert = 28, Snow = 36, Volcano = 44 },
-	GuardWakeSeconds = 2.5,
+	-- Guards: how fast each one runs, when it wakes up, and how close it must get.
+	-- Speeds decide how fast players get rich: run tools/economy.py after a change.
+	GuardSpeeds = { Forest = 22, Lake = 27, Desert = 33, Snow = 41, Volcano = 46 },
+	GuardWakeStuds = 2, -- it wakes when a player walks this far with a core
+	GuardWakeSeconds = 2.5, -- or after this, if they stand still
 	GuardReach = 10,
 	GuardPower = { Forest = 10, Lake = 40, Desert = 120, Snow = 400, Volcano = 1500 },
 	GuardHeights = { Forest = 30, Lake = 32, Desert = 34, Snow = 37, Volcano = 40 }, -- the tallest robot is 20
-	FightSeconds = 3, -- a weaker team holds the guard for a part of this
+	MeetStuds = 20, -- how far a guard runs before the team steps in its way
+	MeetDistance = 35, -- or sooner, when it gets this close to the player
+	FightSeconds = 2, -- a weaker team holds the guard for a part of this,
+	FightLeast = 0.5, -- but at least this long
 
 	CoresPerBiome = 6,
 	CoreRespawnSeconds = 10,
@@ -63,7 +68,6 @@ return {
 		Small = { "storm", "freeze", "dark", "gold", "meteor" },
 		SmallSeconds = 180,
 		TitanSeconds = 300,
-		Guards = { freeze = { speed = 0.8 }, dark = { wake = 5 } }, -- for chases that start during the event
 	},
 
 	-- Tiers of event cores: chance in 100, size of the core, chance of the event's own robot

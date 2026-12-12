@@ -34,9 +34,10 @@ _Last updated: 2026-12-13_
   `Traits`, `Titan`, and traits in `Session`, `Config` and `Chase`. 144 tests pass in Studio.
   `Main` doesn't use it yet, so nothing of it shows in the game. Next: a plan for part 2
   (events on the road, looks, countdown), then part 3 (the Titan fight).
-- **Check for part 2:** the Power Cut lets guards sleep 5 seconds instead of 2.5. If guards
-  wake at once from now on, that event needs another effect. `tools/economy.py` copies the
-  chase rules too, so change them there as well.
+- **Events never change guards** (decided by the user). `Config.Events.Guards` and `change` in
+  `Chase` must go; the guard chat was asked to do it.
+- `tools/economy.py` has its own copy of the chase rule. Change it together with `Chase`, then
+  check the money again.
 - **6 event robots** are approved and uploaded (ids in `robots/roblox/assets.json`, never
   upload them again): Thunderam, Frostusk, Glimmerbat, Goldoink, Meteordillo, Titanling. Not
   in the place yet. Shapes: `robots/build/designs_events.py`, movements: `motion_events.py`.
@@ -48,6 +49,11 @@ _Last updated: 2026-12-13_
   wants the cores on the road, it stays the same. Events help a little. Not decided.
 
 ## Working in the game
+
+**Guards attack at once (2026-12-13, asked by the user):** they wake when a player walks 2
+studs with a core, charge, and the team steps in the way (`MeetStuds`, `FightSeconds` in
+`Config`). Faster too; the numbers and why are in `gameplay.md`. Checked in Studio: a win in
+the Desert, a weak team in the Forest and the Snow. Events no longer change guards.
 
 **The 5 guards (2026-12-13):** Timberjaw, Bulkhead, Sphinxor, Rhinoberg and Cinderlord
 replace the blocks. Checked in Studio: all 5 asleep, a won fight in the Forest (wakes,

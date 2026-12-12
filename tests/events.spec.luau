@@ -197,23 +197,6 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 			eq(game({ team = { ["1"] = "z" } }):titanRarity("p"), "fusion")
 			eq(game():titanRarity("p"), nil, "no team")
 		end },
-		{ "Deep Freeze makes guards 20% slower", function()
-			local chase = Chase.new(Config, "Snow", Vector3.zero, 1000, 0, Config.Events.Guards.freeze)
-			chase:step(3, Vector3.new(0, 0, 900))
-			chase:step(1, Vector3.new(0, 0, 900))
-			eq(math.round(chase.position.Z * 100) / 100, 28.8) -- 36 x 0.8
-		end },
-		{ "in a Power Cut guards sleep 5 seconds", function()
-			local chase = Chase.new(Config, "Snow", Vector3.zero, 1000, 0, Config.Events.Guards.dark)
-			eq(chase:step(4.9, Vector3.new(0, 0, 900)), "asleep")
-			eq(chase:step(0.2, Vector3.new(0, 0, 900)), "asleep")
-			eq(chase:step(0.1, Vector3.new(0, 0, 900)), "chasing")
-		end },
-		{ "other events leave guards alone", function()
-			local chase = Chase.new(Config, "Snow", Vector3.zero, 1000, 0, Config.Events.Guards.gold)
-			eq(chase.speed, 36)
-			eq(chase.sleep, 2.5)
-		end },
 		{ "1 player or 6 beat the Titan in about 90 seconds", function()
 			for _, n in { 1, 6 } do
 				local titan, places = Titan.new(Config), {}

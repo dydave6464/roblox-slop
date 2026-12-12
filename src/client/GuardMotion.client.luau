@@ -10,7 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Game")
 local Motion = require(Shared:WaitForChild("Motion"))
 local Moves = Shared:WaitForChild("Moves")
 local SEE = 900 -- studs
-local WAKE = 0.6 -- seconds to get up or lie down
+local WAKE = 0.25 -- seconds to get up or lie down
 
 local movements = {} -- name -> loaded movement and how fast it walks
 local function movement(name, scale)

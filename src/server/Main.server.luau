@@ -187,10 +187,10 @@ end
 
 local renderLand
 
--- The team's robots jump in front of the guard; their places at home stay empty meanwhile
+-- The team's robots jump between the guard and the player; their places at home stay empty meanwhile
 local function showFight(player, c)
 	local landId = session:landOf(player)
-	local guard = guardHome(c.biome)
+	local guard = CFrame.new(c.chase.position) * c.face
 	c.fighters = Instance.new("Folder")
 	c.fighters.Name = "Fighters"
 	local apart = 20
@@ -199,8 +199,7 @@ local function showFight(player, c)
 	end
 	for spot, robotId in session.teams[landId] do
 		local robot = robotModels[robotId]:Clone()
-		local place = guard + Vector3.new((spot - 2) * apart, 0, 24)
-		robot:PivotTo(CFrame.lookAt(place, Vector3.new(guard.X, place.Y, guard.Z)))
+		robot:PivotTo(guard * CFrame.new((spot - 2) * apart, 0, -24) * CFrame.Angles(0, math.pi, 0))
 		robot:SetAttribute("Home", robot:GetPivot())
 		robot:SetAttribute("Style", "fight")
 		CollectionService:AddTag(robot, "Robot")
@@ -255,6 +254,7 @@ local function startChase(player, biome)
 		model = model,
 		biome = biome,
 		awake = false,
+		face = CFrame.Angles(0, math.pi, 0), -- which way the guard looks
 		position = position,
 		turn = turn,
 	}
@@ -795,13 +795,30 @@ RunService.Heartbeat:Connect(function(dt)
 			loseCore(player)
 			publish(player)
 			notify:FireClient(player, "Caught! The core went back. Try again!")
+		elseif state == "chasing" then
+			if not c.awake then
+				c.awake = true
+				setGuard(c.model, "chase")
+				notify:FireClient(player, c.model:GetAttribute("Title") .. " is after you. Run home!")
+			elseif c.fighters then
+				endFight(player, c)
+				setGuard(c.model, "chase")
+				notify:FireClient(player, c.model:GetAttribute("Title") .. " broke through. Run!")
+			end
+			local at = c.chase.position + guardHeight(c.biome)
+			c.position.Position = at
+			local look = (root.Position - at) * Vector3.new(1, 0, 1)
+			if look.Magnitude > 0.1 then
+				c.face = CFrame.lookAt(Vector3.zero, look)
+				c.turn.CFrame = c.face
+			end
 		elseif state == "fighting" then
 			if not c.fighters then
 				setGuard(c.model, "fight")
 				showFight(player, c)
-				notify:FireClient(player, "Your team is fighting the guard. Run!")
+				notify:FireClient(player, "Your team stops the guard. Keep running!")
 			end
-			c.turn.CFrame = CFrame.Angles(0, math.pi, 0) * CFrame.Angles(0.1 * math.sin(os.clock() * 14), 0.25 * math.sin(os.clock() * 9), 0)
+			c.turn.CFrame = c.face * CFrame.Angles(0.1 * math.sin(os.clock() * 14), 0.25 * math.sin(os.clock() * 9), 0)
 		elseif state == "beaten" then
 			c.done = true
 			setGuard(c.model, "down")
@@ -809,27 +826,14 @@ RunService.Heartbeat:Connect(function(dt)
 			c.position.RigidityEnabled, c.position.Responsiveness = false, 25
 			c.position.MaxForce, c.position.MaxVelocity = math.huge, math.huge
 			c.turn.RigidityEnabled, c.turn.Responsiveness, c.turn.MaxTorque = false, 12, math.huge
-			c.position.Position = guardHome(c.biome) + Vector3.yAxis * Config.GuardHeights[c.biome] * 0.2
-			c.turn.CFrame = CFrame.Angles(0, math.pi, 0) * CFrame.Angles(math.rad(85), 0, 0)
+			c.position.Position = c.chase.position + Vector3.yAxis * Config.GuardHeights[c.biome] * 0.2
+			c.turn.CFrame = c.face * CFrame.Angles(math.rad(85), 0, 0)
 			notify:FireClient(player, "Your team beat the guard! Take the core home.")
 			task.delay(2, function()
 				if chasers[player] == c then
 					stopChase(player)
 				end
 			end)
-		elseif state == "chasing" then
-			if not c.awake then
-				c.awake = true
-				endFight(player, c)
-				setGuard(c.model, "chase")
-				notify:FireClient(player, c.model:GetAttribute("Title") .. " is awake. Run home!")
-			end
-			local at = c.chase.position + guardHeight(c.biome)
-			c.position.Position = at
-			local look = (root.Position - at) * Vector3.new(1, 0, 1)
-			if look.Magnitude > 0.1 then
-				c.turn.CFrame = CFrame.lookAt(Vector3.zero, look)
-			end
 		end
 	end
 end)

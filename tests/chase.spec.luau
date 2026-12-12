@@ -24,14 +24,22 @@ return function(Config, _Session, Chase)
 	end
 
 	local tests = {
-		{ "the guard sleeps at first, then chases", function()
+		{ "the guard wakes as soon as the player walks off with the core", function()
 			local chase = start("Forest")
-			local from = chase.position
-			eq(chase:step(1, Vector3.new(0, 4, 500)), "asleep")
-			eq(chase.position, from, "position")
-			chase:step(2, Vector3.new(0, 4, 500))
-			eq(chase:step(1, Vector3.new(0, 4, 500)), "chasing")
-			assert(chase.position.Z > from.Z, "moved towards the player")
+			eq(chase:step(0.1, Vector3.new(0, 4, 400)), "asleep", "standing")
+			eq(chase:step(0.1, Vector3.new(0, 4, 401)), "asleep", "turning round")
+			eq(chase:step(0.1, Vector3.new(0, 4, 403)), "chasing", "walking")
+			assert(chase.position.Z > 240, "runs at the player at once")
+		end },
+		{ "jumping on the spot does not wake the guard", function()
+			local chase = start("Forest")
+			chase:step(0.1, Vector3.new(0, 4, 400))
+			eq(chase:step(0.1, Vector3.new(0, 12, 400)), "asleep")
+		end },
+		{ "the guard also wakes when the player just stands there", function()
+			local chase = start("Forest")
+			eq(chase:step(Config.GuardWakeSeconds, Vector3.new(0, 4, 500)), "asleep")
+			eq(chase:step(0.1, Vector3.new(0, 4, 500)), "chasing")
 		end },
 		{ "the guard cannot catch anyone while asleep", function()
 			local chase = start("Forest")
@@ -55,26 +63,26 @@ return function(Config, _Session, Chase)
 			chase:step(100, target)
 			assert(chase.position.Z <= 300, "overshot to " .. chase.position.Z)
 		end },
-		{ "a new player can escape from anywhere in the Forest, with time to react", function()
+		{ "a new player without a team gets home from two thirds of the Forest", function()
 			-- 15.5 instead of 16 stands for about half a second lost at the start
-			eq(run("Forest", 12, 15.5), "safe", "deepest")
 			eq(run("Forest", 288, 15.5), "safe", "nearest")
+			eq(run("Forest", 100, 15.5), "safe", "two thirds in")
+			eq(run("Forest", 12, 15.5), "caught", "deepest: needs a team or more speed")
+		end },
+		{ "every guard is faster than a new player, and the fastest player can outrun all of them", function()
+			local last = Config.StartSpeed
+			for _, biome in { "Forest", "Lake", "Desert", "Snow", "Volcano" } do
+				assert(Config.GuardSpeeds[biome] > last, biome .. " is not faster than the one before")
+				last = Config.GuardSpeeds[biome]
+				eq(run(biome, 288, Config.StartSpeed + Config.SpeedPerUpgrade * #Config.SpeedPrices), "safe", biome)
+			end
 		end },
 	}
-	-- biome, nearest core: speed that is enough, too slow; deepest core: enough, too slow
-	for _, c in {
-		{ "Lake", 16, nil, 22, 18 },
-		{ "Desert", 18, 16, 26, 24 },
-		{ "Snow", 26, 24, 34, 32 },
-		{ "Volcano", 34, 32, 42, 40 },
-	} do
+	-- Without a team. biome, speed that is enough for the nearest core, too slow
+	for _, c in { { "Lake", 18, 14 }, { "Desert", 24, 20 }, { "Snow", 32, 28 }, { "Volcano", 38, 34 } } do
 		table.insert(tests, { c[1] .. " needs the speed in the agreed table", function()
 			eq(run(c[1], 288, c[2]), "safe", "nearest core at " .. c[2])
-			if c[3] then
-				eq(run(c[1], 288, c[3]), "caught", "nearest core at " .. c[3])
-			end
-			eq(run(c[1], 12, c[4]), "safe", "deepest core at " .. c[4])
-			eq(run(c[1], 12, c[5]), "caught", "deepest core at " .. c[5])
+			eq(run(c[1], 288, c[3]), "caught", "nearest core at " .. c[3])
 		end })
 	end
 	return tests

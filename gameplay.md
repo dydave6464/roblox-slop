@@ -62,11 +62,11 @@ World 1, Wild **[in game]**. Top speed 46.
 
 | Biome | Cores | Guard power | Guard speed | Guard height |
 |---|---|---|---|---|
-| Forest | Scrap, Wind-Up | 10 | 18 | 30 |
-| Lake | Wind-Up, Battery | 40 | 22 | 32 |
-| Desert | Battery, Turbo | 120 | 28 | 34 |
-| Snow | Turbo, Laser | 400 | 36 | 37 |
-| Volcano | Laser, Fusion, 1% Starcore | 1,500 | 44 | 40 |
+| Forest | Scrap, Wind-Up | 10 | 22 | 30 |
+| Lake | Wind-Up, Battery | 40 | 27 | 32 |
+| Desert | Battery, Turbo | 120 | 33 | 34 |
+| Snow | Turbo, Laser | 400 | 41 | 37 |
+| Volcano | Laser, Fusion, 1% Starcore | 1,500 | 46 | 40 |
 
 Worlds 2 to 6 **[numbers to test]**. All guards of a world have the same speed. The last
 column is the chance of the rarer core, biome by biome.
@@ -82,13 +82,21 @@ column is the chance of the rarer core, biome by biome.
 Why these numbers:
 - The last guard of worlds 3 to 6 is exactly as strong as 3 level 1 robots of the best
   rarity found there. 2 robots at level 3 are enough too. That team is the key to the next world.
-- In worlds 2 to 6 the first biome is safe for anyone who just arrived. The deepest cores
+- In worlds 2 to 6 about three quarters of the first biome is safe for anyone who just
+  arrived (it was all of it before guards woke at once; check again when building them). The deepest cores
   of the last biome can't be reached by speed alone, not even at top speed: they need a
   team. Checked with the same maths as `Chase.luau`.
 - World 1 is different: at top speed 46 every guard can be outrun without a team.
+- **Faster guards (2026-12-13):** World 1 went from 18 / 22 / 28 / 36 / 44 to 22 / 27 / 33 /
+  41 / 46, and guards no longer wait 2.5 seconds. A new player without a team gets home from
+  the first two thirds of the Forest. Speed needed for the nearest core without a team:
+  Lake 16, Desert 24, Snow 32, Volcano 38. Measured with `tools/economy.py` (no teams): the
+  first minutes are slower (top speed after 0.20 instead of 0.15 hours), from 1 hour on income
+  is the same, so no price changes. With 50 in the Volcano players got stuck.
 
-- One guard sleeps at the far end of each biome. It wakes 2.5 seconds after a
-  core is grabbed and chases that player until they reach home.
+- One guard sleeps at the far end of each biome. It wakes as soon as a player walks 2 studs
+  with a core (or after 2.5 seconds of standing still) and charges at that player until
+  they reach home.
 - Guards are at least 50% taller than the tallest robot **found in their own world**.
   Real robot models (`guards/`): asleep until a core is grabbed, then red eyes.
 - **Getting caught:** the player stays where they are, and the core goes back to
@@ -98,9 +106,11 @@ Why these numbers:
 - Each land has 3 team spots (red pads) in a row at the back. Hold a button on a walking
   robot to add it to the team, or on a team robot to send it back. A full team swaps out
   its weakest robot. **Team robots earn nothing.**
-- A fight takes 3 seconds at most, and the player keeps running.
+- The guard charges first. After 20 studs, or sooner when it is close to the player, the
+  team jumps between them. A fight takes 2 seconds at most, and the player keeps running.
 - Team power at least the guard's: the guard is knocked out, so a safe walk home.
-  Weaker: it holds the guard back for a part of the 3 seconds, then the chase starts.
+  Weaker: it holds the guard back for a part of the 2 seconds, at least half a second,
+  then the guard breaks through and the chase goes on.
 - Robots are never lost or broken. The team can't change while carrying a core.
 
 ### Robot levels [in game]
@@ -147,11 +157,13 @@ Details: `docs/superpowers/specs/2026-12-13-events-design.md`. **[numbers to tes
 | Event | Event robot | Also |
 |---|---|---|
 | Thunderstorm | Thunderam (ram) | Lightning changes cores |
-| Deep Freeze | Frostusk (walrus) | Guards run 20% slower |
-| Power Cut | Glimmerbat (bat) | Guards wake after 5 seconds |
+| Deep Freeze | Frostusk (walrus) | Snow falls everywhere |
+| Power Cut | Glimmerbat (bat) | The sky goes dark |
 | Gold Rush | Goldoink (piggy bank) | Only 2 golden cores per biome |
 | Meteor Shower | Meteordillo (armadillo) | Extra cores, better chance of the rarer ones |
 | Titan Attack | Titanling (small Titan), always | Rarity of your strongest team robot, at most Fusion |
+
+**[approved]** No event changes the guards: their speed and waking stay the same.
 
 **Tiers of event cores [approved]**, next to the normal rarity. The number is the income bonus.
 
@@ -185,9 +197,9 @@ World 1, a simulated player who never rests:
 
 | | No events, old prices | Events and new prices, playing alone | The same, busy server |
 |---|---|---|---|
-| All 12 spaces after | 5.8 hours | 5.0 hours | 5.4 hours |
-| Income per second after 5 hours | $15,100 | $21,400 | $19,300 |
-| After 20 hours | $39,300 | $44,700 | $42,200 |
+| All 12 spaces after | 5.7 hours | 4.5 hours | 4.6 hours |
+| Income per second after 5 hours | $15,200 | $23,600 | $22,500 |
+| After 20 hours | $39,300 | $45,300 | $45,200 |
 
 So events still make players faster, most of all in the middle of the game. That is meant:
 it is the reward for joining in. Real players are slower than these times.

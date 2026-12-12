@@ -1,48 +1,59 @@
 -- One guard chasing one player. It only does the maths, so it can be tested alone.
+local FLAT = Vector3.new(1, 0, 1)
 local Chase = {}
 Chase.__index = Chase
 
 -- from: where the guard sleeps. homeZ: players past this line are safe.
 -- teamPower: how strong the player's team is (0 without a team).
--- change: what an event does to guards: { speed = 0.8 } or { wake = 5 }, or nil.
-function Chase.new(config, biome, from, homeZ, teamPower, change)
+function Chase.new(config, biome, from, homeZ, teamPower)
 	local strength = math.min((teamPower or 0) / config.GuardPower[biome], 1)
-	change = change or {}
 	return setmetatable({
+		config = config,
 		position = from,
 		homeZ = homeZ,
-		speed = config.GuardSpeeds[biome] * (change.speed or 1),
+		speed = config.GuardSpeeds[biome],
 		reach = config.GuardReach,
-		sleep = change.wake or config.GuardWakeSeconds,
-		fight = config.FightSeconds * strength,
+		sleep = config.GuardWakeSeconds,
+		start = nil, -- where the player took the core
+		run = 0, -- how far the guard has run
+		fight = strength > 0 and math.max(config.FightSeconds * strength, config.FightLeast) or 0, -- seconds of fight left
 		teamWins = strength >= 1,
 	}, Chase)
 end
 
 -- Moves the guard for dt seconds.
--- Returns "asleep", "fighting", "beaten", "chasing", "caught" or "safe".
+-- Returns "asleep", "chasing", "fighting" (the team stands in its way), "beaten", "caught" or
+-- "safe". A guard always charges first. Then it meets the team, if there is one.
 function Chase:step(dt, target)
 	if target.Z >= self.homeZ then
 		return "safe"
 	end
+	local flat = target * FLAT -- height doesn't matter
+	self.start = self.start or flat
 	if self.sleep > 0 then
-		self.sleep -= dt
-		return "asleep"
+		if (flat - self.start).Magnitude < self.config.GuardWakeStuds then
+			self.sleep -= dt
+			return "asleep"
+		end
+		self.sleep = 0
 	end
-	if self.fight > 0 then
+
+	local offset = flat - self.position * FLAT
+	local distance = offset.Magnitude
+	if self.fight > 0 and (self.run >= self.config.MeetStuds or distance <= self.config.MeetDistance) then
 		self.fight -= dt
 		if self.fight > 0 or not self.teamWins then
 			return "fighting"
 		end
 	end
-	if self.teamWins then
+	if self.teamWins and self.fight <= 0 then
 		return "beaten"
 	end
-	local offset = (target - self.position) * Vector3.new(1, 0, 1) -- height doesn't matter
-	local distance = offset.Magnitude
+
 	local move = math.min(self.speed * dt, distance)
 	if distance > 0 then
 		self.position += offset.Unit * move
+		self.run += move
 	end
 	return distance - move <= self.reach and "caught" or "chasing"
 end

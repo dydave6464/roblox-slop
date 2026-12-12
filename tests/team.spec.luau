@@ -18,6 +18,19 @@ return function(Config, Session, Chase, _Store, Motion)
 		return Chase.new(Config, biome, Vector3.new(0, 1, 0), 540, power)
 	end
 	local RUNNER = Vector3.new(0, 4, 400)
+	local function wake(c)
+		c:step(0.01, RUNNER - Vector3.zAxis * 5)
+	end
+	-- Until the team stands in front of the guard
+	local function meet(c)
+		wake(c)
+		for _ = 1, 400 do
+			if c:step(0.01, RUNNER) == "fighting" then
+				return
+			end
+		end
+		error("the team never came")
+	end
 
 	return {
 		{ "a robot moved to the team fights instead of earning", function()
@@ -84,30 +97,58 @@ return function(Config, Session, Chase, _Store, Motion)
 			assert(2 * P.laser >= G.Snow and 3 * P.turbo < G.Snow, "Snow")
 			assert(3 * P.fusion >= G.Volcano and P.starcore >= G.Volcano and 3 * P.laser < G.Volcano, "Volcano")
 		end },
-		{ "a strong team knocks the guard out within 3 seconds", function()
+		{ "the guard charges first, then the team steps in its way", function()
 			local c = chase("Forest", 10)
-			c:step(Config.GuardWakeSeconds, RUNNER)
-			eq(c:step(1, RUNNER), "fighting")
-			eq(c:step(1.9, RUNNER), "fighting")
-			eq(c:step(0.2, RUNNER), "beaten")
+			wake(c)
+			eq(c:step(0.1, RUNNER), "chasing", "charges")
+			local state, time = nil, 0
+			repeat
+				state = c:step(0.1, RUNNER)
+				time += 0.1
+			until state ~= "chasing"
+			eq(state, "fighting")
+			assert(time < 1.5, "the team took " .. time .. " seconds")
+			assert(c.position.Z > 10 and c.position.Z < 40, "they met at " .. c.position.Z)
+		end },
+		{ "the team steps in before the guard reaches a player close by", function()
+			local c = chase("Forest", 10)
+			c:step(0.1, Vector3.new(0, 4, 12))
+			eq(c:step(0.1, Vector3.new(0, 4, 15)), "fighting")
+		end },
+		{ "a strong team knocks the guard out in time", function()
+			local c = chase("Forest", 10)
+			meet(c)
+			eq(c:step(Config.FightSeconds - 0.2, RUNNER), "fighting")
+			eq(c:step(0.3, RUNNER), "beaten")
 		end },
 		{ "a weaker team holds the guard back in proportion to its power", function()
 			local c = chase("Forest", 5)
+			meet(c)
 			local from = c.position
-			c:step(Config.GuardWakeSeconds, RUNNER)
-			eq(c:step(1.4, RUNNER), "fighting")
+			eq(c:step(Config.FightSeconds / 2 - 0.2, RUNNER), "fighting")
 			eq(c.position, from, "guard stands still")
-			eq(c:step(0.2, RUNNER), "fighting", "last moment")
+			c:step(0.2, RUNNER)
+			eq(c:step(0.1, RUNNER), "chasing", "breaks through")
+			assert(c.position.Z > from.Z)
+		end },
+		{ "even the weakest team holds the guard for a moment", function()
+			local c = chase("Volcano", 5)
+			meet(c)
+			eq(c:step(0.4, RUNNER), "fighting")
+			c:step(0.1, RUNNER)
 			eq(c:step(0.1, RUNNER), "chasing")
 		end },
-		{ "without a team the chase starts right away", function()
-			local c = chase("Forest", 0)
-			c:step(Config.GuardWakeSeconds, RUNNER)
-			eq(c:step(0.1, RUNNER), "chasing")
+		{ "the team steps in only once", function()
+			local c = chase("Forest", 5)
+			meet(c)
+			c:step(Config.FightSeconds, RUNNER)
+			for _ = 1, 100 do
+				eq(c:step(0.1, RUNNER), "chasing")
+			end
 		end },
 		{ "nobody is caught during the fight, and home is still safe", function()
 			local c = chase("Forest", 5)
-			c:step(Config.GuardWakeSeconds, RUNNER)
+			meet(c)
 			eq(c:step(0.1, c.position), "fighting")
 			eq(c:step(0.1, Vector3.new(0, 4, 541)), "safe")
 		end },
