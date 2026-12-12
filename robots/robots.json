@@ -345,6 +345,98 @@
     "height_studs": 6
   },
   {
+    "id": "tickadile",
+    "name": "Tickadile",
+    "rarity": "wind-up",
+    "biome": "Lake",
+    "concept": "A crocodile that swallowed a clock and has been on time ever since.",
+    "silhouette": "Long low crocodile with a clock on its back and a winding key.",
+    "body": "Flat green body with a clock face on top and a pale belly.",
+    "head": "Long snout with eight teeth and eyes on top.",
+    "arms": "None.",
+    "legs": "Four short legs with knees and claws.",
+    "features": [
+      "Clock on its back",
+      "Jaw that snaps in time",
+      "Turning key"
+    ],
+    "colors": {
+      "primary": "#5c8f4a",
+      "secondary": "#c79a3f",
+      "glow": "#ffd65c"
+    },
+    "height_studs": 3.0
+  },
+  {
+    "id": "pendulowl",
+    "name": "Pendulowl",
+    "rarity": "wind-up",
+    "biome": "Forest",
+    "concept": "A wise old wall clock that learned to fly at night.",
+    "silhouette": "Round owl with a clock on its belly and a swinging pendulum.",
+    "body": "Egg-shaped brown body with brass feathers on its back.",
+    "head": "Two cogs as eyes, ear feathers and a small beak.",
+    "arms": "Two wide wings of three feathers each.",
+    "legs": "Two tiny yellow feet.",
+    "features": [
+      "Pendulum that swings below it",
+      "Cog eyes",
+      "Clock face on its belly"
+    ],
+    "colors": {
+      "primary": "#7d4f35",
+      "secondary": "#d2a24a",
+      "glow": "#ffc45c"
+    },
+    "height_studs": 5.6
+  },
+  {
+    "id": "coilbra",
+    "name": "Coilbra",
+    "rarity": "wind-up",
+    "biome": "Forest",
+    "concept": "A cobra made from one giant spring, always ready to jump out of its box.",
+    "silhouette": "Coiled spring with a wide hood and a small head on top.",
+    "body": "Four turns of spring that get smaller towards the top.",
+    "head": "Small head with angry eyebrows, two fangs and a red tongue.",
+    "arms": "None.",
+    "legs": "None, it slithers on its spring.",
+    "features": [
+      "Body is one long spring",
+      "Wide hood with glowing rings",
+      "Winding key in its back"
+    ],
+    "colors": {
+      "primary": "#b0526b",
+      "secondary": "#d8a84e",
+      "glow": "#ffd98a"
+    },
+    "height_studs": 5.6
+  },
+  {
+    "id": "drummonk",
+    "name": "Drummonk",
+    "rarity": "wind-up",
+    "biome": "Lake",
+    "concept": "A toy monkey that has been playing the same song for a hundred years.",
+    "silhouette": "Round monkey with big ears, a small red hat and a drum in front.",
+    "body": "Round brown body in a brass vest.",
+    "head": "Big round ears, pale face and a red hat with a tassel.",
+    "arms": "Two bent arms with drumsticks.",
+    "legs": "Two short legs with big feet.",
+    "features": [
+      "Drums left and right as it walks",
+      "Red hat with a tassel",
+      "Big winding key in its back"
+    ],
+    "colors": {
+      "primary": "#7a4a2c",
+      "secondary": "#c9973f",
+      "glow": "#ffcf57"
+    },
+    "height_studs": 6.2
+  },
+  {
     "id": "jellywatt",
     "name": "Jellywatt",
     "rarity": "battery",
@@ -435,6 +527,121 @@
       "glow": "#66e0ff"
     },
     "height_studs": 5
+  },
+  {
+    "id": "eelectra",
+    "name": "Eelectra",
+    "rarity": "battery",
+    "biome": "Lake",
+    "concept": "An electric eel that charges everything it swims past.",
+    "silhouette": "Long wavy eel with glowing rings and a plug at the end of its tail.",
+    "body": "Seven pieces in two colours, each with a glowing ring and fin.",
+    "head": "Smooth head with big eyes and two glowing feelers.",
+    "arms": "Two small glowing fins.",
+    "legs": "None, it swims in the air.",
+    "features": [
+      "Plug at the end of the tail",
+      "Glowing ring on every piece",
+      "Glowing feelers"
+    ],
+    "colors": {
+      "primary": "#2c6e7f",
+      "secondary": "#1d3f5c",
+      "glow": "#5dffb0"
+    },
+    "height_studs": 2.3
+  },
+  {
+    "id": "voltoad",
+    "name": "Voltoad",
+    "rarity": "battery",
+    "biome": "Lake",
+    "concept": "A chubby toad with two batteries on its back and a very loud croak.",
+    "silhouette": "Wide low toad with two batteries on its back.",
+    "body": "Wide flat ball with a pale belly and bumps.",
+    "head": "Two big eyes on top, a wide mouth and glowing cheeks.",
+    "arms": "Two short front legs.",
+    "legs": "Two big folded back legs.",
+    "features": [
+      "Two batteries on its back",
+      "Glowing throat that puffs up",
+      "Plus and minus signs"
+    ],
+    "colors": {
+      "primary": "#4f9b52",
+      "secondary": "#39424f",
+      "glow": "#b8ff5c"
+    },
+    "height_studs": 3.7
+  },
+  {
+    "id": "ampaca",
+    "name": "Ampaca",
+    "rarity": "battery",
+    "biome": "Desert",
+    "concept": "A fluffy alpaca that carries power across the desert.",
+    "silhouette": "Fluffy four-legged body with a long neck and batteries on both sides.",
+    "body": "Round woolly body with four batteries and a blanket.",
+    "head": "Woolly head with tall ears, a pale nose and two big teeth.",
+    "arms": "None.",
+    "legs": "Four legs with knees and dark hooves.",
+    "features": [
+      "Four batteries on its sides",
+      "Wool all over",
+      "Glowing light in its hair"
+    ],
+    "colors": {
+      "primary": "#ece3d4",
+      "secondary": "#3f5f8a",
+      "glow": "#6dff8c"
+    },
+    "height_studs": 6.4
+  },
+  {
+    "id": "lampguin",
+    "name": "Lampguin",
+    "rarity": "battery",
+    "biome": "Lake",
+    "concept": "A penguin that wears a lamp so it is never afraid of the dark.",
+    "silhouette": "Round penguin with a lampshade on its head.",
+    "body": "Egg-shaped dark body, white belly with three charge bars.",
+    "head": "Round head with a small beak under a lampshade.",
+    "arms": "Two flat wings.",
+    "legs": "Two short legs with big orange feet.",
+    "features": [
+      "Lamp on its head with a pull cord",
+      "Charge bars on its belly",
+      "Warm scarf"
+    ],
+    "colors": {
+      "primary": "#2f3e57",
+      "secondary": "#e0574f",
+      "glow": "#8dff9a"
+    },
+    "height_studs": 5.6
+  },
+  {
+    "id": "chargehog",
+    "name": "Chargehog",
+    "rarity": "battery",
+    "biome": "Desert",
+    "concept": "A hedgehog with plugs for spikes that rolls wherever it wants to go.",
+    "silhouette": "Round ball of plugs with a small friendly face.",
+    "body": "Ball covered in plugs, some with a glowing tip.",
+    "head": "Pale face with a pointed nose, round eyes and glowing cheeks.",
+    "arms": "Two tiny paws.",
+    "legs": "Two tiny feet, but it rolls.",
+    "features": [
+      "Plugs all over its back",
+      "Rolls up like a ball",
+      "Glowing cheeks"
+    ],
+    "colors": {
+      "primary": "#8a5f3c",
+      "secondary": "#37414e",
+      "glow": "#7dffa0"
+    },
+    "height_studs": 4.4
   },
   {
     "id": "stingjet",

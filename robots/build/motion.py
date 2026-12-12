@@ -525,3 +525,122 @@ def canfish(r):
         m.add(f"fin{s}", tagged(f"fin{s}"), (s * 1.3, .9, 1.0), lambda t, s=s: mv([(Y, s * 22 * S(t, 2))]))
     m.add("key", tagged("key"), (1.15, -1.45, 1.98), spin(X, 1))
     return m
+
+
+# ---------------------------------------------------------------- Wind-Up, second group
+def tickadile(r):
+    m = Moves("Crawl", 1.5, (0, 1.6))
+    m.body(lambda t: mv([(Z, 5 * S(t)), (Y, 2 * S(t, 1, .2))]), (0, 0, 1.0))
+    for s in (-1, 1):
+        for n, y, ph in (("front", 1.05, 0), ("back", -.75, .5)):
+            k = f"{n}{s}"
+            m.leg(k, tagged(k), tagged(k + "_low"), (s * .8, y, 1.0), (s * 1.4, y - .1, 1.12), (s * 1.5, y + .1, .16), path(.4, .35, ph + (0 if s > 0 else .5)), sole=tagged(k + "_foot"))
+    for k in range(3, -1, -1):
+        m.add(f"tail{k}", tagged(f"tail{k}"), r.path[k + 1], lambda t, k=k: mv([(Z, 11 * S(t, 1, (k - 4) * .13))]), f"tail{k + 1}" if k < 3 else "body")
+    m.add("head", tagged("head"), (0, 1.45, 1.1), lambda t: mv([(Z, -8 * S(t, 1, -.05))]))
+    # The jaw snaps twice each loop, like a clock that ticks
+    m.add("jaw", tagged("jaw"), (0, 1.8, .85), lambda t: mv([(X, -15 * up(S(t, 2, .1)))]), "head")
+    m.sliding = {"jaw"}
+    m.add("key", tagged("key"), (0, -1.0, 1.5), spin(Z, 1))
+    return m
+
+
+def pendulowl(r):
+    m = Moves("Fly", 1.6)
+    m.body(lambda t: mv([(X, 3 * S(t, 1, .1))], (0, 0, 1.0 + .3 * S(t, 1, -.1))), (0, 0, 3.4))
+    for s in (-1, 1):
+        m.add(f"wing{s}", tagged(f"wing{s}"), (s * 1.05, 0, 3.95), lambda t, s=s: mv([(Y, -s * (6 + 30 * S(t, 2, .2)))]))
+    m.add("pendulum", tagged("pendulum"), (0, 0, 2.1), lambda t: mv([(Y, 24 * S(t))]))
+    m.add("head", tagged("head"), (0, .05, 4.4), lambda t: mv([(Z, 18 * S(t)), (Y, 5 * S(t, 1, .25))]))
+    m.add("key", tagged("key"), (0, -.85, 3.5), spin(Y, 1))
+    return m
+
+
+def coilbra(r):
+    m = Moves("Slither", 2.0, (0, 1.2))
+    m.body(lambda t: mv([(Z, 7 * S(t))], (.12 * S(t, 1, .25), 0, 0)))
+    # The spring leans from side to side, more at the top
+    for i in range(1, 4):
+        m.add(f"coil{i}", tagged(f"coil{i}"), r.turns[i - 1], lambda t, i=i: mv([(Y, 2.5 * S(t, 1, -i * .08)), (Z, 3 * S(t, 1, -i * .1))]), f"coil{i - 1}" if i > 1 else "body")
+    m.add("neck", tagged("neck"), r.turns[3], lambda t: mv([(Y, 6 * S(t, 1, -.35)), (X, 4 * S(t, 2))]), "coil3")
+    m.add("head", tagged("head"), (0, .1, 4.4), lambda t: mv([(Z, 14 * S(t, 1, .1)), (X, -5 * S(t, 2, .1))]), "neck")
+    m.add("tongue", tagged("tongue"), (0, 1.0, 4.7), lambda t: mv([], (0, -.35 + .35 * up(S(t, 3)), 0)), "head")
+    m.sliding = {"tongue"}
+    m.add("key", tagged("key"), (0, -.2, 3.45), spin(Y, 1), "neck")
+    return m
+
+
+def drummonk(r):
+    m = Moves("Walk", 1.2, (0, 2.0))
+    m.body(lambda t: mv([(Y, 5 * S(t))]), (0, 0, 1.9))
+    for s in (-1, 1):
+        ph = 0 if s > 0 else .5
+        m.add(f"leg{s}", tagged(f"leg{s}"), (s * .5, 0, 1.95), lambda t, ph=ph: mv([(X, 17 * step(t, ph)[0])]))
+        m.flat(f"foot{s}", tagged(f"foot{s}"), (s * .5, 0, .35), f"leg{s}")
+        # Left, right, left, right on the drum
+        m.add(f"arm{s}", tagged(f"arm{s}"), (s * .95, .1, 3.3), lambda t, ph=ph: mv([(X, 26 * up(S(t, 2, ph)))]))
+    m.standing = ("foot-1", "foot1")
+    m.add("head", tagged("head"), (0, 0, 3.8), lambda t: mv([(Y, -7 * S(t)), (X, 4 * S(t, 2))]))
+    m.add("tail", tagged("tail"), (0, -.6, 1.95), lambda t: mv([(Z, 14 * S(t, 1, .2))]))
+    m.add("key", tagged("key"), (0, -.8, 2.85), spin(Y, 1))
+    return m
+
+
+# ---------------------------------------------------------------- Battery, second group
+def eelectra(r):
+    m = Moves("Swim", 1.6, (0, 4.0))
+    m.body(lambda t: mv([(Z, 8 * S(t))], (0, 0, .5 + .3 * S(t, 1, .2))), r.path[7])
+    for k in range(5, -1, -1):
+        m.add(f"tail{k}", tagged(f"tail{k}"), r.path[k + 1], lambda t, k=k: mv([(Z, 14 * S(t, 1, (k - 6) * .13)), (X, 4 * S(t, 1, (k - 6) * .13 + .25))]), f"tail{k + 1}" if k < 5 else "body")
+    m.add("head", tagged("head"), r.neck, lambda t: mv([(Z, -15 * S(t, 1, -.05))]))
+    for s in (-1, 1):
+        m.add(f"fin{s}", tagged(f"fin{s}"), r.path[6] + V((s * .5, .1, -.05)), lambda t, s=s: mv([(Y, s * 20 * S(t, 2))]))
+    return m
+
+
+def voltoad(r):
+    m = Moves("Hop", 1.2, (0, 4.0))
+    high = 1.8
+    j = jump(high)
+    air = lambda t: j(t)[0] / high
+    m.body(lambda t: mv([(X, 7 * air(t) - 3 * j(t)[1])], (0, 0, j(t)[0] - .2 * j(t)[1])), (0, -.4, 1.2))
+    back = lambda t: V((0, -1.0 * air(t), max(0, j(t)[0] - .7 * air(t) ** .5)))
+    front = lambda t: V((0, -.15 * air(t), j(t)[0] * 1.08))
+    for s in (-1, 1):
+        m.leg(f"hind{s}", tagged(f"hind{s}"), tagged(f"hind{s}_low"), (s * 1.1, -.75, 1.0), (s * 1.95, .05, 1.45), (s * 1.75, -.75, .14), back, sole=tagged(f"hind{s}_foot"))
+        m.leg(f"front{s}", tagged(f"front{s}"), tagged(f"front{s}_low"), (s * .95, .85, .9), (s * 1.4, .95, .7), (s * 1.25, 1.2, .12), front, sole=tagged(f"front{s}_foot"))
+    m.add("throat", tagged("throat"), (0, .9, .9), lambda t: mv([(X, -9 * up(S(t, 2)))]))
+    return m
+
+
+def ampaca(r):
+    m = Moves("Walk", 1.4, (0, 3.0))
+    m.body(lambda t: mv([(X, 1.5 * S(t, 2)), (Y, 2 * S(t))], (0, 0, -.14 + .07 * S(t, 2, .1))), (0, 0, 2.6))
+    for s in (-1, 1):
+        for n, y, dy, ph in (("front", .85, .12, 0), ("back", -1.25, -.16, .5)):
+            k = f"{n}{s}"
+            m.leg(k, tagged(k), tagged(k + "_low"), (s * .62, y, 2.5), (s * .62, y + dy, 1.35), (s * .62, y, .2), path(.6, .4, ph + (0 if s > 0 else .5)), sole=tagged(k + "_foot"))
+    m.add("neck", tagged("neck"), r.neck[0], lambda t: mv([(X, 5 * S(t, 2, .25))]))
+    m.add("head", tagged("head"), r.neck[2], lambda t: mv([(X, -6 * S(t, 2, .2)), (Z, 9 * S(t))]), "neck")
+    m.add("tail", tagged("tail"), (0, -1.6, 3.2), lambda t: mv([(Z, 15 * S(t, 2))]))
+    return m
+
+
+def lampguin(r):
+    m = Moves("Walk", 1.0, (0, 1.2))
+    m.body(lambda t: mv([(Y, 9 * S(t)), (Z, 5 * S(t, 1, .25))]), (0, 0, .95))
+    for s in (-1, 1):
+        ph = 0 if s > 0 else .5
+        m.add(f"leg{s}", tagged(f"leg{s}"), (s * .5, 0, .95), lambda t, ph=ph: mv([(X, 20 * step(t, ph)[0])]))
+        m.flat(f"foot{s}", tagged(f"foot{s}"), (s * .5, 0, .2), f"leg{s}")
+        m.add(f"wing{s}", tagged(f"wing{s}"), (s * 1.08, 0, 2.8), lambda t, s=s: mv([(Y, -s * (14 + 12 * S(t, 2)))]))
+    m.standing = ("foot-1", "foot1")
+    m.add("head", tagged("head"), (0, 0, 3.3), lambda t: mv([(Y, -6 * S(t)), (Z, 8 * S(t, 1, .2))]))
+    m.add("tail", tagged("tail"), (0, -.8, 1.1), lambda t: mv([(Z, 16 * S(t, 2))]))
+    return m
+
+
+def chargehog(r):
+    m = Moves("Roll", 1.5, (0, 2 * pi * 1.95))
+    m.body(spin(X, -1), r.middle)
+    return m

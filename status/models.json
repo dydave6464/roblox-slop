@@ -166,5 +166,59 @@
     "triangles": 3012,
     "updated": "2026-12-13T02:53:18+08:00",
     "note": ""
+  },
+  "tickadile": {
+    "status": "done",
+    "triangles": 4116,
+    "updated": "2026-12-13T03:05:28+08:00",
+    "note": ""
+  },
+  "pendulowl": {
+    "status": "done",
+    "triangles": 3856,
+    "updated": "2026-12-13T03:05:29+08:00",
+    "note": ""
+  },
+  "coilbra": {
+    "status": "done",
+    "triangles": 3784,
+    "updated": "2026-12-13T03:05:30+08:00",
+    "note": ""
+  },
+  "drummonk": {
+    "status": "done",
+    "triangles": 4142,
+    "updated": "2026-12-13T03:05:33+08:00",
+    "note": ""
+  },
+  "eelectra": {
+    "status": "done",
+    "triangles": 3130,
+    "updated": "2026-12-13T03:05:35+08:00",
+    "note": ""
+  },
+  "voltoad": {
+    "status": "done",
+    "triangles": 3740,
+    "updated": "2026-12-13T03:05:36+08:00",
+    "note": ""
+  },
+  "ampaca": {
+    "status": "done",
+    "triangles": 4972,
+    "updated": "2026-12-13T03:06:11+08:00",
+    "note": ""
+  },
+  "lampguin": {
+    "status": "done",
+    "triangles": 3068,
+    "updated": "2026-12-13T03:05:40+08:00",
+    "note": ""
+  },
+  "chargehog": {
+    "status": "done",
+    "triangles": 3896,
+    "updated": "2026-12-13T03:05:42+08:00",
+    "note": ""
   }
 }
