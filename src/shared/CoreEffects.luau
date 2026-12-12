@@ -11,6 +11,7 @@ local CARRIED = 0.35 -- part of the particles that stays while a player carries 
 -- range: how far the light reaches, in studs. turn: turns per second. beam: height in studs.
 -- Particles use the colour of the core's glowing part, unless they have their own.
 -- at: "body" is all around the core, "top" and "bottom" are single points.
+-- "arms" are 3 points beside the core that turn with it, so they leave curved tails.
 CoreEffects.Looks = {
 	scrap = {
 		range = 8, turn = 0.05,
@@ -57,6 +58,27 @@ CoreEffects.Looks = {
 			{ at = "body", texture = SPARKLE, rate = 5, life = { 0.5, 0.8 }, speed = { 0, 0.5 }, size = { 2, 0 }, spread = 180, color = "fff8dc" },
 		},
 	},
+	galaxy = {
+		range = 29, turn = 0.4, beam = 190, beamWidth = 2.8, beamFar = true,
+		particles = {
+			{ at = "arms", texture = SPARKLE, rate = 22, life = { 0.8, 1.2 }, speed = { 0, 0.2 }, size = { 1, 0.1 }, spread = 180 },
+			{ at = "body", texture = SPARKLE, rate = 8, life = { 1, 1.8 }, speed = { 0.5, 1.5 }, size = { 0.7, 0 }, spread = 180, color = "8fa2ff" },
+		},
+	},
+	["black-hole"] = {
+		range = 35, turn = 0.55, beam = 220, beamWidth = 3.2, beamFar = true,
+		particles = {
+			{ at = "body", texture = SPARKLE, rate = 45, life = { 0.5, 0.8 }, speed = { 3, 4.5 }, size = { 1.1, 0.1 }, spread = 0, inward = true },
+			{ at = "arms", texture = FIRE, rate = 20, life = { 0.3, 0.5 }, speed = { 0, 0.3 }, size = { 1.1, 0.2 }, spread = 180, shine = 1 },
+		},
+	},
+	infinity = {
+		range = 42, turn = 0.12, beam = 260, beamWidth = 3.8, beamFar = true, rainbow = 12, -- seconds for every colour
+		particles = {
+			{ at = "body", texture = SPARKLE, rate = 24, life = { 1, 1.8 }, speed = { 1.5, 3 }, size = { 1.1, 0 }, spread = 180, rainbow = true },
+			{ at = "arms", texture = SPARKLE, rate = 12, life = { 0.8, 1.2 }, speed = { 0, 0.2 }, size = { 1.2, 0 }, spread = 180, rainbow = true },
+		},
+	},
 }
 
 -- Where the core is after t seconds, compared with its own spot
@@ -87,11 +109,21 @@ local GLOW = {
 	laser = function(t) return 0.75 + 0.25 * math.sin(t * 9) end,
 	fusion = function(t) return 0.75 + 0.2 * math.sin(t * 3) end,
 	starcore = function(t) return 0.85 + 0.15 * math.sin(t * 1.5) end,
+	galaxy = function(t) return 0.85 + 0.15 * math.sin(t * 2) end,
+	-- Swallows its own light, then flares up
+	["black-hole"] = function(t) return 0.45 + 0.55 * math.abs(math.sin(t * 1.2)) end,
+	infinity = function(t) return 0.9 + 0.1 * math.sin(t) end,
 }
 
 -- How bright the light is after t seconds, from 0 to 1. Never more than 3 flashes a second.
 function CoreEffects.glow(rarity, t)
 	return GLOW[rarity](t)
+end
+
+-- The colour after t seconds, or nil for cores that always keep the colour of their glowing part
+function CoreEffects.color(rarity, t)
+	local seconds = CoreEffects.Looks[rarity].rainbow
+	return seconds and Color3.fromHSV(t / seconds % 1, 0.65, 1) or nil
 end
 
 -- What to show at this distance: part of the particles (0 to 1), the light, and the beam's height

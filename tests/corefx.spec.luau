@@ -1,5 +1,6 @@
 return function(Config, _Session, _Chase, _Store, _Idle, CoreEffects)
-	local ORDER = { "scrap", "wind-up", "battery", "turbo", "laser", "fusion", "starcore" }
+	local ORDER = { "scrap", "wind-up", "battery", "turbo", "laser", "fusion", "starcore", "galaxy", "black-hole", "infinity" }
+	local SEEN_FROM_AFAR = { starcore = true, galaxy = true, ["black-hole"] = true, infinity = true }
 	return {
 		{ "every core rarity has its own effect", function()
 			for rarity in Config.Income do
@@ -72,11 +73,28 @@ return function(Config, _Session, _Chase, _Store, _Idle, CoreEffects)
 				assert(held.beam == 0, rarity .. " has a beam while carried")
 			end
 		end },
-		{ "far away only the starcore still shows, by its beam", function()
+		{ "far away only a starcore or rarer still shows, by its beam", function()
 			for _, rarity in ORDER do
 				local far = CoreEffects.view(rarity, 600, false)
 				assert(far.particles == 0 and not far.light, rarity .. " is not simplified")
-				assert((far.beam > 0) == (rarity == "starcore"), rarity .. " beam " .. far.beam)
+				assert((far.beam > 0) == (SEEN_FROM_AFAR[rarity] == true), rarity .. " beam " .. far.beam)
+			end
+		end },
+		{ "the infinity core goes through every colour, slowly", function()
+			local seen = {}
+			for i = 0, 1200 do
+				local a, b = CoreEffects.color("infinity", i / 60), CoreEffects.color("infinity", (i + 1) / 60)
+				assert(math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.05, "the colour jumped")
+				local hue = a:ToHSV()
+				seen[math.floor(hue * 6) % 6] = true
+			end
+			for part = 0, 5 do
+				assert(seen[part], "a colour is missing")
+			end
+		end },
+		{ "the other cores keep their own colour", function()
+			for _, rarity in ORDER do
+				assert(rarity == "infinity" or CoreEffects.color(rarity, 3) == nil, rarity)
 			end
 		end },
 		{ "an unknown rarity gets no effect instead of an error", function()

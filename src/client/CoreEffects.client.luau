@@ -97,7 +97,15 @@ local function build(core)
 		nextArc = 0,
 	}
 	for _, spec in look.particles do
-		table.insert(state.particles, { spec = spec, emitter = makeParticles(spec, parents, part.Color) })
+		if spec.at == "arms" then
+			for i = 1, 3 do
+				local out = CFrame.Angles(0, i / 3 * 2 * math.pi, 0) * CFrame.new(math.max(size.X, size.Z) / 2, 0, 0)
+				local parent = { arms = point(part, box * out) }
+				table.insert(state.particles, { spec = spec, emitter = makeParticles(spec, parent, part.Color) })
+			end
+		else
+			table.insert(state.particles, { spec = spec, emitter = makeParticles(spec, parents, part.Color) })
+		end
 	end
 	if look.beam then
 		-- A thin bright line inside a soft, wider one
@@ -159,6 +167,24 @@ RunService.Heartbeat:Connect(function()
 				p.emitter.Rate = (p.spec.rate or 0) * view.particles
 			end
 		end
+		if now > state.nextArc then
+			local color = CoreEffects.color(state.rarity, t)
+			if color then
+				state.light.Color = color
+				for _, beam in state.beams do
+					beam.Color = ColorSequence.new(color)
+				end
+				for _, p in state.particles do
+					if p.spec.rainbow then
+						p.emitter.Color = ColorSequence.new(color)
+					end
+				end
+			end
+			state.nextArc = now + 0.09
+			for _, arc in state.arcs do
+				arc.CurveSize0, arc.CurveSize1 = random:NextNumber(1.5, 4), random:NextNumber(1.5, 4)
+			end
+		end
 		if not view.light then
 			continue
 		end
@@ -172,12 +198,6 @@ RunService.Heartbeat:Connect(function()
 				if p.spec.burst then
 					p.emitter:Emit(math.ceil(p.spec.burst * view.particles))
 				end
-			end
-		end
-		if now > state.nextArc then
-			state.nextArc = now + 0.09
-			for _, arc in state.arcs do
-				arc.CurveSize0, arc.CurveSize1 = random:NextNumber(1.5, 4), random:NextNumber(1.5, 4)
 			end
 		end
 	end

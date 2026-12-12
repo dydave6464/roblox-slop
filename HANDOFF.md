@@ -17,8 +17,9 @@ _Last updated: 2026-12-13_
 - Save in Studio with **File > Save to Roblox** (not Publish).
 
 - The order of the work and the list of 32 new robots are in `docs/roadmap.md`.
-- **Cores Galaxy, Black Hole, Infinity:** models in `cores/`, approved by the user. Not
-  uploaded, no effects yet, not in `Config` or `rarities.json`.
+- **Cores Galaxy, Black Hole, Infinity:** models in `cores/`, approved by the user.
+  Their effects are ready and were tried on stand-in shapes. Not uploaded, not in
+  `Config` or `rarities.json`.
 - **Worlds:** the user approved 6 worlds of 5 biomes with gates. Nothing is built.
   Numbers are in `gameplay.md`.
 - **Roaming:** wanted, but needs a design with the user after the movements.
@@ -36,7 +37,7 @@ the "docks are full" message, the side wall, team saved across a restart.
 **Power Core effects** (`src/shared/CoreEffects.luau` has the settings,
 `src/client/CoreEffects.client.luau` shows them): each rarity has its own light,
 particles and movement. They work on every model tagged "Core". Checked in Studio: all
-7 on display, on the road, carried, and sent back after being caught. 74 tests pass now.
+7 on display, on the road, carried, and sent back after being caught. 76 tests pass now.
 Not checked: carrying a Laser core or Starcore by hand (the beam goes off, only in
 tests), phones.
 
@@ -88,7 +89,10 @@ other, nothing below the ground.
   still for a few seconds first.
 - The Studio-only test save keeps growing with each playtest. The user has not said
   whether to reset it.
-- Nothing is committed yet. Commit and push only when the user asks.
+- **Git:** the first version is on `main`; work goes on feature branches. The repository
+  is public, so commit with the GitHub no-reply address, not the private email. Still not
+  committed: `robots/`, `status/models.json`, `dashboard/moves.js` (being changed) and the
+  two `.blend` files (they contain a local folder path).
 
 <!-- automatic: written just before compacting -->
 

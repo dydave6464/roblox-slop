@@ -81,9 +81,9 @@ One at a time, same method. New rarities arrive with their world:
 
 | World | Rarity | Core model | Also needs |
 |---|---|---|---|
-| 4 Fantasy | Galaxy | done, approved | upload, effect, Spiralynx, Orbitoise |
-| 5 Lost | Black Hole | done, approved | upload, effect, Voidwyrm, Gravitaur |
-| 6 Space | Infinity | done, approved | upload, effect, Eternadragon, Omegatron |
+| 4 Fantasy | Galaxy | done, approved | upload, Spiralynx, Orbitoise |
+| 5 Lost | Black Hole | done, approved | upload, Voidwyrm, Gravitaur |
+| 6 Space | Infinity | done, approved | upload, Eternadragon, Omegatron |
 
 A rarity is ready when it is in `Config` (income, power, biomes), `robots/rarities.json`,
 `CoreEffects.Looks` and `CoreEffects`' light list, and has at least 2 robots. The tests
@@ -104,7 +104,6 @@ fail if a rarity in `Config` has no effect.
 | Robot models | `robots/` | nothing |
 | Biome scenery for World 2 | `biomes/` | nothing |
 | Guard models | new folder | nothing |
-| Effects for the 3 new cores | `src/shared/CoreEffects.luau` | nothing |
 | Worlds in the code | `src/`, `tests/` | no other chat editing `src/` |
 | Roaming | `src/`, `tests/` | step 1 and its design |
 
@@ -116,5 +115,4 @@ fail if a rarity in `Config` has no effect.
   average to get 3 Galaxy robots. Some players will need twice that.
 - **Phones.** 30 biomes, 40-stud robots and effects add up. Measure on a phone after
   World 2.
-- **Nothing is in Git yet.** Everything exists only on this computer until the user asks
-  for a commit.
+- **Git is only as fresh as the last commit.** See `HANDOFF.md` for what is left out.
