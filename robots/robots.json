@@ -1,0 +1,557 @@
+[
+  {
+    "id": "kettlebop",
+    "name": "Kettlebop",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A dented camping kettle that woke up and went for a walk.",
+    "silhouette": "Small round ball on three stubby legs, with a spout on one side and a loop handle on the other.",
+    "body": "Squashed sphere 2.6 wide, 2.6 deep and 1.8 tall, from 0.6 to 2.4 studs off the ground. A thin flat cylinder belt runs round the middle.",
+    "head": "No separate head: the face is on the front of the body. Two glowing sphere eyes 0.45 across, the left slightly bigger. A flat cylinder lid 1.8 wide sits on top, tilted 8 degrees, with a small sphere knob reaching 3.2.",
+    "arms": "No arms. On the right side a cone spout 1.2 long angles up 40 degrees. On the left side a half-torus handle 1.4 tall.",
+    "legs": "Three short cylinders 0.4 thick and 0.7 tall in a triangle, one at the front and two behind, splayed outward, each with a flat disc foot.",
+    "features": [
+      "Spout and loop handle on opposite sides",
+      "Crooked lid with a round knob",
+      "One square box patch with 4 tiny rivet spheres on the back"
+    ],
+    "colors": {
+      "primary": "#b5653a",
+      "secondary": "#5b4636",
+      "glow": "#ffb347"
+    },
+    "height_studs": 3.2
+  },
+  {
+    "id": "rollalog",
+    "name": "Rollalog",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A hollow log somebody bolted wheels onto, which now thinks it is a race car.",
+    "silhouette": "Long low horizontal log on four mismatched wheels, with one leafy twig sticking straight up.",
+    "body": "Horizontal cylinder 2 in diameter and 4.8 long front to back, its centre 1.8 above the ground. Two thin metal hoops (short wider cylinders) wrap it near the front and back.",
+    "head": "The front end of the log is the face: a pale disc 1.7 wide with two glowing sphere eyes 0.4 across and a small box mouth. A thin torus rings the disc like bark.",
+    "arms": "No arms. Two thin cylinder exhaust pipes run along the sides and bend up at the back.",
+    "legs": "Four upright cylinder wheels on box axles: front pair 1.2 in diameter, back pair 1.8 in diameter, each 0.5 thick with a small hubcap sphere.",
+    "features": [
+      "Big back wheels and small front wheels",
+      "A thin twig on top rising to 4 studs with two flattened sphere leaves",
+      "Short cut-off branch stub (cylinder) on the left side"
+    ],
+    "colors": {
+      "primary": "#7a4f2e",
+      "secondary": "#8c9196",
+      "glow": "#9be564"
+    },
+    "height_studs": 4
+  },
+  {
+    "id": "binjamin",
+    "name": "Binjamin",
+    "rarity": "scrap",
+    "biome": "Forest",
+    "concept": "A shy litter bin that peeks out from under its own lid.",
+    "silhouette": "Tall tapered bin on two skinny legs with its lid flipped half open like a mouth.",
+    "body": "Tapered cylinder 1.9 wide at the bottom and 2.5 wide at the top, 3 tall, from 1.2 to 4.2 studs. Eight thin vertical box ribs around the outside.",
+    "head": "Two glowing sphere eyes 0.5 across peek over the front rim from a dark disc just inside the top. The lid is a flat cylinder 2.8 wide hinged at the back and tilted open 30 degrees, its front edge reaching 5 studs.",
+    "arms": "Two thin cylinder arms 1.8 long hanging from high on the sides, each ending in a mitten made of one box and one small thumb box.",
+    "legs": "Two thin cylinders 0.35 thick and 1 tall, set close together, on big flat box shoes 0.9 wide and 1.3 long.",
+    "features": [
+      "Hinged lid open over peeking eyes",
+      "Banana skin on the rim made of three thin drooping yellow cones",
+      "Oversized flat shoes"
+    ],
+    "colors": {
+      "primary": "#6f7f72",
+      "secondary": "#3f4a44",
+      "glow": "#ffe066"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "bobbert",
+    "name": "Bobbert",
+    "rarity": "scrap",
+    "biome": "Lake",
+    "concept": "A lost harbour buoy that can never be knocked over.",
+    "silhouette": "Wobble toy: wide half-ball bottom, narrowing up to a small lamp head. No legs at all.",
+    "body": "Bottom is a half-sphere 3.6 wide and 1.8 tall, round side down. Above it a tapered cone section 2.6 wide at the base and 1.2 at the top, from 1.8 to 3.3 studs, in two stripes of primary and secondary colour.",
+    "head": "A glowing sphere lamp 0.9 across from 3.3 to 4.2 inside a cage of four thin upright rods, with a small cone cap whose tip reaches 4.5. Two dark eye discs sit on the front of the lamp.",
+    "arms": "Two short flat box flippers 1.2 long sticking out sideways from the cone, one up and one down.",
+    "legs": "None. It balances on the round bottom; flatten the lowest 0.1 stud so it sits still.",
+    "features": [
+      "Torus life-ring 3.9 across around the widest part",
+      "Caged lamp head",
+      "Short chain of 3 small tori hanging from the back"
+    ],
+    "colors": {
+      "primary": "#e2553f",
+      "secondary": "#f1ead8",
+      "glow": "#ffd23f"
+    },
+    "height_studs": 4.5
+  },
+  {
+    "id": "snipsnap",
+    "name": "Snipsnap",
+    "rarity": "scrap",
+    "biome": "Lake",
+    "concept": "A crab made from a flattened tin and two giant clothes pegs.",
+    "silhouette": "Very wide and very low, with six bent legs, two huge raised pincers and eyes on stalks.",
+    "body": "Flat oval cylinder 4 wide, 2.6 deep and 1 tall, from 0.9 to 1.9 studs. A slightly smaller flat disc on top is the tin lid.",
+    "head": "No separate head. Two thin cylinder stalks rise from the front edge to glowing sphere eyes 0.5 across, whose tops reach 3 studs. A row of three small boxes below them makes a grille mouth.",
+    "arms": "Two thick arms reach forward from the front corners: a 0.8 cylinder, then a pincer of two long wedge boxes 1.6 long opened in a V. The right pincer is 1.5 times bigger than the left.",
+    "legs": "Three per side, six in all. Each is two thin box segments: one going out and up, one going down to a point. Total width across the legs 7 studs.",
+    "features": [
+      "One giant pincer and one small pincer",
+      "Eyes on stalks",
+      "Ring-pull (small torus and box) on top of the shell"
+    ],
+    "colors": {
+      "primary": "#c9803f",
+      "secondary": "#7d8a91",
+      "glow": "#5ff2e0"
+    },
+    "height_studs": 3
+  },
+  {
+    "id": "tumbletread",
+    "name": "Tumbletread",
+    "rarity": "scrap",
+    "biome": "Desert",
+    "concept": "A toolbox riding a runaway tyre and only just keeping its balance.",
+    "silhouette": "One big upright tyre with a little box rider on top and arms stretched wide: a unicycle shape.",
+    "body": "One large upright tyre: torus 3.6 in outer diameter and 1.1 thick, standing on the ground and rolling forward, with a cylinder hub inside. Two flat box forks go from the hub up both sides to the toolbox.",
+    "head": "The toolbox is the head: box 2 wide, 1.4 deep and 1.1 tall, from 3.8 to 4.9 studs, with a half-torus carry handle on top. Two glowing cylinder headlight eyes of different sizes on the front.",
+    "arms": "Two thin cylinder arms held straight out sideways for balance, total span 5.5, the left 15 degrees higher. One ends in an open spanner (two small boxes in a V), the other in a sphere fist.",
+    "legs": "No legs: the single tyre does everything. Put 12 small box treads around its outer edge.",
+    "features": [
+      "Single giant tyre",
+      "Thin flag pole behind the head reaching 5.5 studs with a flat triangle flag",
+      "Spanner hand"
+    ],
+    "colors": {
+      "primary": "#d9a441",
+      "secondary": "#2f2f33",
+      "glow": "#ff7a3c"
+    },
+    "height_studs": 5.5
+  },
+  {
+    "id": "snailspring",
+    "name": "Snailspring",
+    "rarity": "wind-up",
+    "biome": "Forest",
+    "concept": "A slow clockwork snail whose shell is one enormous coiled spring.",
+    "silhouette": "Low slug body with a huge upright spiral disc on its back and a winding key on top.",
+    "body": "Foot is a long flat box 1.6 wide, 5 long and 0.7 tall with a half-cylinder nose and a wedge tail. The shell is three upright tori, one inside the next (outer diameters 3.2, 2.1 and 1.1, each 0.5 thick), standing lengthwise from 0.6 to 3.8 studs, with a thin disc between them.",
+    "head": "A short cylinder neck angles up at the front to a sphere head 1.2 across, centred 2 studs up. Two thin antennae stalks end in glowing spheres 0.35 across. Small box smile.",
+    "arms": "No arms.",
+    "legs": "No legs: it slides on its foot. Put five small half-visible cylinder rollers along each side of the foot.",
+    "features": [
+      "Spiral shell of nested brass rings",
+      "Butterfly winding key on top of the shell: short rod and two flat tori side by side, reaching 4.6",
+      "Small cog (cylinder with 8 box teeth) at the shell centre on both sides"
+    ],
+    "colors": {
+      "primary": "#c58b3b",
+      "secondary": "#6aa36f",
+      "glow": "#fff0a0"
+    },
+    "height_studs": 4.6
+  },
+  {
+    "id": "cuckoolegs",
+    "name": "Cuckoolegs",
+    "rarity": "wind-up",
+    "biome": "Forest",
+    "concept": "A cuckoo clock that got tired of hanging on the wall and grew bird legs.",
+    "silhouette": "Tall narrow house with a pointed roof on two long thin backward-bending bird legs.",
+    "body": "Box house 2.4 wide, 1.8 deep and 2.8 tall, from 2.6 to 5.4 studs. On the front a round clock face, a disc 1.8 wide with 12 tiny box marks and two box hands.",
+    "head": "The house is the head. Roof is two slanted box slabs meeting at a ridge 6.5 studs up and overhanging 0.4 all round. Under the roof peak an open square door holds a small sphere bird with a cone beak and two glowing eyes, pushed forward on a rod.",
+    "arms": "No arms. A small flat box wing on each side of the house, angled back 20 degrees.",
+    "legs": "Two long bird legs: a thin cylinder going down and back, a sphere knee, a thin cylinder going down and forward. Feet have three long thin box toes forward and one back.",
+    "features": [
+      "Bird popping out on a rod",
+      "Two pine-cone weights (cones on thin rods) hanging under the house",
+      "Winding key on the roof ridge reaching 7 studs"
+    ],
+    "colors": {
+      "primary": "#8a4b2d",
+      "secondary": "#f0d9a6",
+      "glow": "#ffc94d"
+    },
+    "height_studs": 7
+  },
+  {
+    "id": "paddlewick",
+    "name": "Paddlewick",
+    "rarity": "wind-up",
+    "biome": "Lake",
+    "concept": "A clockwork duck built like a tiny paddle steamer.",
+    "silhouette": "Boat-shaped duck with a big round paddle wheel on each side and an upright tail key.",
+    "body": "Boat hull: squashed sphere 2.4 wide, 4.2 long and 1.8 tall with a flat bottom, from 0.3 to 2.1 studs. A flat box deck on top with a short cylinder funnel 0.5 wide behind the neck.",
+    "head": "Cylinder neck 0.7 wide rises at the front to a sphere head 1.5 across, its top at 4.2 studs. Bill is two flat boxes 0.9 wide, slightly open. Glowing disc eyes. A small captain's cap (short cylinder and flat peak) reaches 4.5.",
+    "arms": "No arms: the paddle wheels take the place of wings.",
+    "legs": "Two paddle wheels, one per side: each has two thin tori 2.6 in diameter joined by 8 flat box paddles and a hub, standing on the ground. Total width 4.6 studs.",
+    "features": [
+      "Giant side paddle wheels",
+      "Captain's cap",
+      "Winding key on the tail, upright, 1.2 wide"
+    ],
+    "colors": {
+      "primary": "#f2c230",
+      "secondary": "#b4532a",
+      "glow": "#8ff0ff"
+    },
+    "height_studs": 4.5
+  },
+  {
+    "id": "springhopper",
+    "name": "Springhopper",
+    "rarity": "wind-up",
+    "biome": "Desert",
+    "concept": "A clockwork grasshopper that is always about to jump.",
+    "silhouette": "Long slim body tilted nose-up between two enormous folded back legs whose knees rise above its back.",
+    "body": "Tapered cylinder 5 long, 1.3 wide at the front and 0.6 at the tail, tilted 15 degrees nose-up, centre 2.3 studs up. Four thin torus rings mark the segments.",
+    "head": "Box head with a rounded front, 1.2 wide and 1.3 tall, tilted down. Two large glowing oval eyes on the sides. Two thin antennae 2.5 long sweep back over the body.",
+    "arms": "No arms. Two small cone mouthparts under the head.",
+    "legs": "Four small thin legs at the front, each two short cylinders. Two giant back legs: a thick tapered thigh 3.2 long rising back to a sphere knee 5 studs up, then a thin shin straight down to a long flat box foot. Visible coil of 4 stacked tori around each shin.",
+    "features": [
+      "Giant spring back legs",
+      "Flat winding key on the back, lying sideways",
+      "Two folded wing covers: thin long boxes along the back"
+    ],
+    "colors": {
+      "primary": "#a7b84a",
+      "secondary": "#c98b3a",
+      "glow": "#ffef7a"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "twirlina",
+    "name": "Twirlina",
+    "rarity": "wind-up",
+    "biome": "Snow",
+    "concept": "A music-box dancer spinning on one toe in the snow.",
+    "silhouette": "Wide cone skirt balanced on one thin leg above a square music box.",
+    "body": "Music box base: box 3.2 wide, 3.2 deep and 1.4 tall with four sphere feet. A disc turntable 2.4 wide sits on it. Dancer: a flat cone skirt 3 wide from 3 to 3.9 studs, then a slim tapered torso up to 4.6.",
+    "head": "Sphere head 1 across from 4.6 to 5.6 with a bun sphere on top reaching 6. Two glowing eye dots and two flat pink cheek discs.",
+    "arms": "Two slim cylinder arms curving up and out in a wide open circle, made of two segments each, small sphere hands, span 3.6.",
+    "legs": "One thin straight cylinder leg 0.3 thick from the turntable to the skirt, ending in a cone point. The other leg is bent, its foot touching the knee.",
+    "features": [
+      "Music box base with a side winding key",
+      "Skirt edge with 10 small icicle cones pointing down",
+      "Snowflake on the skirt front made of three crossed thin boxes"
+    ],
+    "colors": {
+      "primary": "#f4b6c8",
+      "secondary": "#7fb7d6",
+      "glow": "#ffffff"
+    },
+    "height_studs": 6
+  },
+  {
+    "id": "jellywatt",
+    "name": "Jellywatt",
+    "rarity": "battery",
+    "biome": "Lake",
+    "concept": "An electric jellyfish that floats above the water and hums.",
+    "silhouette": "Wide dome hanging in the air with long wavy tentacles underneath. No legs or face plate.",
+    "body": "Half-sphere dome 4.2 wide and 2 tall, from 4 to 6 studs, flat side down. A torus rim 4.4 across runs round its edge with 8 small glowing spheres on it.",
+    "head": "The dome is the head: a dark curved band on the front with two big glowing oval eyes. Through the bottom you see a glowing cylinder battery 1 wide and 1.4 tall.",
+    "arms": "Four thick ribbon arms in the centre made of 4 flat boxes each, zigzagging down to 1.5 studs.",
+    "legs": "Eight thin tentacles around the rim, each 4 short cylinders with small sphere joints in a gentle wave. Four reach the ground and hold it up, four stop at 1 stud.",
+    "features": [
+      "Glowing battery core under the dome",
+      "Ring of lights around the rim",
+      "Plug with two metal prongs at the end of the front tentacle"
+    ],
+    "colors": {
+      "primary": "#4fb9c9",
+      "secondary": "#2a4d69",
+      "glow": "#7dfcff"
+    },
+    "height_studs": 6
+  },
+  {
+    "id": "prickleplug",
+    "name": "Prickleplug",
+    "rarity": "battery",
+    "biome": "Desert",
+    "concept": "A cactus charging station that gives hugs you may regret.",
+    "silhouette": "Classic tall cactus with two bent-up arms at different heights, standing in a plant pot.",
+    "body": "Plant pot: tapered cylinder 2.2 wide at the bottom, 3 at the rim, from 0.4 to 1.9 studs. From it rises a trunk 1.7 wide, from 1.9 to 5.8, with a half-sphere top and 8 thin vertical box ribs.",
+    "head": "Face is on the upper trunk: a dark rounded box screen 1.2 wide with two glowing eyes and a zigzag mouth of 3 thin boxes.",
+    "arms": "Two L-shaped cactus arms, cylinders 0.8 thick with sphere elbows. The left leaves at 3 studs and the right at 4, both turning straight up. The ends are sockets with two small dark holes.",
+    "legs": "No legs: three caster balls 0.6 across under the pot.",
+    "features": [
+      "Pink flower on top reaching 6.5: sphere with 6 flattened sphere petals",
+      "About 24 small cone spikes in rows on the ribs",
+      "Battery gauge on the pot: 4 glowing box bars"
+    ],
+    "colors": {
+      "primary": "#3f9d5a",
+      "secondary": "#d4743a",
+      "glow": "#ffe95c"
+    },
+    "height_studs": 6.5
+  },
+  {
+    "id": "wattapillar",
+    "name": "Wattapillar",
+    "rarity": "battery",
+    "biome": "Desert",
+    "concept": "A caterpillar made of giant batteries plugged end to end.",
+    "silhouette": "Long row of five fat drum segments with the front two reared up, on many tiny legs.",
+    "body": "Five cylinders 1.8 in diameter and 1.5 long, lying end to end with short dark discs between, 9 studs long in all. The back three lie flat with centres 1.4 studs up. The front two curve upward by 30 and 65 degrees.",
+    "head": "A sphere head 1.7 across on the raised front, its top at 4 studs. Two big glowing eyes, round box cheeks, and two short antennae ending in metal cylinder battery tips reaching 4.5.",
+    "arms": "Four tiny arms on the two raised segments, each one cylinder with a sphere hand, waving.",
+    "legs": "Six pairs of tiny legs under the three flat segments: short cylinders 0.5 tall with half-sphere shoes.",
+    "features": [
+      "Each segment has a glowing ring of a thin torus",
+      "Plus sign (two crossed boxes) on the head and minus sign on the tail",
+      "Tail ends in a metal battery button"
+    ],
+    "colors": {
+      "primary": "#f08a24",
+      "secondary": "#33363d",
+      "glow": "#9dff57"
+    },
+    "height_studs": 4.5
+  },
+  {
+    "id": "plowbert",
+    "name": "Plowbert",
+    "rarity": "battery",
+    "biome": "Snow",
+    "concept": "A cheerful snowplough that clears the road whether you want it to or not.",
+    "silhouette": "Squat brick on two long treads with an extra-wide curved blade in front.",
+    "body": "Box 2.6 wide, 3.4 long and 2 tall with a sloped wedge front, from 1.4 to 3.4 studs. Two glowing battery cylinders lie on the back like backpacks.",
+    "head": "Cabin head: box 1.8 wide, 1.6 deep and 1.1 tall, up to 4.5 studs, with one wide dark visor and two glowing eye bars. A half-sphere beacon on top reaches 5.",
+    "arms": "Two thick box arms come from the front corners straight to the plough.",
+    "legs": "Two treads, one per side: each a long box 0.9 wide, 4.6 long and 1.4 tall with half-cylinder ends and 14 thin box grips around it.",
+    "features": [
+      "Plough blade 6 wide and 2 tall: five flat boxes joined in a shallow V, with a striped edge",
+      "Flashing beacon",
+      "Pile of 4 white snow spheres on the blade"
+    ],
+    "colors": {
+      "primary": "#f5c518",
+      "secondary": "#3b4a5a",
+      "glow": "#66e0ff"
+    },
+    "height_studs": 5
+  },
+  {
+    "id": "stingjet",
+    "name": "Stingjet",
+    "rarity": "turbo",
+    "biome": "Desert",
+    "concept": "A scorpion with a jet engine where its sting should be.",
+    "silhouette": "Low wide scorpion with a tall curled tail arching over its head and ending in a jet engine.",
+    "body": "Three overlapping flat boxes with sloped edges, 3 wide and 4.5 long in all, 1.2 tall, from 1.1 to 2.3 studs, narrowing to the back. A glowing strip runs down the middle.",
+    "head": "Low wedge head at the front, 1.8 wide, with four glowing eyes in a row: two large, two small.",
+    "arms": "Two heavy arms reaching forward: cylinder upper arm, box forearm, and a claw of two curved fingers made from 2 wedge boxes each. Claws 1.8 long.",
+    "legs": "Eight legs, four per side, each with three thin box segments: up, out and down to a cone tip. Span 8 studs.",
+    "features": [
+      "Tail of 6 shrinking cylinders curving up and forward, peaking at 7 studs",
+      "Jet engine on the tail: cylinder 1.5 wide, torus lip, dark inside with 6 box fan blades, and a glowing blue cone flame pointing forward",
+      "Two small fins on each side of the back"
+    ],
+    "colors": {
+      "primary": "#d4502e",
+      "secondary": "#2c2f3a",
+      "glow": "#4fd8ff"
+    },
+    "height_studs": 7
+  },
+  {
+    "id": "yetiblade",
+    "name": "Yetiblade",
+    "rarity": "turbo",
+    "biome": "Snow",
+    "concept": "A big friendly yeti that makes its own blizzards with fans on its back.",
+    "silhouette": "Gorilla shape: giant arms reaching the ground, tiny legs, hunched back with two huge round fans.",
+    "body": "Large rounded box torso 4 wide, 2.8 deep and 3.2 tall, leaning forward 20 degrees, from 2 to 5.4 studs. Three rows of downward cones around the shoulders make shaggy fur.",
+    "head": "Head is set low between the shoulders in front: box 1.8 wide with rounded top, a blue face plate, two glowing eyes, a heavy box brow and two small upward cone tusks.",
+    "arms": "Two enormous arms: sphere shoulder 1.8 across, cylinder upper arm, thick tapered forearm 1.7 wide, and box fists with 4 knuckle boxes resting on the ground. Span 8 studs.",
+    "legs": "Two short thick cylinder legs 1.4 tall with wide flat box feet and 3 toe cones.",
+    "features": [
+      "Two fans on the upper back, tilted outward: each a torus 3 across with 5 flat blades and a glowing hub, tops at 7 studs",
+      "Cone fur fringe on shoulders and forearms",
+      "Round vent glowing in the chest"
+    ],
+    "colors": {
+      "primary": "#e8f1f7",
+      "secondary": "#3d6f9e",
+      "glow": "#5ce1ff"
+    },
+    "height_studs": 7
+  },
+  {
+    "id": "moltmole",
+    "name": "Moltmole",
+    "rarity": "turbo",
+    "biome": "Volcano",
+    "concept": "A digging mole that drills straight through lava rock.",
+    "silhouette": "Giant cone drill pointing forward on a fat egg body, held up by four triangle tread pods.",
+    "body": "Fat egg: sphere stretched to 3.6 wide, 4.2 long and 3.4 tall, from 1.4 to 4.8 studs. Four curved armour slabs (flattened boxes) on the back with glowing orange gaps between.",
+    "head": "The front of the body is the face. The nose is a cone drill 2.4 wide and 3.2 long pointing forward and up 10 degrees, with 4 shrinking tori around it as threads. Two small glowing eyes behind round goggles (torus rims) above it.",
+    "arms": "Two wide digging hands at the front sides: short cylinder arm, flat box palm and 4 long cone claws each.",
+    "legs": "Four triangle tread pods at the corners: each a triangular prism 1.7 long with a small wheel cylinder in every corner and a thin box belt.",
+    "features": [
+      "Huge threaded drill nose",
+      "Two exhaust stacks on the back reaching 6 studs with small glowing flame cones",
+      "Miner's lamp: glowing cylinder between the goggles"
+    ],
+    "colors": {
+      "primary": "#5a4a52",
+      "secondary": "#f2a03d",
+      "glow": "#ff5a1f"
+    },
+    "height_studs": 6
+  },
+  {
+    "id": "prismoth",
+    "name": "Prismoth",
+    "rarity": "laser",
+    "biome": "Snow",
+    "concept": "A crystal moth that splits light into rainbows as it glides.",
+    "silhouette": "Small slim body hanging in the air between four huge angular wings.",
+    "body": "Slim upright body: tapered cylinder 1.2 wide from 2.5 to 5.5 studs, pointed at the bottom. A white collar of 12 short cones around the neck. Hovers: the lowest point is a thin glowing light beam (cylinder 0.2 wide) down to a disc 2 wide on the ground.",
+    "head": "Sphere head 1.3 across, centred 6.1 studs up, with two very large glowing oval eyes. Two feathery antennae: thin rods curving out with 5 small boxes each side, reaching 8 studs.",
+    "arms": "Two pairs of thin folded arms, each two slim cylinders, holding a glowing diamond crystal (two cones base to base) in front of the chest.",
+    "legs": "No walking legs. Two tiny pointed legs tucked under the body.",
+    "features": [
+      "Four wings of flat thin polygon slabs: top pair 4.6 long, bottom pair 3.2 long, total span 10.5, each a dark frame with 3 glowing crystal panels",
+      "Six loose crystal shards (stretched octahedra) floating off the wing tips",
+      "Light beam and ground disc below"
+    ],
+    "colors": {
+      "primary": "#dfe9ff",
+      "secondary": "#6a5acd",
+      "glow": "#ff5fd2"
+    },
+    "height_studs": 8
+  },
+  {
+    "id": "beamantis",
+    "name": "Beamantis",
+    "rarity": "laser",
+    "biome": "Volcano",
+    "concept": "A silent mantis whose folded arms are blades of pure laser light.",
+    "silhouette": "Tall thin upright insect with two giant raised glowing scythes and a low back end on four stilt legs.",
+    "body": "Back half: long tapered cylinder 4.5 long and 1.4 wide, level at 3 studs up. From its front a slim chest rises at 70 degrees to 6.5 studs, made of a tapered box 1 wide with a glowing line down the front.",
+    "head": "Upside-down triangle head: a flat wedge 2.2 wide at the top narrowing to a chin, centred 7 studs up. Two big glowing oval eyes on the top corners. Two thin antennae reaching 8.5.",
+    "arms": "Two giant scythe arms: thick upper arm going up and out to 6.5 studs, then a glowing curved blade 3.6 long made of 3 thin wedge boxes folding down and forward.",
+    "legs": "Four long thin stilt legs from the back half, each two slim cylinders with a sharp knee at 4 studs, ending in cone points. Stance 7 wide and 7 long.",
+    "features": [
+      "Glowing laser scythes",
+      "Four long narrow wing blades folded over the back, slightly spread and partly glowing",
+      "Three laser emitter rings (tori) floating around the tail end, shrinking backwards"
+    ],
+    "colors": {
+      "primary": "#2b2d42",
+      "secondary": "#c9184a",
+      "glow": "#ff2e63"
+    },
+    "height_studs": 8.5
+  },
+  {
+    "id": "glaciostag",
+    "name": "Glaciostag",
+    "rarity": "fusion",
+    "biome": "Snow",
+    "concept": "A giant ice stag that carries the northern lights in its antlers.",
+    "silhouette": "Tall proud four-legged stag with a huge branching crown of antlers and a ring floating behind its head.",
+    "body": "Deep chest: rounded box 2.6 wide, 2.6 tall and 2.4 long, joined to a slimmer back half 2 wide and 2.6 long, from 3.4 to 6 studs. In the middle of the chest a glowing reactor sphere 1.2 across inside a torus.",
+    "head": "Strong neck (tapered box) rising forward to a long wedge head 2 long and 1 wide, centred 7 studs up. Narrow glowing eyes, two flat cone ears.",
+    "arms": "No arms.",
+    "legs": "Four long legs: thick faceted upper part, thin lower cylinder, dark box hoof. A cluster of 3 ice cones at each ankle. Front left leg lifted and bent.",
+    "features": [
+      "Antlers: each side a main beam of 3 cylinders curving out with 4 glowing cone points, spreading 7 wide and reaching 9.5 studs",
+      "Fusion ring: thin glowing torus 4 across, floating upright behind the neck and touching nothing, with 6 small crystals around it",
+      "Row of 7 ice crystal spikes along the spine, tallest over the shoulders",
+      "Short tail of 3 floating diamond shards"
+    ],
+    "colors": {
+      "primary": "#bfe3f5",
+      "secondary": "#34507a",
+      "glow": "#b58cff"
+    },
+    "height_studs": 9.5
+  },
+  {
+    "id": "calderox",
+    "name": "Calderox",
+    "rarity": "fusion",
+    "biome": "Volcano",
+    "concept": "A walking volcano with fists that float beside it.",
+    "silhouette": "Massive mountain-shaped torso with an erupting top, tiny head and two giant fists floating with no arms.",
+    "body": "Torso is a wide cut-off cone like a volcano: 5.6 wide at the bottom, 3 at the top, from 2.2 to 7.4 studs, with 8 flat sides. Six glowing lava cracks (thin zigzag boxes) run down from the top. A glowing reactor disc 1.8 wide in a torus sits in the front centre.",
+    "head": "Small box head 1.6 wide sunk into the front upper slope at 6 studs: heavy brow, two glowing slit eyes and a wide jaw box with 4 square teeth.",
+    "arms": "No arms. Two giant fists float 0.6 off each side at 3.5 studs: each a rock box 2 wide with 4 knuckle boxes, a thumb, and a glowing torus bracelet above it. Total width 10.5 studs.",
+    "legs": "Two short pillar legs: 8-sided cylinders 1.7 wide and 2.2 tall with three rock toes each and glowing ankle rings.",
+    "features": [
+      "Crater on top: torus rim, glowing lava disc, and a fountain of 5 glowing spheres floating up to 9 studs",
+      "Floating fists",
+      "Six floating rock chunks circling the shoulders",
+      "Two curved horns of rock (3 shrinking cones each) on the crater rim"
+    ],
+    "colors": {
+      "primary": "#3a3238",
+      "secondary": "#7a4a3a",
+      "glow": "#ff6a13"
+    },
+    "height_studs": 9
+  },
+  {
+    "id": "novawyrm",
+    "name": "Novawyrm",
+    "rarity": "starcore",
+    "biome": "Volcano",
+    "concept": "A sky dragon coiled around a newborn star.",
+    "silhouette": "Long serpent rising in a spiral around a glowing star, with huge spread wings and a horned head on top.",
+    "body": "Snake body of about 22 short tapered cylinders, 1.4 wide in the middle and 0.4 at the tail. It makes one and a half loops, 6 studs across, resting on the ground and climbing to 7 studs, then arches forward. Gold belly boxes on the inside. In the middle of the loops floats the star.",
+    "head": "Dragon head 2.4 long: wedge snout, separate lower jaw open 20 degrees with 6 cone teeth, glowing eyes, and two long gold horns sweeping back, tips at 10 studs. Four thin whisker rods.",
+    "arms": "Two small front arms below the neck, each two cylinders with a three-cone claw, reaching toward the star.",
+    "legs": "No legs: it rests on its lowest coil.",
+    "features": [
+      "Star heart: glowing sphere 2 across, centred 3.8 studs up, with 8 glowing cone rays, touching nothing",
+      "Two great wings from 6.5 studs up: each 4 gold finger rods with 3 dark flat panels between, dotted with tiny glowing star spheres, total span 11",
+      "Gold cone fins along the whole back, getting bigger toward the head",
+      "Tail tip is a floating gold four-point star (two crossed diamonds)"
+    ],
+    "colors": {
+      "primary": "#1b1f4b",
+      "secondary": "#f2b632",
+      "glow": "#fff3b0"
+    },
+    "height_studs": 10
+  },
+  {
+    "id": "astrolarch",
+    "name": "Astrolarch",
+    "rarity": "starcore",
+    "biome": "Volcano",
+    "concept": "The ruler of all robots, a living model of the solar system.",
+    "silhouette": "Hovering crowned figure inside huge tilted rings, with planets orbiting and long blade wings fanned behind.",
+    "body": "Nothing touches the ground except a glowing disc 4 wide. Centre is a glowing star sphere 2.2 across at 4.8 studs, held in an open cage of 6 curved ivory ribs. Below it a long ivory cone points down, its tip 1 stud up. Above it broad gold shoulder plates 3.6 wide.",
+    "head": "Smooth ivory egg head 1.3 wide and 1.6 tall, centred 7.6 studs up, not attached to the shoulders. No mouth, one thin glowing T-shaped visor. Above it floats a crown: gold torus with 7 tall cones, the middle one reaching 10 studs.",
+    "arms": "Two floating forearms with no upper arms: tapered ivory cylinder, gold cuff torus and open hand with 4 slim box fingers, palms up, held out at 4.5 studs. A small glowing star floats over each palm.",
+    "legs": "No legs. Three shrinking gold tori float in a stack around the lower cone.",
+    "features": [
+      "Two giant thin gold rings around the body, 10.5 and 8.5 across, tilted 20 and 60 degrees and crossing each other",
+      "Five planets on the rings: spheres 0.5 to 1 across in different colours, one with its own small ring",
+      "Six long flat blade wings behind, fanned like sun rays, 3.5 long, ivory with glowing edges, not attached to the body"
+    ],
+    "colors": {
+      "primary": "#f7f3e8",
+      "secondary": "#d9a520",
+      "glow": "#7df9ff"
+    },
+    "height_studs": 10
+  }
+]

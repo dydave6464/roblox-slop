@@ -1,0 +1,58 @@
+[
+  {
+    "id": "scrap",
+    "name": "Scrap",
+    "order": 1,
+    "color": "#9ca3af",
+    "drop_weight": 40,
+    "description": "Built from junk: pots, bins and old tyres. Dented, wobbly and lovable."
+  },
+  {
+    "id": "wind-up",
+    "name": "Wind-Up",
+    "order": 2,
+    "color": "#e08a4b",
+    "drop_weight": 26,
+    "description": "Runs on springs and cogs. Every one has a big winding key."
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "order": 3,
+    "color": "#4ade80",
+    "drop_weight": 16,
+    "description": "Real electric power at last, with glowing charge lights."
+  },
+  {
+    "id": "turbo",
+    "name": "Turbo",
+    "order": 4,
+    "color": "#38bdf8",
+    "drop_weight": 10,
+    "description": "Fast, loud machines with jets, fans and drills."
+  },
+  {
+    "id": "laser",
+    "name": "Laser",
+    "order": 5,
+    "color": "#ff3d81",
+    "drop_weight": 5,
+    "description": "Sleek machines with crystal parts and bright light beams."
+  },
+  {
+    "id": "fusion",
+    "name": "Fusion",
+    "order": 6,
+    "color": "#b56bff",
+    "drop_weight": 2.5,
+    "description": "Giants powered by a glowing reactor, with parts that float."
+  },
+  {
+    "id": "starcore",
+    "name": "Starcore",
+    "order": 7,
+    "color": "#ffd93b",
+    "drop_weight": 0.5,
+    "description": "The best robots of all. Each one has a real star for a heart."
+  }
+]

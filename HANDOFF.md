@@ -98,8 +98,7 @@ other, nothing below the ground.
   whether to reset it.
 - **Git:** the first version is on `main`; work goes on feature branches. The repository
   is public, so commit with the GitHub no-reply address, not the private email. Still not
-  committed: `robots/`, `status/models.json`, `dashboard/moves.js` (being changed) and the
-  two `.blend` files (they contain a local folder path).
+  committed: the two `.blend` files (they contain a local folder path).
 
 <!-- automatic: written just before compacting -->
 
