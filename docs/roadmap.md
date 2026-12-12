@@ -50,9 +50,9 @@ Each needs: an entry in `robots/robots.json`, a shape in `designs.py`, joints in
 - Must be finished **before** robots of the 3 new rarities go into the game: they don't
   fit on a 24 x 24 dock.
 
-### 4. Money has a use
-- **Gate:** the user chooses from the suggestions in `gameplay.md`. Robot levels first is
-  the recommendation. Levels change team power, so do this before fixing guard numbers.
+### 4. Money has a use: done
+Robot levels are in the game (`Config.LevelBonus`, `Config.LevelSeconds`, `Session:levelUp`).
+Roaming must keep a way to level up a robot.
 
 ### 5. Worlds in the code, still with one world
 Change the code first, with World 1 working exactly as before.
@@ -112,7 +112,7 @@ fail if a rarity in `Config` has no effect.
 - **Numbers.** Power and prices of worlds 2 to 6 were only checked with maths. Play each
   world before building on it.
 - **Bad luck.** The gate out of World 4 needs about 15 cores from its last biome on
-  average to get 3 Galaxy robots. Some players will need twice that.
+  average to get 3 Galaxy robots, or 10 to get 2 and level them up.
 - **Phones.** 30 biomes, 40-stud robots and effects add up. Measure on a phone after
   World 2.
 - **Git is only as fresh as the last commit.** See `HANDOFF.md` for what is left out.

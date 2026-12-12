@@ -19,6 +19,7 @@ STUDIO = "/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP"
 FILES = {
     "src/shared/Config.luau": ('game:GetService("ReplicatedStorage")', "Game", "Config", "ModuleScript"),
     "src/shared/Idle.luau": ('game:GetService("ReplicatedStorage")', "Game", "Idle", "ModuleScript"),
+    "src/shared/Short.luau": ('game:GetService("ReplicatedStorage")', "Game", "Short", "ModuleScript"),
     "src/shared/CoreEffects.luau": ('game:GetService("ReplicatedStorage")', "Game", "CoreEffects", "ModuleScript"),
     "src/client/CoreEffects.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "CoreEffects", "LocalScript"),
     "src/client/RobotIdle.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotIdle", "LocalScript"),
@@ -39,11 +40,11 @@ def quote(text):
 
 def test_code():
     out = ["local function load(n, src) local m = Instance.new('ModuleScript') m.Name = n m.Source = src m.Parent = game:GetService('ServerStorage') local ok, r = pcall(require, m) m:Destroy() if not ok then error(n .. ' did not load: ' .. tostring(r), 0) end return r end"]
-    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Idle", "src/shared/Idle.luau"), ("IdleSpec", "tests/idle.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau")):
+    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Idle", "src/shared/Idle.luau"), ("IdleSpec", "tests/idle.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau")):
         f = ROOT / path
         out.append(f"local {name} = load('{name}', {quote(f.read_text() if f.exists() else 'return {}')})")
     out.append("""local lines, failed = {}, 0
-for _, spec in { SessionSpec, ChaseSpec, SaveSpec, IdleSpec, TeamSpec, CoreFxSpec } do
+for _, spec in { SessionSpec, ChaseSpec, SaveSpec, IdleSpec, TeamSpec, CoreFxSpec, LevelsSpec } do
     for _, t in spec(Config, Session, Chase, Store, Idle, CoreEffects) do
         local ok, e = pcall(t[2])
         if not ok then failed += 1 end

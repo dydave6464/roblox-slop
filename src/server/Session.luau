@@ -33,7 +33,7 @@ function Session.new(config, robots, landIds)
 		rarityOf = rarityOf,
 		freeLands = table.clone(landIds),
 		waiting = {},
-		players = {}, -- player -> { land, carrying, money, upgrades, docks, team }
+		players = {}, -- player -> { land, carrying, money, upgrades, docks, team, dockLevels, teamLevels }
 		teams = {}, -- land id -> its player's team: { team spot -> robot id }
 		docks = {}, -- land id -> its player's docks: { slot id -> robot id }
 	}, Session)
@@ -63,11 +63,22 @@ function Session:addPlayer(player, saved)
 		end
 		return out
 	end
+	local function levels(saved, robots) -- robots without a saved level are level 1
+		local out, highest = {}, #self.config.LevelSeconds + 1
+		for spot in robots do
+			local level = saved and tonumber(saved[tostring(spot)]) or 1
+			out[spot] = math.clamp(math.floor(level), 1, highest)
+		end
+		return out
+	end
+	local docks, team = known(saved.docks), known(saved.team)
 	self.players[player] = {
 		money = saved.money or 0,
 		upgrades = math.min(saved.upgrades or 0, #self.config.SpeedPrices),
-		docks = known(saved.docks),
-		team = known(saved.team),
+		docks = docks,
+		team = team,
+		dockLevels = levels(saved.dockLevels, docks),
+		teamLevels = levels(saved.teamLevels, team),
 	}
 	local land = self:_giveLand(player)
 	if not land then
@@ -86,7 +97,14 @@ function Session:export(player)
 		end
 		return out
 	end
-	return { money = p.money, upgrades = p.upgrades, docks = copy(p.docks), team = copy(p.team) }
+	return {
+		money = p.money,
+		upgrades = p.upgrades,
+		docks = copy(p.docks),
+		team = copy(p.team),
+		dockLevels = copy(p.dockLevels),
+		teamLevels = copy(p.teamLevels),
+	}
 end
 
 -- Returns the land that became free, and the waiting player who got it
@@ -132,14 +150,47 @@ function Session:teamAt(land, spot)
 	return self.teams[land] and self.teams[land][spot]
 end
 
-function Session:_power(robot)
-	return self.config.Power[self.rarityOf[robot]]
+-- The player who has this land, or nil
+function Session:ownerOf(land)
+	for player, p in self.players do
+		if p.land == land then
+			return player
+		end
+	end
+	return nil
+end
+
+-- A robot's level, or nil if there is no robot
+function Session:levelAt(land, slot)
+	local p = self.players[self:ownerOf(land) or false]
+	return p and p.dockLevels[slot]
+end
+
+function Session:teamLevelAt(land, spot)
+	local p = self.players[self:ownerOf(land) or false]
+	return p and p.teamLevels[spot]
+end
+
+-- What a robot of this rarity earns, and how hard it fights, at this level
+function Session.strength(config, rarity, level)
+	local times = 1 + config.LevelBonus * (level - 1)
+	return config.Income[rarity] * times, config.Power[rarity] * times
+end
+
+function Session:_income(robot, level)
+	local income = Session.strength(self.config, self.rarityOf[robot], level)
+	return income
+end
+
+function Session:_power(robot, level)
+	local _, power = Session.strength(self.config, self.rarityOf[robot], level)
+	return power
 end
 
 function Session:powerOf(player)
-	local total = 0
-	for _, robot in self.players[player].team do
-		total += self:_power(robot)
+	local p, total = self.players[player], 0
+	for spot, robot in p.team do
+		total += self:_power(robot, p.teamLevels[spot])
 	end
 	return total
 end
@@ -162,11 +213,12 @@ function Session:toTeam(player, land, slot)
 		if not p.team[i] then
 			spot = i
 			break
-		elseif not spot or self:_power(p.team[i]) < self:_power(p.team[spot]) then
+		elseif not spot or self:_power(p.team[i], p.teamLevels[i]) < self:_power(p.team[spot], p.teamLevels[spot]) then
 			spot = i
 		end
 	end
 	p.docks[slot], p.team[spot] = p.team[spot], p.docks[slot]
+	p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], p.dockLevels[slot]
 	return spot
 end
 
@@ -179,10 +231,33 @@ function Session:toDock(player, land, spot)
 	for slot = 1, self.config.Docks do
 		if not p.docks[slot] then
 			p.docks[slot], p.team[spot] = p.team[spot], nil
+			p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], nil
 			return slot
 		end
 	end
 	return nil
+end
+
+-- Price of the next level of a docked robot, or nil if there is none
+function Session:levelPrice(player, land, slot)
+	local p = self.players[player]
+	if not p or not p.land or p.land ~= land or not p.docks[slot] then
+		return nil
+	end
+	local seconds = self.config.LevelSeconds[p.dockLevels[slot]]
+	return seconds and seconds * self:_income(p.docks[slot], 1)
+end
+
+-- Returns the new level, or nil if nothing changed
+function Session:levelUp(player, land, slot)
+	local p = self:_mover(player, land)
+	local price = p and self:levelPrice(player, land, slot)
+	if not price or p.money < price then
+		return nil
+	end
+	p.money -= price
+	p.dockLevels[slot] += 1
+	return p.dockLevels[slot]
 end
 
 function Session:grab(player, rarity)
@@ -209,16 +284,16 @@ function Session:plug(player, land, slot, roll)
 	end
 	local choices = self.robots[p.carrying]
 	local robot = choices[math.floor(roll * #choices) + 1]
-	self.docks[land][slot] = robot
+	p.docks[slot], p.dockLevels[slot] = robot, 1
 	p.carrying = nil
 	return robot
 end
 
 function Session:incomeOf(player)
-	local land, total = self:landOf(player), 0
-	if land then
-		for _, robot in self.docks[land] do
-			total += self.config.Income[self.rarityOf[robot]]
+	local p, total = self.players[player], 0
+	if self:landOf(player) then
+		for slot, robot in p.docks do
+			total += self:_income(robot, p.dockLevels[slot])
 		end
 	end
 	return total

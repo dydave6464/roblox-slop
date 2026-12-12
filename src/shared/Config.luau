@@ -22,6 +22,12 @@ return {
 		starcore = 2000,
 	},
 	TeamSize = 3,
+
+	-- Robot levels: each one adds this part of the robot's first income and power.
+	-- The price is this many seconds of its first income, for level 2, 3, ...
+	LevelBonus = 0.25,
+	LevelSeconds = { 300, 600, 1200, 2400 },
+
 	Docks = 5,
 
 	-- Which cores appear in each biome. A bigger number is more common.

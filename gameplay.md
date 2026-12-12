@@ -76,8 +76,8 @@ column is the chance of the rarer core, biome by biome.
 | 6 Space | Moon, Red Planet, Nebula, Asteroid Belt, Edge of Time | 72,000 / 90,000 / 115,000 / 145,000 / 180,000 | 90 | 60 | Black Hole + Infinity 2%, 3%, 5%, 8%, 10% |
 
 Why these numbers:
-- The last guard of worlds 3 to 6 is exactly as strong as 3 robots of the best rarity
-  found there. That team is the key to the next world.
+- The last guard of worlds 3 to 6 is exactly as strong as 3 level 1 robots of the best
+  rarity found there. 2 robots at level 3 are enough too. That team is the key to the next world.
 - In worlds 2 to 6 the first biome is safe for anyone who just arrived. The deepest cores
   of the last biome can't be reached by speed alone, not even at top speed: they need a
   team. Checked with the same maths as `Chase.luau`.
@@ -98,6 +98,14 @@ Why these numbers:
 - Team power at least the guard's: the guard is knocked out, so a safe walk home.
   Weaker: it holds the guard back for a part of the 3 seconds, then the chase starts.
 - Robots are never lost or broken. The team can't change while carrying a core.
+
+### Robot levels [in game]
+- 5 levels. Each one adds 25% of the first income and power, so level 5 is twice level 1.
+- Hold the second button at a dock (R on a keyboard). Stars on the name tag show the level.
+- The price is 5, 10, 20 and 40 minutes of the robot's first income. Scrap: $300 to
+  $2,400. Starcore: $600K to $4.8M.
+- A robot keeps its level in the team and in the save. Replacing a robot loses its level,
+  and the button says so.
 
 ### Land and base
 - 6 lands of 120 x 120 studs, 3 on each side of an 80-stud walkway, open towards
@@ -127,19 +135,16 @@ Why these numbers:
 
 Best first.
 
-1. **Robot levels:** spend money to raise a robot's power and income. Today money buys
-   only speed, and one Starcore robot pays for the whole shop in 24 seconds.
-2. **Combine:** three of the same robot become one shiny, stronger one. Gives duplicates
+1. **Combine:** three of the same robot become one shiny, stronger one. Gives duplicates
    a use, which matters more with 56 robots.
-3. **Robot Index:** a collection book with a reward for each full rarity.
-4. **Promise against bad luck:** after many cores without the rarest one, the next is
+2. **Robot Index:** a collection book with a reward for each full rarity.
+3. **Promise against bad luck:** after many cores without the rarest one, the next is
    certain. A Starcore in the Volcano takes 100 cores on average.
-5. **Offline earnings:** docks earn a little while the player is away.
+4. **Offline earnings:** docks earn a little while the player is away.
 
 ## Still to decide
 
 - **Game name.** "Steal a Robot" is already used by several Roblox games, and one of
   them has nearly the same idea (grab robot parts from a boss and run them home).
-- What else money buys (see the suggestions)
 - Roaming: how many robots fit on a land, and what happens to the docks
 - Whether players can steal robots from each other

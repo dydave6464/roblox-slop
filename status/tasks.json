@@ -239,8 +239,8 @@
     "group": "Robots",
     "owner": "Claude",
     "status": "in_progress",
-    "note": "Joints fixed. Look at the Movement tab",
-    "updated": "2026-12-13T02:31:42+08:00"
+    "note": "4 robots reworked. Look at the Movement tab",
+    "updated": "2026-12-13T02:42:54+08:00"
   },
   {
     "id": "team",
@@ -295,5 +295,14 @@
     "status": "pending",
     "note": "6 worlds of 5, approved. See docs/roadmap.md",
     "updated": "2026-12-13T02:33:34+08:00"
+  },
+  {
+    "id": "robot-levels",
+    "title": "Robot levels",
+    "group": "Gameplay",
+    "owner": "Claude",
+    "status": "done",
+    "note": "5 levels. Save the place in Studio",
+    "updated": "2026-12-13T02:43:57+08:00"
   }
 ]

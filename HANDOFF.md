@@ -10,10 +10,13 @@ _Last updated: 2026-12-13_
 
 - **Look at the Movement tab** (http://127.0.0.1:8777/#moves) and say which
   movements are good. Nothing of it is uploaded or in the game yet.
-  Not approved yet: the user asked for changes to Novawyrm, Springhopper and
-  Prickleplug. Optional: Prismoth flies but still stands on its display pole.
+  Reworked on the user's request: Novawyrm (head, jaw and whole body move),
+  Springhopper (slim back legs outside the body), Prickleplug (arms swing outwards)
+  and Prismoth (no display pole).
 - Pick a game name. "Steal a Robot" is taken.
-- Say which of the suggestions in `gameplay.md` to build (robot levels recommended).
+- Say which of the suggestions in `gameplay.md` to build.
+- **Upload the 3 new cores?** Models can't be deleted from Roblox, and only the user can
+  archive them, in the Creator Dashboard. Not needed until World 4.
 - Save in Studio with **File > Save to Roblox** (not Publish).
 
 - The order of the work and the list of 32 new robots are in `docs/roadmap.md`.
@@ -37,9 +40,13 @@ the "docks are full" message, the side wall, team saved across a restart.
 **Power Core effects** (`src/shared/CoreEffects.luau` has the settings,
 `src/client/CoreEffects.client.luau` shows them): each rarity has its own light,
 particles and movement. They work on every model tagged "Core". Checked in Studio: all
-7 on display, on the road, carried, and sent back after being caught. 76 tests pass now.
+7 on display, on the road, carried, and sent back after being caught. 88 tests pass now.
 Not checked: carrying a Laser core or Starcore by hand (the beam goes off, only in
 tests), phones.
+
+**Robot levels:** checked in Studio: an old save, levelling up, joining the team and
+going back, a restart. Not checked by hand: the "you need more money" message and the
+warning when replacing a levelled robot.
 
 **Not checked:** two players, a phone, walking all the way to the Volcano, moving a
 team robot back to a free dock by hand (only in tests).

@@ -6,14 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 
-local function short(n)
-	for _, unit in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } } do
-		if n >= unit[1] then
-			return string.format("%.1f%s", math.floor(n / unit[1] * 10) / 10, unit[2])
-		end
-	end
-	return tostring(n)
-end
+local short = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Short"))
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "Hud"
@@ -60,7 +53,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local function update()
 	local carrying, land = player:GetAttribute("Carrying"), player:GetAttribute("LandId")
 	local power = player:GetAttribute("Power") or 0
-	money.Text = string.format("$%s   +$%s/s   Power %s", short(player:GetAttribute("Money") or 0), short(player:GetAttribute("Income") or 0), short(power))
+	money.Text = string.format("$%s   +$%s/s   Power %s", short(math.floor(player:GetAttribute("Money") or 0)), short(player:GetAttribute("Income") or 0), short(power))
 	if player:GetAttribute("Speed") == nil then
 		hint.Text = "Loading your save..."
 	else
@@ -79,7 +72,7 @@ local function update()
 	for _, prompt in CollectionService:GetTagged("DockPrompt") do
 		prompt.Enabled = carrying ~= nil and prompt:GetAttribute("LandId") == land
 	end
-	for _, tag in { "ToTeamPrompt", "TeamPrompt" } do
+	for _, tag in { "ToTeamPrompt", "TeamPrompt", "LevelPrompt" } do
 		for _, prompt in CollectionService:GetTagged(tag) do
 			prompt.Enabled = not carrying and prompt:GetAttribute("LandId") == land and prompt:GetAttribute("Filled") == true
 		end
@@ -95,7 +88,7 @@ end
 for _, name in { "Carrying", "LandId", "Money", "Income", "Power", "Speed", "SpeedPrice" } do
 	player:GetAttributeChangedSignal(name):Connect(update)
 end
-for _, tag in { "CorePrompt", "DockPrompt", "ToTeamPrompt", "TeamPrompt", "GuardLabel" } do
+for _, tag in { "CorePrompt", "DockPrompt", "ToTeamPrompt", "TeamPrompt", "LevelPrompt", "GuardLabel" } do
 	CollectionService:GetInstanceAddedSignal(tag):Connect(update)
 end
 update()
