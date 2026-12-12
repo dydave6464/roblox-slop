@@ -183,6 +183,7 @@ class Robot:
         self.height = hi.z - lo.z
         # 180 degree turn: robots are authored facing +Y, Blender's front is -Y
         mat = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(k0, 4) @ Matrix.Translation(-V(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z)))
+        self.mat = mat
         root = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(root)
         joints = self._joints(root, motion, mat) if motion else []

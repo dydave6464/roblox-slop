@@ -1,0 +1,86 @@
+"""blender -b --factory-startup --python robots/build/export_roblox.py -- [robot ids]
+
+Writes for every robot robots/roblox/<id>.glb (each moving part as its own meshes, standing
+still) and <id>.json: where every mesh belongs, its colour, and the movement of every part.
+tools/build_robots.py puts both in the place. Everything is in Roblox space: the feet are the
+centre, up is +Y and the robot looks at -Z.
+
+In "moves" every part has 7 whole numbers a frame: where its joint ("pivots") is x 1000, then
+how it is turned, a quaternion x 10000. Parts in "jumps" must not be smoothed between frames."""
+import json
+import pathlib
+import sys
+
+import bpy
+from mathutils import Matrix
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import designs
+import motion
+from parts import FPS, Robot
+
+# Blender's axes to Roblox's, as the Roblox importer turns them
+TO_ROBLOX = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+
+
+def export(robot, out):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    r = Robot(robot["colors"])
+    getattr(designs, robot["id"])(r)
+    m = getattr(motion, robot["id"])(r)
+    root, _, _ = r.finish(robot["id"], robot["height_studs"], motion=m)
+    for o in root.children_recursive:
+        o.animation_data_clear()
+    bpy.context.view_layer.update()
+
+    colours = {}
+    for i, col in enumerate(r.bm):
+        fixed = {r.c[k]: n for k, n in (("p", "Primary"), ("s", "Secondary"), ("g", "Glow"), ("d", "Dark"), ("w", "White"))}
+        colours[fixed.get(col, f"Extra{i}")] = col
+    meshes = {}
+    for o in root.children_recursive:
+        if o.type != "MESH":
+            continue
+        points = [TO_ROBLOX @ (o.matrix_world @ v.co) for v in o.data.vertices]
+        lo, hi = [min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]
+        col = colours[o.name.rsplit("_", 1)[1]]
+        meshes[o.name] = {"part": o.parent["part"], "center": [round((a + b) / 2, 4) for a, b in zip(lo, hi)],
+                          "size": [round(b - a, 4) for a, b in zip(lo, hi)], "color": col.lstrip("*#"), "glow": col.startswith("*")}
+
+    change = TO_ROBLOX @ r.mat
+    back, frames, moves, pivots = change.inverted(), round(m.secs * FPS), {}, {}
+    for name in sorted({x["part"] for x in meshes.values()}):
+        numbers, last = [], None
+        pivot = change @ m.parts[name][2]
+        pivots[name] = [round(x, 4) for x in pivot]
+        for f in range(frames):
+            place = change @ m.world(name, f / frames) @ back
+            at, turn = place @ pivot, place.to_quaternion()
+            if last:
+                turn.make_compatible(last)
+            last = turn
+            numbers += [round(x * 1000) for x in at] + [round(x * 10000) for x in (turn.x, turn.y, turn.z, turn.w)]
+        moves[name] = numbers
+
+    for o in root.children_recursive:
+        o.select_set(True)
+    root.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(out / f"{robot['id']}.glb"), export_format="GLB", use_selection=True, export_yup=True, export_animations=False)
+    data = {"kind": m.kind, "fps": FPS, "frames": frames, "go": [round(x * change.to_scale().x, 3) for x in m.go], "meshes": meshes,
+            "pivots": pivots, "jumps": [n for n in moves if n.startswith("tread")], "moves": moves}
+    (out / f"{robot['id']}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    print("EXPORT", robot["id"], len(meshes), "meshes", len(moves), "parts", frames, "frames", sum(map(len, moves.values())), "numbers")
+
+
+def main():
+    want = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    out = HERE.parent / "roblox"
+    out.mkdir(exist_ok=True)
+    for robot in json.loads((HERE.parent / "robots.json").read_text()):
+        if not want or robot["id"] in want:
+            export(robot, out)
+
+
+if __name__ == "__main__":
+    main()
