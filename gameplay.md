@@ -107,7 +107,7 @@ The **model** is the robot beside a core. It protects the core and is exactly wh
 - **Caught:** the player stays where they are. The core and the same model are back in their place.
   The same happens if they die or leave with it.
 
-### Sleeping guards, surprise cores, day and night [asked by the user on 2026-12-14, not built; looks being chosen]
+### Sleeping guards, surprise cores, day and night [approved on 2026-12-14, not built]
 Replaces "the model is exactly what the player wins" once it is built. Until then the game works as described under Models.
 
 - **The rarest robot of the biome sleeps beside every core** (chosen by the user), to show how good it can get. World 1:
@@ -115,20 +115,25 @@ Replaces "the model is exactly what the player wins" once it is built. Until the
   robots in the Jungle, Cosmowhale in the Coral Reef.
 - **What is inside is a surprise** until it hatches. The core's shape and colour show its rarity. The chances stay the same.
 - **Asleep until somebody steals:** then it wakes, gets up and chases the thief.
-- **The cores get a new look** to go with this.
-- **Day and night change every 5 minutes.** At night all players go back to the lobby, and the entrance to the road
-  is closed by a gate that shows a countdown.
+- **Not every thief gets chased** (decided by the user on 2026-12-14): the guard chases one thief at a time, the first one. Somebody who
+  steals an egg while the awake guard is anywhere in its biome becomes the new target, and the old thief gets away. Once the guard has left its
+  biome, others steal free. So friends can lure it away for each other; a player alone is always chased. **[numbers to test]**
+- **Egg size is a hint of luck** (approved on 2026-12-14): a bigger egg more often holds a rarer robot of its biome. The total chances stay the same.
+- **A robot from a mutated egg earns x1.5, x1.7 or x2, for ever,** by chance, each as likely (decided by the user on 2026-12-14). **[numbers to test]**
+- **5 eggs beside every sleeping guard** (chosen by the user on 2026-12-14). Each egg is small, medium or large by chance, every time again:
+  all 5 can be small, some medium between small ones, or one large. No fixed mix.
+- **The eggs are plain and stand still:** no animation. Only mutated eggs move, so players notice them.
+- **5 minutes of day, 5 minutes of night** (confirmed by the user on 2026-12-14). At night all players go back to the lobby, and the
+  entrance to the road is closed by the gate: **a plain white wall with a countdown** (chosen by the user).
 - **Every night some cores mutate, at random places on the map, not in every biome** (decided by the user on 2026-12-14).
-  This is separate from events and has its own look.
+  This is separate from events and has its own look. **All 5 designs are used in turn** (chosen by the user): Moonstruck,
+  Constellation, Night eyes, Night bloom, Nightmare.
 
-Still to decide:
-- The looks: the core, the night mutation and the gate.
-- Whether the night really lasts 5 minutes. Players can't steal during it, which would be half of all playing time.
-- When players can get mutated cores, as the road is closed at night. Suggested: they wait behind the gate when it opens.
-- What happens to a core someone carries when night falls.
-- How fast a guard runs: suggested by the rarity of the stolen core, as now, not by the guard's own rarity.
-- How many cores mutate each night. Suggested: 3 of the 10 in World 1, in 3 random biomes, without telling players which.
-- What a night mutation earns. Then "Money and balance" in `CLAUDE.md`, with `tools/economy.py`.
+- **1 guard with 5 eggs per biome, all guards of a biome at one constant speed, and a bigger egg is a little heavier** (decided by the
+  user on 2026-12-14): players feel the difference but never walk.
+- **3 eggs mutate per night,** in 3 biomes nobody is told; they can be taken when the wall opens. Who carries an egg at nightfall is warned
+  30 seconds before and goes home without it.
+- **All numbers:** `docs/superpowers/specs/2026-12-14-nests-and-night-design.md`.
 
 ### Hatching [in game, numbers to test]
 A core needs time to become a robot: the rarer, the longer (approved by the user on 2026-12-13).
