@@ -198,7 +198,7 @@ local function play(core)
 		return
 	end
 	local info = {
-		steps = core:GetAttribute("Steps"), odds = core:GetAttribute("Odds"), title = core:GetAttribute("Title"),
+		steps = core:GetAttribute("Steps"), odds = core:GetAttribute("Odds"), title = core:GetAttribute("Robot"),
 		rarity = core:GetAttribute("RarityText"), color = core:GetAttribute("RarityColor"),
 	}
 	info.plan = Hatch.plan(info.steps)

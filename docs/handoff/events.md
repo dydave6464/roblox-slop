@@ -59,6 +59,6 @@ now +7% / +20%. Every event brings the rarer cores of its biome 5 times as often
   - No new robots for these biomes: the user doesn't want them now.
   - A tier 4 piece has up to 116 meshes and 11,600 triangles: check the frame rate, also on a phone.
 - **No Titan** (user, 2026-12-13): dropped, not replaced. Don't build it.
-- **Events never change guards. Only event cores glow.** Both decided by the user.
+- **Events never change guards. Only event cores have a light and a pillar (which normal cores may shine: `gameplay.md`).** Both decided by the user.
 - **6 event robots:** uploaded (ids in `robots/roblox/assets.json`, never upload them again) and in
   `ServerStorage.EventRobots`. `tools/build_robots.py` puts them there.

@@ -49,7 +49,7 @@ function Session.new(config, robots, landIds, traits, eventRobots)
 		rarityOf = rarityOf,
 		freeLands = table.clone(landIds),
 		waiting = {},
-		players = {}, -- player -> { land, carrying (a robot id), money, upgrades, spaces, docks, dockLevels, dockTraits, hatching, carryingTrait }
+		players = {}, -- player -> { land, carrying (a robot id), money, upgrades, spaces, docks, dockLevels, dockTraits, hatching, carryingTrait, carryingSize }
 		docks = {}, -- land id -> its player's docks: { slot id -> robot id }
 	}, Session)
 end
@@ -138,6 +138,8 @@ function Session:addPlayer(player, saved, now)
 					x = number(hatch.x),
 					z = number(hatch.z),
 					biome = if self.config.Biomes[hatch.biome or ""] then hatch.biome else nil,
+					size = if type(hatch.size) == "number" and self.config.Eggs[hatch.size] then hatch.size else nil,
+					look = if type(hatch.look) == "number" and hatch.look >= 1 and hatch.look <= 9 and hatch.look % 1 == 0 then hatch.look else nil,
 				}
 			end
 		end
@@ -257,7 +259,7 @@ function Session:levelAt(land, slot)
 	return p and p.dockLevels[slot]
 end
 
--- When and where the robot in this space hatches: { at, x, z, biome }, or nil if it is there already
+-- When and where the robot in this space hatches: { at, x, z, biome, size, look }, or nil if it is there already
 function Session:hatchingAt(land, slot)
 	local p = self.players[self:ownerOf(land) or false]
 	return p and p.hatching[slot]
@@ -450,24 +452,37 @@ function Session:chooseRobot(rarity, trait, roll, eventRoll, biome)
 	return choices[math.floor(roll * #choices) + 1]
 end
 
--- robotId: the robot inside the core. trait: what an event did to it, or nil for a normal core
-function Session:grab(player, robotId, trait)
+-- robotId: the robot inside the core. trait: what an event did to it, or nil for a normal core.
+-- size: of the egg. A core from an event has none and weighs as much as a medium egg.
+function Session:grab(player, robotId, trait, size)
 	local p = self.players[player]
-	if not p or not p.land or p.carrying or not self.rarityOf[robotId] or (trait and not self:_trait(trait)) then
+	size = size or 2
+	if not p or not p.land or p.carrying or not self.rarityOf[robotId] or (trait and not self:_trait(trait)) or not self.config.Eggs[size] then
 		return false
 	end
-	p.carrying, p.carryingTrait = robotId, trait
+	p.carrying, p.carryingTrait, p.carryingSize = robotId, trait, size
 	return true
 end
 
 function Session:drop(player)
 	local p = self.players[player]
 	if p then
-		p.carrying, p.carryingTrait = nil, nil
+		p.carrying, p.carryingTrait, p.carryingSize = nil, nil, nil
 	end
 end
 
--- hatch: { at, x, z, biome }, when and where on the land it hatches. Without it the robot is there at once.
+function Session:carryingSize(player)
+	local p = self.players[player]
+	return p and p.carryingSize
+end
+
+-- How fast a player walks right now: a bigger egg is a little heavier
+function Session:carrySpeedOf(player)
+	local size = self.players[player].carryingSize
+	return self:speedOf(player) * (if size then self.config.Eggs[size].weight else 1)
+end
+
+-- hatch: { at, x, z, biome, size, look }, when and where on the land it hatches. Without it the robot is there at once.
 -- Returns the new robot's id, or nil if the core cannot be placed here
 function Session:plug(player, land, slot, hatch)
 	local p = self.players[player]
@@ -480,7 +495,7 @@ function Session:plug(player, land, slot, hatch)
 	local robot = p.carrying
 	p.docks[slot], p.dockLevels[slot], p.dockTraits[slot] = robot, 1, p.carryingTrait
 	p.hatching[slot] = hatch
-	p.carrying, p.carryingTrait = nil, nil
+	p.carrying, p.carryingTrait, p.carryingSize = nil, nil, nil
 	return robot
 end
 

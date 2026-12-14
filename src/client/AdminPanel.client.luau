@@ -161,7 +161,7 @@ end
 player:GetAttributeChangedSignal("Speed"):Connect(showSpeed)
 showSpeed()
 
-section("Speed of the models")
+section("Speed of the guards")
 local paces = { { "Off", "models", 0 }, { "x 0.5", "models", 0.5 }, { "x 0.75", "models", 0.75 }, { "Normal", "models", 1 }, { "x 1.25", "models", 1.25 }, { "x 1.5", "models", 1.5 }, { "x 2", "models", 2 }, { "x 3", "models", 3 } }
 local paceGrid = buttons(4, paces)
 local function showPace()

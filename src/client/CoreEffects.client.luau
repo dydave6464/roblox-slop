@@ -189,6 +189,10 @@ local SHAPE_HEIGHT = 4 -- studs, of every shape before scaling
 local SHAPES = { Forest = "core-forest", Lake = "core-lake", Swamp = "core-swamp", Jungle = "core-jungle", Coral = "core-coral", ["Coral Reef"] = "core-coral" }
 
 local function shapeOf(core, position)
+	if core:GetAttribute("Egg") then -- a core without an event: its own look (Eggs.look), or the core of its rarity
+		local shape = core:GetAttribute("Shape")
+		return CoreModels and shape and CoreModels:FindFirstChild(shape)
+	end
 	local fixed = core:GetAttribute("Biome") -- cores on display say which shape they show
 	if fixed then
 		return CoreModels and SHAPES[fixed] and CoreModels:FindFirstChild(SHAPES[fixed])
@@ -272,6 +276,17 @@ local function build(core)
 	end
 
 	putShape(core, box, size.Y, carried)
+	local plain = not event and not CoreEffects.shines(core:GetAttribute("Rarity"))
+	if plain then -- an early core without an event does not shine: Neon becomes plastic, same colour
+		for _, other in core:GetChildren() do
+			if other:IsA("BasePart") and other.Material == Enum.Material.Neon then
+				other.Material = Enum.Material.SmoothPlastic
+			end
+		end
+	end
+	if core:GetAttribute("Egg") or plain then -- an egg, or an early core on display: no particles, beams or arcs
+		look = { range = look.range, particles = {} }
+	end
 
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Shadows = if folder then Color3.fromHex(event.color) else part.Color, if folder then 9 else look.range, false
@@ -437,7 +452,11 @@ RunService.Heartbeat:Connect(function()
 			end
 		else
 			state.light.Brightness = 1.3 * CoreEffects.glow(state.rarity, t)
-			if not state.carried then
+			if core:GetAttribute("Egg") then -- lies still, and only shakes before it hatches
+				if hatchAt and not state.carried then
+					core:PivotTo(state.home * shake)
+				end
+			elseif not state.carried then
 				core:PivotTo(state.home * CoreEffects.motion(state.rarity, t) * shake)
 			end
 		end

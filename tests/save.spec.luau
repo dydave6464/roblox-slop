@@ -1,5 +1,5 @@
 -- Uses a small stand-in for Roblox's data store that can be told to fail.
-return function(Config, Session, _Chase, Store)
+return function(Config, Session, _Guard, Store)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
@@ -160,6 +160,36 @@ return function(Config, Session, _Chase, Store)
 				eq(a:save("p", { money = 3 }, false), true)
 			end
 			eq(data.values.p.server, "A")
+		end },
+		{ "the size of a hatching egg is kept, and a wrong one is forgotten", function()
+			local s = Session.new(Config, { scrap = { "rollalog" } }, { 1 })
+			local function load(size)
+				s:addPlayer("p", { docks = { ["1"] = "rollalog" }, hatching = { ["1"] = { at = 103, x = 1, z = 2, size = size } } }, 100)
+				local hatch = s:hatchingAt(s:landOf("p"), 1)
+				local saved = s:export("p").hatching["1"].size
+				s:removePlayer("p")
+				return hatch.size, saved
+			end
+			local now, saved = load(3)
+			assert(now == 3 and saved == 3)
+			for _, wrong in { 9, 1.5, "large", false } do
+				assert(load(wrong) == nil, tostring(wrong))
+			end
+			assert(load(nil) == nil, "a save from before the eggs")
+		end },
+		{ "the look of a hatching egg is kept, and a wrong one is forgotten", function()
+			local s = Session.new(Config, { scrap = { "rollalog" } }, { 1 })
+			local function load(look)
+				s:addPlayer("p", { docks = { ["1"] = "rollalog" }, hatching = { ["1"] = { at = 103, x = 1, z = 2, look = look } } }, 100)
+				local saved = s:export("p").hatching["1"].look
+				s:removePlayer("p")
+				return saved
+			end
+			assert(load(3) == 3)
+			for _, wrong in { 0, 1.5, 1000, "acorn", false } do
+				assert(load(wrong) == nil, tostring(wrong))
+			end
+			assert(load(nil) == nil, "a save from before the looks")
 		end },
 	}
 end

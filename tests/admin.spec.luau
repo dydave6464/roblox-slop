@@ -1,4 +1,4 @@
-return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _EventClock, Traits, Admin)
+return function(Config, Session, _Guard, _Store, _Motion, _CoreEffects, _Roam, _EventClock, Traits, Admin)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)

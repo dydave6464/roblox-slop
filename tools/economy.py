@@ -29,7 +29,11 @@ def numbers(text):
 def single(name):
     return float(re.search(r"\n\t" + name + r" = ([\d.]+)", SRC).group(1))
 
-INCOME, MODEL, HATCH = pairs(block("Income")), pairs(block("ModelSpeeds")), pairs(block("HatchSeconds"))
+INCOME, GUARD, HATCH = pairs(block("Income")), pairs(block("GuardSpeeds")), pairs(block("HatchSeconds"))
+EGGS = [(float(c) / 100, float(w), float(s or 1)) for c, w, s in
+        re.findall(r"chance = (\d+), height = [\d.]+, weight = ([\d.]+)(?:, share = ([\d.]+))?", block("Eggs"))]
+WEIGHT = [w for _, w, _ in EGGS]
+NEST = 150  # studs from the start of a biome to its nest
 BIOMES = [(quoted or plain, [(r, float(w)) for r, w in re.findall(r'\{ "([\w-]+)", ([\d.]+) \}', line)])
           for quoted, plain, line in re.findall(r'''\n\t\t(?:\["([^"]+)"\]|(\w+)) = (\{ \{.*)''', block("Biomes"))]
 SPEEDS, SPACE_PRICES, LEVELS = numbers(block("SpeedPrices")), numbers(block("SpacePrices")), numbers(block("LevelSeconds"))
@@ -38,11 +42,24 @@ WALK = numbers(block("Speeds"))  # the speed after 0, 1, 2, ... upgrades
 CORES, REFILL, STAY = int(single("CoresPerBiome")), single("CoreRespawnSeconds"), int(single("CoreStaySeconds"))
 KEEPS_UP, WAIT, REACH = single("ModelKeepsUp"), single("ModelWaitSeconds"), single("ModelReach")
 
-def escapes(speed, rarity, away):
-    """Does a player with this speed get home from so many studs away?"""
-    model = max(MODEL[rarity], KEEPS_UP * speed)
-    gap = 10 + speed * WAIT - REACH  # the model stands about 10 studs behind its core
-    return model <= speed or (model - speed) * away / speed < gap
+def sizes(kinds):
+    """rarity -> how often it lies in a small, medium and large egg"""
+    total = sum(w for _, w in kinds); left = [w / total for _, w in kinds]; out = [[0, 0, 0] for _ in kinds]
+    for size in (2, 1):
+        need = EGGS[size][0]
+        for i in reversed(range(len(kinds))):
+            take = min(need, left[i] * EGGS[size][2]); out[i][size] = take; left[i] -= take; need -= take
+    for i, rest in enumerate(left): out[i][0] = rest
+    return {kind: parts for (kind, _), parts in zip(kinds, out)}
+
+SIZES = [sizes(kinds) for _, kinds in BIOMES]
+
+def escapes(speed, biome, size, away):
+    """Does a player alone get home with this egg from so many studs away? Alone, the guard always chases."""
+    carry = speed * WEIGHT[size]
+    guard = max(GUARD[BIOMES[biome][0]], KEEPS_UP * carry)
+    gap = 10 + carry * WAIT - REACH  # the guard sleeps about 10 studs behind the egg
+    return guard <= carry or (guard - carry) * away / carry < gap
 
 # The income bonus of tiers 1 to 4, and how many of 100 event cores have that tier
 TIER_CHANCE = [float(n) for n in re.findall(r"chance = (\d+)", block("Tiers"))]
@@ -60,7 +77,8 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True
     def core(b, double=False):
         kinds = BIOMES[b][1]
         weights = [w * (2 if double and i else 1) for i, (_, w) in enumerate(kinds)]
-        return [b, rng.choices([k for k, _ in kinds], weights)[0], 1, rng.uniform(12, BIOME_LENGTH - 12), False]
+        kind = rng.choices([k for k, _ in kinds], weights)[0]
+        return [b, kind, 1, NEST, False, rng.choices((0, 1, 2), SIZES[b][kind])[0]]
     def bonus(name):
         tiers = TRAIT[name]
         return tiers[1] if flat else rng.choices(tiers, TIER_CHANCE)[0]
@@ -97,7 +115,7 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True
                 for _ in range((GOLD if event == "gold" else 1) if turn else 0):
                     if sum(c[4] for c in road) < MOST:
                         c = core(place[0], event == "meteor")
-                        c[2], c[3], c[4] = bonus(event), place[1] + rng.uniform(-18, 18), True
+                        c[2], c[3], c[4], c[5] = bonus(event), place[1] + rng.uniform(-18, 18), True, 1
                         road.append(c)
             elif event:
                 event = None
@@ -147,10 +165,10 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True
         options = []
         for c in road:
             depth = c[0] * BIOME_LENGTH + c[3]
-            if not escapes(speed, c[1], depth): continue
+            if not escapes(speed, c[0], c[5], depth): continue
             gain = INCOME[c[1]] * c[2] - low
             if gain <= 0: continue
-            trip = 2 * (depth + BASE_WALK) / speed + 3
+            trip = (depth + BASE_WALK) / speed * (1 + 1 / WEIGHT[c[5]]) + 3
             options.append((gain / trip, trip, c))
         if options:
             _, trip, c = max(options, key=lambda o: o[0])

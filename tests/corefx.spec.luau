@@ -1,4 +1,4 @@
-return function(Config, _Session, _Chase, _Store, _Idle, CoreEffects)
+return function(Config, _Session, _Guard, _Store, _Idle, CoreEffects)
 	local ORDER = { "scrap", "wind-up", "battery", "turbo", "laser", "fusion", "starcore", "galaxy", "black-hole", "infinity" }
 	local SEEN_FROM_AFAR = { starcore = true, galaxy = true, ["black-hole"] = true, infinity = true }
 	return {
@@ -6,6 +6,12 @@ return function(Config, _Session, _Chase, _Store, _Idle, CoreEffects)
 			for rarity in Config.Income do
 				assert(CoreEffects.Looks[rarity], rarity .. " has no effect")
 			end
+		end },
+		{ "only the rarities from laser up may shine", function()
+			for i, rarity in ORDER do
+				assert(CoreEffects.shines(rarity) == (i >= 5), rarity .. " has the wrong shine")
+			end
+			assert(CoreEffects.shines("nonsense") == false, "an unknown rarity shines")
 		end },
 		{ "rarer cores light up a bigger area", function()
 			for i = 2, #ORDER do

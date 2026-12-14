@@ -61,14 +61,34 @@ return {
 		5e6, 30e6, 75e6, 200e6, 500e6, 1.5e9, 10e9, 40e9, 150e9, 1e12, 4e12, 12e12, 100e12, 300e12, 1e15,
 	},
 
-	-- Models: the robot beside a core chases whoever takes it. How fast, by rarity.
+	-- Guards: one sleeps in every nest and chases one thief at a time, at the speed of its biome.
 	-- Speeds decide how fast players get rich: run tools/economy.py after a change.
-	ModelSpeeds = { scrap = 25, ["wind-up"] = 30, battery = 39, turbo = 51, laser = 64, fusion = 79, starcore = 96 },
-	ModelKeepsUp = 0.95, -- but never slower than this part of the player's own speed
+	GuardSpeeds = { Forest = 26, Lake = 36, Swamp = 47, Jungle = 61, ["Coral Reef"] = 80 },
+	ModelKeepsUp = 0.95, -- but a guard is never slower than this part of the player's own speed
 	ModelWaitSeconds = 0.6, -- a head start for the thief
 	ModelReach = 5, -- studs
+	GuardNotices = 150, -- studs along the road from its nest: half a biome. Further away it has left its biome, and new thieves get off free.
 
-	CoresPerBiome = 2, -- each in its own part of the biome, so they lie far apart
+	CoresPerBiome = 5, -- eggs in the nest of every biome
+	-- Eggs: how many of 100 have this size, how high they are in studs, and how fast a player carries them.
+	-- share: at most this part of a rarity goes into eggs of this size (Eggs). Sizes decide luck only: the
+	-- total chances stay those of Biomes.
+	Eggs = {
+		{ name = "small", chance = 75, height = 4, weight = 1 },
+		{ name = "medium", chance = 20, height = 5.5, weight = 0.95, share = 0.5 },
+		{ name = "large", chance = 5, height = 7, weight = 0.9, share = 0.8 },
+	},
+	-- The looks of an egg beside the core of its rarity itself: shapes in ReplicatedStorage.CoreModels, in the
+	-- colours of the rarity. By chance, and only for looks (Eggs.look).
+	EggShapes = {
+		scrap = { "core-forest", "core-swamp" },
+		["wind-up"] = { "core-lake", "core-forest" },
+		battery = { "core-swamp", "core-jungle" },
+		turbo = { "core-lake", "core-jungle" },
+		laser = { "core-coral", "core-swamp" },
+		fusion = { "core-coral", "core-forest" },
+		starcore = { "core-jungle", "core-lake" },
+	},
 	CoreRespawnSeconds = 10, -- after the old one is plugged in
 	CoreHomeSeconds = 60, -- after this long at home, a core that isn't plugged in is replaced anyway
 	CoreStaySeconds = 60, -- then a core nobody took makes room for a new one

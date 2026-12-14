@@ -6,7 +6,7 @@ Plan for step 1: `docs/superpowers/plans/2026-12-14-nests.md`.
 ## What the user decided
 
 - One sleeping guard with 5 eggs in every biome. The guard is the rarest robot of that biome.
-- Eggs are plain and stand still. Each is small, medium or large by chance, without a fixed mix.
+- Eggs stand still. They are each of the 7 cores by the spawn in 3 looks, in the colours of that core: the core itself and 2 of the biome shapes that are in the game. No painted egg (refused twice), no upload. Every look can lie in every biome; it is only for looks. Scrap: acorn, mushroom jar. Wind-Up: snail shell, acorn. Battery: mushroom jar, totem. Turbo: snail shell, totem. Laser: clam, mushroom jar. Fusion: clam, acorn. Starcore: totem, snail shell. Each is small, medium or large by chance, without a fixed mix.
 - What is inside stays a surprise until it hatches.
 - All guards in a biome run at one constant speed. A bigger egg is heavier: players feel a small difference, never a walk.
 - 5 minutes of day, 5 minutes of night. At night everybody is in the lobby, behind a plain white wall with a countdown.
@@ -57,7 +57,7 @@ Plan for step 1: `docs/superpowers/plans/2026-12-14-nests.md`.
 | Speed | 26 | 36 | 47 | 61 | 80 |
 | Speed upgrades to outrun it: small, medium, large egg | 0, 0, 0 | 2, 3, 4 | 5, 6, 7 | 9, 9, 10 | 12, 13, 14 |
 
-- It sleeps (slow breathing, eyes shut), wakes when an egg is taken, starts after 0.6 seconds and catches from 5 studs, as now.
+- It sleeps: the chest swells and sinks slowly, the eyes are shut or dark, and white Z's rise above its head (asked for by the user on 2026-12-14). It wakes when an egg is taken, starts after 0.6 seconds and catches from 5 studs, as now.
 - It also stays at 95% of the thief's speed **while carrying**, not of their normal speed. Otherwise a large egg could never be
   brought home from far away, however fast the player is.
 - Caught, dead or gone: the egg is back in its place, and the guard runs back to its nest and sleeps again.
@@ -77,7 +77,9 @@ Plan for step 1: `docs/superpowers/plans/2026-12-14-nests.md`.
 
 - At the start of the night 3 biomes are picked, and one egg in each nest mutates. It lies there until it is stolen or the day ends.
 - The look of that night is the same for all 3. Next night comes the next look.
-- **Its robot earns x1.5, x1.7 or x2, for ever,** chosen by chance, each as likely (decided by the user on 2026-12-14, instead of always x3).
+- **Its robot earns a random bonus for ever, never more than x3** (decided by the user on 2026-12-14; replaces the choice of x1.5, x1.7 or x2).
+  From x1.1 to x3.0 in steps of 0.1: roll twice, each step as likely, and keep the lower. So x1.1 to x1.5 in 44% of the eggs, x1.6 to x2.0 in 31%,
+  x2.1 to x2.5 in 19%, x2.6 to x3.0 in 6% (x3.0 itself 1 in 400); x1.72 on average. It starts at x1.1, so that a mutated egg is always worth more than a plain one.
   It is a surprise until the egg hatches. It is shown on its name tag (for example "Moonstruck"). The robot takes over the colours of
   the look, with the system that event robots use. It can't come together with an event.
 
@@ -88,12 +90,12 @@ Measured with `tools/economy_nests.py`: one player who never rests, with events,
 | | Now | 5 eggs, no night | With night | With night and mutations |
 |---|---|---|---|---|
 | All 12 spaces after | 1.83 h | 1.77 h | 1.97 h | 1.88 h |
-| After 1 hour | $1.6M | $1.9M | $1.5M | $1.7M |
-| After 5 hours | $24.2M | $49.1M | $28.6M | $31.8M |
-| After 20 hours | $63.1M | $60.3M | $60.5M | $60.5M |
+| After 1 hour | $1.6M | $1.9M | $1.5M | $1.6M |
+| After 5 hours | $24.2M | $49.1M | $28.6M | $33.7M |
+| After 20 hours | $63.1M | $60.3M | $60.5M | $63.1M |
 
 - 5 eggs alone would double the income after 5 hours. The night takes most of that back, so **prices stay as they are.**
-- After 5 hours players are about 30% richer than now; early and late it is nearly the same. With 24 runs, small differences are chance.
+- After 5 hours players are about 40% richer than now; early and late it is nearly the same. With 24 runs, small differences are chance.
 - Not measured: several players at one nest (a lured guard makes a group richer faster than a player alone), and the proposed higher event bonuses. Run it again when those are decided.
 
 ## Parts of the code
@@ -109,7 +111,7 @@ Measured with `tools/economy_nests.py`: one player who never rests, with events,
 | `Main.server.luau` | Builds nests and wall, wakes guards, sends players home |
 | Clients | Light, countdown, sleeping poses, the 5 animated eggs |
 
-Saves: a mutation is stored like an event trait, and which of the 3 bonuses it has like its tier. Old saves stay valid, nothing is converted.
+Saves: a mutation is stored like an event trait, together with its own bonus (a number from 1.1 to 3.0). Old saves stay valid, nothing is converted.
 
 ## Tests
 
@@ -125,6 +127,6 @@ two eggs stolen at the same nest (if a second player is possible), nightfall wit
 
 Each step can be played by itself. Prices and income are checked again after step 3.
 
-**Uploads, each shown to the user first:** 1 plain egg, and the shapes of the 5 mutation looks. Guards are already uploaded.
+**Uploads, each shown to the user first:** the shapes of the 5 mutation looks. The eggs need none: they are the cores of now. Guards are already uploaded.
 
 Not in this design: worlds 2 to 8 (they have no cores yet), sounds, a button in the admin panel beyond "day", "night" and "mutate".

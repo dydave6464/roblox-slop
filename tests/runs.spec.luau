@@ -1,12 +1,12 @@
 -- Which cores lie on the road, and when new ones come.
-return function(Config, Session, _Chase, CoreSlots)
+return function(Config, Eggs, CoreSlots)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
 		end
 	end
 	local function new()
-		local slots = CoreSlots.new(Config, Session.pickCore, function() return 0 end)
+		local slots = CoreSlots.new(Config, Eggs.pick, function() return 0 end)
 		slots:step(0)
 		return slots
 	end
@@ -20,7 +20,7 @@ return function(Config, Session, _Chase, CoreSlots)
 	local WAIT, HOME = Config.CoreRespawnSeconds, Config.CoreHomeSeconds
 	return {
 		{ "every biome starts with its cores, once", function()
-			local slots, biomes = CoreSlots.new(Config, Session.pickCore, function() return 0 end), 0
+			local slots, biomes = CoreSlots.new(Config, Eggs.pick, function() return 0 end), 0
 			for _ in Config.Biomes do biomes += 1 end
 			eq(#slots:step(0), biomes * Config.CoresPerBiome)
 			eq(#slots:step(1000), 0)
@@ -62,6 +62,13 @@ return function(Config, Session, _Chase, CoreSlots)
 			local slots = new()
 			slots:renew(BIOME, 1, 300)
 			eq(filled(slots, 300), true)
+		end },
+		{ "a nest holds 5 eggs, each with its own size", function()
+			eq(Config.CoresPerBiome, 5)
+			for _, egg in CoreSlots.new(Config, Eggs.pick, math.random):step(0) do
+				assert(Config.Eggs[egg.size], "no size")
+				assert(Config.Income[egg.rarity], "no rarity")
+			end
 		end },
 	}
 end

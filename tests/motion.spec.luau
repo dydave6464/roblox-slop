@@ -1,4 +1,4 @@
-return function(_Config, _Session, _Chase, _Store, Motion)
+return function(_Config, _Session, _Guard, _Store, Motion, _CoreEffects, _Roam, _Clock, _Traits, _Admin, _Events, _Looks, _Hatch, SleepPoses)
 	local function near(a, b, what)
 		local d = (a.Position - b.Position).Magnitude + (a.LookVector - b.LookVector).Magnitude + (a.UpVector - b.UpVector).Magnitude
 		assert(d < 0.01, string.format("%s: expected %s, got %s", what, tostring(b), tostring(a)))
@@ -71,6 +71,79 @@ return function(_Config, _Session, _Chase, _Store, Motion)
 		{ "walkers stand still at rest, fliers keep flying", function()
 			assert(Motion.rests("Walk") and Motion.rests("Hop") and Motion.rests("Slither") and Motion.rests("Roll") and Motion.rests("Crawl"))
 			assert(not Motion.rests("Fly") and not Motion.rests("Swim") and not Motion.rests("Spin"))
+		end },
+		{ "asleep, a robot lies in its own pose, and wakes smoothly", function()
+			local data = { kind = "Walk", fps = 1, frames = 1, meshes = { m = { part = "head", center = { 0, 2, 0 } } },
+				pivots = { head = { 0, 2, 0 } }, moves = { head = { 0, 2000, 0, 0, 0, 0, 10000 } } }
+			local robot = Motion.load(data, 2, { bed = { head = { 0, 0.5, 0, 0, 0, 0, 1 } } })
+			local function height(asleep)
+				return (Motion.at(robot, "head", 0, 1, 0, asleep) * CFrame.new(0, 4, 0)).Y
+			end
+			assert(math.abs(height(0) - 4) < 0.001, "awake")
+			assert(math.abs(height(1) - 1) < 0.001, "asleep")
+			assert(math.abs(height(0.5) - 2.5) < 0.001, "between")
+			local plain = Motion.load(data, 2)
+			assert(math.abs((Motion.at(plain, "head", 0, 1, 0, 1) * CFrame.new(0, 4, 0)).Y - 4) < 0.001, "without a pose it stands still")
+		end },
+		{ "asleep it breathes in and out, slowly, with a rest in between", function()
+			local rest, low, high, steepest, last = 0, 1, 0, 0, Motion.breath(0)
+			for i = 1, 4200 do
+				local now = Motion.breath(i / 1000)
+				low, high = math.min(low, now), math.max(high, now)
+				rest += if now == 0 then 1 else 0
+				steepest, last = math.max(steepest, math.abs(now - last)), now
+			end
+			assert(low == 0 and high > 0.999, "all the way out and in")
+			assert(rest > 400 and rest < 900, "rests " .. rest .. " ms")
+			assert(steepest < 0.002, "never jumps: " .. steepest)
+			assert(math.abs(Motion.breath(1) - Motion.breath(1 + 4.2 * 5)) < 0.001, "goes on the same way")
+		end },
+		{ "breathing in moves a part to its full place and swells only the chest, only asleep", function()
+			local data = { kind = "Walk", fps = 1, frames = 1, meshes = { m = { part = "body", center = { 0, 3, 0 } } },
+				pivots = { body = { 0, 2, 0 }, head = { 0, 2, 0 } }, moves = { body = { 0, 2000, 0, 0, 0, 0, 10000 }, head = { 0, 2000, 0, 0, 0, 0, 10000 } } }
+			local robot = Motion.load(data, 2, { by = 0.1, chest = { body = true },
+				bed = { body = { 0, 1, 0, 0, 0, 0, 1 }, head = { 0, 1, 0, 0, 0, 0, 1 } }, full = { body = { 0, 1.5, 0, 0, 0, 0, 1 }, head = { 0, 2, 0, 0, 0, 0, 1 } } })
+			local function joint(part, asleep, breath)
+				return (Motion.at(robot, part, 0, 1, 0, asleep, breath) * CFrame.new(0, 4, 0)).Y
+			end
+			assert(math.abs(joint("head", 1, 0) - 2) < 0.001, "out")
+			assert(math.abs(joint("head", 1, 0.5) - 3) < 0.001, "halfway")
+			assert(math.abs(joint("head", 1, 1) - 4) < 0.001, "in")
+			assert(math.abs(joint("head", 0, 1) - 4) < 0.001, "awake")
+			assert(math.abs(Motion.swell(robot, "body", 1, 1) - 1.1) < 0.001, "chest")
+			assert(Motion.swell(robot, "body", 0, 1) == 1 and Motion.swell(robot, "body", 1, 0) == 1, "awake or out")
+			assert(Motion.swell(robot, "head", 1, 1) == 1, "not the head")
+			assert(Motion.swell(Motion.load(data, 2), "body", 1, 1) == 1, "a robot without a pose")
+			-- The mesh is 2 above the joint. Swollen by a tenth that is 2.2, and the joint is at 3
+			local at = Motion.at(robot, "body", 0, 1, 0, 1, 1)
+			assert(math.abs(Motion.grow(robot, "body", at * robot.rest.m, at, 1.1).Y - 5.2) < 0.001, "grows round its joint")
+		end },
+		{ "Z's rise one after the other, grow, and fade in and out", function()
+			for i = 0, 2 do
+				for step = 0, 420 do
+					local x, y, size, clear = Motion.zzz(step / 100, i)
+					assert(x - size / 2 >= 0 and x + size / 2 <= 1 and y >= 0 and y + size <= 1.1, "stays on its sign")
+					assert(clear >= 0 and clear <= 1, "clear " .. clear)
+				end
+			end
+			local _, low, small, new = Motion.zzz(0, 0)
+			local _, high, big, old = Motion.zzz(4.19, 0)
+			assert(high > low and big > small, "rises and grows")
+			assert(new > 0.99 and old > 0.95, "can't be seen at the start and the end")
+			local _, a = Motion.zzz(1, 0)
+			local _, b = Motion.zzz(1, 1)
+			assert(math.abs(a - b) > 0.2, "not all at the same height")
+		end },
+		{ "every guard has a whole sleeping pose", function()
+			local count = 0
+			for id, sleep in SleepPoses do
+				count += 1
+				for part in sleep.bed do
+					assert(sleep.full[part], id .. " " .. part)
+				end
+				assert(next(sleep.chest) and sleep.by > 0 and sleep.by < 0.15 and #sleep.zzz == 3, id)
+			end
+			assert(count == 10, "guards: " .. count)
 		end },
 	}
 end

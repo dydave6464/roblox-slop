@@ -1,4 +1,4 @@
-"""Trial copy of economy.py with the planned nests of 5 eggs, egg weight, night and mutations.
+"""Trial copy of economy.py with night and mutations, for steps 2 and 3. Its column "now" is the game before the nests.
 
 Made the money table in docs/superpowers/specs/2026-12-14-nests-and-night-design.md:
     python3 tools/economy_nests.py
@@ -26,13 +26,13 @@ def numbers(text):
 def single(name):
     return float(re.search(r"\n\t" + name + r" = ([\d.]+)", SRC).group(1))
 
-INCOME, MODEL, HATCH = pairs(block("Income")), pairs(block("ModelSpeeds")), pairs(block("HatchSeconds"))
+INCOME, MODEL, HATCH = pairs(block("Income")), dict(scrap=25, battery=39, turbo=51, laser=64, fusion=79, starcore=96, **{"wind-up": 30}), pairs(block("HatchSeconds"))
 BIOMES = [(quoted or plain, [(r, float(w)) for r, w in re.findall(r'\{ "([\w-]+)", ([\d.]+) \}', line)])
           for quoted, plain, line in re.findall(r'''\n\t\t(?:\["([^"]+)"\]|(\w+)) = (\{ \{.*)''', block("Biomes"))]
 SPEEDS, SPACE_PRICES, LEVELS = numbers(block("SpeedPrices")), numbers(block("SpacePrices")), numbers(block("LevelSeconds"))
 START_SPACES, BONUS = int(single("StartSpaces")), single("LevelBonus")
 WALK = numbers(block("Speeds"))  # the speed after 0, 1, 2, ... upgrades
-CORES, REFILL, STAY = int(single("CoresPerBiome")), single("CoreRespawnSeconds"), int(single("CoreStaySeconds"))
+CORES, REFILL, STAY = 2, single("CoreRespawnSeconds"), int(single("CoreStaySeconds"))
 KEEPS_UP, WAIT, REACH = single("ModelKeepsUp"), single("ModelWaitSeconds"), single("ModelReach")
 
 SIZE_P=(75,20,5)
@@ -71,7 +71,7 @@ TURN, MOST, GOLD = int(numbers(block("Events").split("TurnSeconds")[1])[0]), int
 BIOME_LENGTH = 300
 BASE_WALK = 150  # studs from the start of the road to a dock, about
 
-def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True, others=0.0, hatch=True, nest=0, guards=None, weights=(1,1,1), night=0, mut=0, mutx=(1.5, 1.7, 2)):
+def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True, others=0.0, hatch=True, nest=0, guards=None, weights=(1,1,1), night=0, mut=0, mutx=tuple(min(a, b) / 10 for a in range(11, 31) for b in range(11, 31))):
     rng = random.Random(seed)
     SPACES = spaces_for_sale or SPACE_PRICES
     def core(b, double=False):

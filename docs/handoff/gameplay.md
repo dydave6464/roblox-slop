@@ -2,6 +2,37 @@
 
 Moved out of `HANDOFF.md` on 2026-12-14. START HERE in `HANDOFF.md` wins when something here says something else.
 
+## Nests and sleeping guards (2026-12-14, in the place, played, committed on the branch `nests`, not merged)
+
+Step 1 of "nests and night". **The code is only in the worktree `.worktrees/nests` (branch `nests`) and in the place.** The main
+folder still has the old scripts: never sync from there before the merge, and build new work on the worktree's files. It replaces
+"Models" below: there is no robot beside every core any more, and `Chase.luau` is deleted.
+
+**Words:** the **guard** is the sleeping robot of a nest; an **egg** is a core lying in a nest, not a new model.
+
+- **Nest:** in World 1 every biome has 1 sleeping guard (one of its rarest robots) with 5 eggs around it. Rules of the chase: `src/server/Guard.luau`.
+- **Chase:** a theft wakes the guard. Caught: the egg goes back. Home: "Safe!". Then it runs back and sleeps. It chases one thief at a
+  time and switches to a new thief while it is still in its biome.
+- **Egg sizes:** small, medium, large by chance; a larger one more often holds a rarer robot and is 5 or 10% slower to carry
+  (`Config.Eggs`, `src/shared/Eggs.luau`).
+- **Looks of the eggs** (decided by the user): the 7 cores by the spawn, each in 3 looks in its own colours: the core itself and 2
+  biome shapes (`Config.EggShapes`, `Eggs.look`, attribute `Shape`). No upload. The user refused a plain egg and a painted egg. The look stays
+  the same while carried, on the land and in the save (`hatching` has `size` and `look`; old saves work).
+- **Core glow** (decided by the user on 2026-12-14): Scrap, Wind-Up, Battery and Turbo cores don't glow. Their bright parts are plain
+  plastic in the same colour, with no particles, everywhere. Laser and higher may shine (bright parts stay Neon), with no light or pillar.
+  Event cores keep their glow. In the branch nests and in the place. Seen in Play: eggs on the road, a carried Scrap egg,
+  the row by the spawn. Not seen: on a land, streaming. The short burst of sparks at hatching stays.
+- **Asleep** (asked by the user): the chest breathes, the eyes are dark and Z's rise above the head. `SleepPoses.luau` (made by
+  `tools/sleep/build.py`), `Motion.luau`, `RobotMotion.client`. All 10 poses are approved.
+- **What is inside is a surprise:** the prompt and the label on the land name only the rarity.
+- **Event cores** keep their look; each has its own sleeping guard.
+- **Played with one player, no errors:** all 5 nests, caught, home, placing, the save, guard speed 0, a Thunderstorm. 219 tests pass. A
+  reviewer found 2 small visual problems, both fixed and checked (aura on a breathing guard, sleep left on a guard that streams out).
+- **Not checked:** two players at one nest, a phone, the real frame rate (Studio ran at 15 in the background; about 8 ms of work a
+  frame), leaving and coming back in play, guard speed 2, the cutscene with the new eggs.
+- **Next:** the user said yes on 2026-12-14. File > Save to Roblox (only the user), then merge; tell the shops chat, whose trail shop builds on it.
+  Then step 2, day and night. Publish only when that is in: nests alone make players rich too fast. Details: `docs/handoff/night.md`.
+
 ## Wooden sign, big money, biome names (2026-12-14, in the place, played)
 
 - **Wooden sign** (asked by the user): outside each plot, beside the entrance (`buildSign` in `Main`, spot X 46, Z -107 on the land):
@@ -51,7 +82,7 @@ Moved out of `HANDOFF.md` on 2026-12-14. START HERE in `HANDOFF.md` wins when so
   `Session:oddsOf`. "Ready!" until the owner opens it was suggested by the chat; the user didn't object but didn't
   confirm it either. No sounds. Not checked: a second player watching, a phone.
 
-## Models: the robot beside a core protects it (built and played on 2026-12-13, not saved to Roblox yet)
+## Models: the robot beside a core protects it (2026-12-13, REPLACED by nests, see the top)
 
 Spec: `docs/superpowers/specs/2026-12-13-models-design.md` (its top says what the user changed). Nothing
 is committed. It replaced the big guards, the 5 cores next to them and the team fights.
@@ -110,8 +141,8 @@ until the 50 new robots of the robots chat are ready. Don't build the stopgap wi
   `Chase` or `Events`, then check the money again. It doesn't know `GuardKeepsUp`.
 
 **Power Core effects** (`src/shared/CoreEffects.luau` has the settings,
-`src/client/CoreEffects.client.luau` shows them): each rarity has its own light,
-particles and movement. They work on every model tagged "Core". Checked in Studio: all
+`src/client/CoreEffects.client.luau` shows them): each rarity has its own movement and glow setting (`shines`; see the 2026-12-14 decision).
+They work on every model tagged "Core". Checked in Studio: all
 7 on display, on the road, carried, and sent back after being caught. 88 tests pass now.
 Not checked: carrying a Laser core or Starcore by hand (the beam goes off, only in
 tests), phones.

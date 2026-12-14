@@ -230,5 +230,28 @@ return function(Config, Session)
 			end
 			assert(n >= 60 and n <= 100, "expected 60 to 100 in 10,000, got " .. n)
 		end },
+		{ "a bigger egg is a little heavier, and its weight goes when it is gone", function()
+			local s = Session.new(Config, { scrap = { "rollalog" } }, { 1 })
+			s:addPlayer("p", nil, 0)
+			local full = s:speedOf("p")
+			assert(s:carrySpeedOf("p") == full)
+			for size, egg in Config.Eggs do
+				assert(s:grab("p", "rollalog", nil, size))
+				assert(s:carryingSize("p") == size)
+				assert(math.abs(s:carrySpeedOf("p") - full * egg.weight) < 0.001, egg.name)
+				assert(s:speedOf("p") == full, "the shop shows the real speed")
+				s:drop("p")
+				assert(s:carrySpeedOf("p") == full)
+			end
+			s:grab("p", "rollalog") -- an event core has no size
+			assert(math.abs(s:carrySpeedOf("p") - full * Config.Eggs[2].weight) < 0.001)
+			s:plug("p", s:landOf("p"), 1)
+			assert(s:carrySpeedOf("p") == full)
+		end },
+		{ "a size that doesn't exist can't be grabbed", function()
+			local s = Session.new(Config, { scrap = { "rollalog" } }, { 1 })
+			s:addPlayer("p", nil, 0)
+			assert(not s:grab("p", "rollalog", nil, 9))
+		end },
 	}
 end

@@ -118,7 +118,8 @@ local function addAura(robot, folder, rarity)
 			local edge = part:Clone()
 			edge:ClearAllChildren() -- its texture
 			edge.Material, edge.CastShadow = Enum.Material.ForceField, false
-			edge.Size += Vector3.one * Aura.Above
+			edge.Size = (part:GetAttribute("OwnSize") or part.Size) + Vector3.one * Aura.Above -- a sleeping one may be breathing in
+			edge:SetAttribute("OwnSize", edge.Size)
 			edge:SetAttribute("Of", part.Name)
 			edge.Parent = folder
 			local at = root:PointToObjectSpace(part.Position)

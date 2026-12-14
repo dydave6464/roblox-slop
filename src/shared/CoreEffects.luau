@@ -6,8 +6,17 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local FIRE = "rbxasset://textures/particles/fire_main.dds"
 
 local FAR = 140 -- studs; cores further away lose their light and particles
--- Normal cores have no light and no pillar, so only cores from an event glow (the user's wish)
+-- Normal cores have no light and no pillar, so only cores from an event give light (the user's wish).
+-- This is only the light and the pillar. For the shining of the core itself see SHINES.
 CoreEffects.NormalGlow = false
+
+-- The rarities whose cores may shine (Neon). The earlier ones are plain and never shine.
+local SHINES = { laser = true, fusion = true, starcore = true, galaxy = true, ["black-hole"] = true, infinity = true }
+
+-- Whether a core of this rarity may shine. Unknown rarities do not.
+function CoreEffects.shines(rarity)
+	return SHINES[rarity] == true
+end
 
 local CARRIED = 0.35 -- part of the particles that stays while a player carries the core
 

@@ -1,4 +1,4 @@
-return function(_Config, _Session, _Chase, _Store, _Idle, _CoreEffects, Roam)
+return function(_Config, _Session, _Guard, _Store, _Idle, _CoreEffects, Roam)
 	local WIDEST = 10 -- studs: Astrolarch, the biggest of today's 24 robots, (width + depth) / 4
 	-- A land with something big on it: today's land is empty, but blocks must keep working
 	local ROCK = { at = Vector2.new(0, -62), radius = 12 }

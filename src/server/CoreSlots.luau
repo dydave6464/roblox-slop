@@ -3,9 +3,9 @@
 local CoreSlots = {}
 CoreSlots.__index = CoreSlots
 
--- pickCore: Session.pickCore. roll: gives a random number from 0 up to, but not including, 1
-function CoreSlots.new(config, pickCore, roll)
-	local self = setmetatable({ config = config, pickCore = pickCore, roll = roll, places = {}, thefts = 0 }, CoreSlots)
+-- pickEgg: Eggs.pick. roll: gives a random number from 0 up to, but not including, 1
+function CoreSlots.new(config, pickEgg, roll)
+	local self = setmetatable({ config = config, pickEgg = pickEgg, roll = roll, places = {}, thefts = 0 }, CoreSlots)
 	for biome in config.Biomes do
 		self.places[biome] = {}
 		for slot = 1, config.CoresPerBiome do
@@ -15,14 +15,15 @@ function CoreSlots.new(config, pickCore, roll)
 	return self
 end
 
--- The new cores to put on the road now: { { biome, slot, rarity } }
+-- The new cores to put on the road now: { { biome, slot, rarity, size } }
 function CoreSlots:step(now)
 	local new = {}
 	for biome, places in self.places do
 		for slot, place in places do
 			if place.ready and now >= place.ready then
 				place.ready, place.token = nil, nil
-				table.insert(new, { biome = biome, slot = slot, rarity = self.pickCore(self.config, biome, self.roll()) })
+				local size, rarity = self.pickEgg(self.config, biome, self.roll())
+				table.insert(new, { biome = biome, slot = slot, rarity = rarity, size = size })
 			end
 		end
 	end

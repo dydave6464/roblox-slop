@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sleeping guards</title>
+<style>body{margin:0;background:#dfeee0;color:#16261c;font:16px system-ui}header{padding:18px 20px 6px}h1{margin:0 0 4px;font-size:22px}p{margin:0 0 10px}
+button{font:inherit;font-weight:600;padding:9px 16px;margin-right:8px;border:0;border-radius:8px;background:#1f6b3f;color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;padding:12px 20px}figure{margin:0;background:#fff;border-radius:10px;overflow:hidden}canvas{display:block;width:100%;height:290px}figcaption{padding:8px 12px;font-weight:600}</style></head>
+<body><header><h1>Sleeping guards</h1><p>All 10 guards of World 1, with the shapes and movements of the game: breathing, Z&#8217;s, and waking up.</p><button id="wake">Wake them up</button><button id="side">Turn</button></header><div id="grid"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>const T=THREE
+/*ROBOTS*/
+/*POSES*/
+const BIOME={pendulowl:'Forest',snailspring:'Forest',jellywatt:'Lake',eelectra:'Lake',moltmole:'Swamp',stingjet:'Swamp',lazerpent:'Jungle',beamantis:'Jungle',prowlaser:'Jungle',cosmowhale:'Coral Reef'}
+const all=[];let asleep=true,angle=.6,view=.28
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.outputEncoding=T.sRGBEncoding
+const at=(d,n,f)=>{const m=d.moves[n],k=(f%d.frames)*7;return{p:V(-m[k]/1000,m[k+1]/1000,-m[k+2]/1000),q:new T.Quaternion(-m[k+3]/1e4,m[k+4]/1e4,-m[k+5]/1e4,m[k+6]/1e4).normalize()}}
+const tools=p=>{Object.defineProperty(p,'_move',{value:(l,b)=>l.forEach(n=>p[n].p.add(V(...b)))});Object.defineProperty(p,'_turn',{value:(l,c,r)=>{const o=p[c].p.clone(),q=E(...r);l.forEach(n=>{p[n].p.sub(o).applyQuaternion(q).add(o);p[n].q.premultiply(q)})}});return p}
+async function load(id){const d=ROBOTS[id],gl=await new Promise((ok,no)=>new T.GLTFLoader().parse(Uint8Array.from(atob(d.glb),c=>c.charCodeAt(0)).buffer,'',ok,no))
+ const S=new T.Scene(),root=new T.Group(),parts={};S.background=new T.Color('#bfe3f5');S.add(new T.HemisphereLight('#fff','#8aa07c',.75));const sun=new T.DirectionalLight('#fff2d8',.95);sun.position.set(6,14,9);S.add(sun)
+ const g=new T.Mesh(new T.CircleGeometry(60,48),new T.MeshStandardMaterial({color:'#6cba5d',roughness:1}));g.rotation.x=-PI/2;S.add(g);S.add(root)
+ const glow=new Set();gl.scene.updateMatrixWorld(true);const found=[];gl.scene.traverse(o=>{if(o.isMesh)found.push(o)})
+ for(const n in d.pivots){const h=new T.Group(),c=d.pivots[n],piv=new T.Matrix4().makeTranslation(c[0],-c[1],c[2]);parts[n]=h;root.add(h)
+  for(const m of found)if(m.parent&&m.parent.name===id+'_'+n){const k=new T.Mesh(m.geometry,m.material);k.matrixAutoUpdate=false;k.matrix.copy(piv.multiply(new T.Matrix4()).clone().multiply(m.matrixWorld));h.add(k);if(/_Glow$/.test(m.material.name)){m.material.userData.c=m.material.userData.c||m.material.color.clone();glow.add(m.material)}}}
+ const p={};for(const n in parts)p[n]=at(d,n,0)
+ SLEEP[id](tools(p))
+ const B=BREATH[id],u=tools(Object.fromEntries(Object.keys(p).map(n=>[n,{p:p[n].p.clone(),q:p[n].q.clone()}]))),k=1+B.by,c=p[B.chest[0]].p,from=V(c.x,B.from||0,c.z)
+ for(const n in u){if(B.still.test(n))continue;const o=u[n].p;if(B.chest.indexOf(n)>0)o.y=from.y+k*(o.y-from.y);else o.sub(from).multiplyScalar(k).add(from)}B.more(u)
+ const fig=document.createElement('figure'),cv=document.createElement('canvas'),cap=document.createElement('figcaption');cap.textContent=id[0].toUpperCase()+id.slice(1)+' · '+BIOME[id];fig.append(cv,cap);document.getElementById('grid').append(fig)
+ for(const n in parts){const s=at(d,n,0);parts[n].position.copy(s.p);parts[n].quaternion.copy(s.q)}root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root),z=b.getSize(V(0,0,0)),size=Math.max(z.x,z.y,z.z)
+ all.push({id,d,S,root,parts,p,u,B,glow:[...glow],cv,size,w:1,off:Math.random()*4,lids:Object.keys(d.blinks).length>0,cam:new T.PerspectiveCamera(32,1,.1,300)});const G=all[all.length-1];pose(G,1,0,0);root.updateMatrixWorld(true);const hb=new T.Box3().setFromObject(parts.head||parts.body,true),hc=hb.getCenter(V(0,0,0));const sb=new T.Box3().setFromObject(root,true),sc=sb.getCenter(V(0,0,0)),sz=sb.getSize(V(0,0,0));G.cx=sc.x;G.cz=sc.z;G.zzz=V(hc.x,hb.max.y+.2,parts.head?hc.z:hc.z+.3*(hb.max.z-hb.min.z));const tall=G.zzz.y+4.6;G.mid=tall*.4;G.far=Math.max(tall*1.3,Math.max(sz.x,sz.z)*1.15)/(2*Math.tan(PI/11.25))}
+function low(G){pose(G,1,0);G.root.updateMatrixWorld(true);const o={};for(const n in G.parts){const b=new T.Box3().setFromObject(G.parts[n],true);o[n]=[+b.min.y.toFixed(2),+b.max.y.toFixed(2)]}return o}
+function pose(G,w,t,br=0){const f=t*G.d.fps,i=Math.floor(f);for(const n in G.parts){const a=at(G.d,n,i),b=at(G.d,n,i+1),o=G.parts[n];a.p.lerp(b.p,f-i).lerp(G.p[n].p.clone().lerp(G.u[n].p,br),w);a.q.slerp(b.q,f-i).slerp(G.p[n].q.clone().slerp(G.u[n].q,br),w);o.scale.setScalar(G.B.chest.includes(n)?1+G.B.by*br*w:1);const c=G.d.blinks[n];if(c&&w>0){a.p.add(V(-c[0]/1e3*w,c[1]/1e3*w,-c[2]/1e3*w).applyQuaternion(a.q));a.q.multiply(new T.Quaternion().slerp(new T.Quaternion(-c[3]/1e4,c[4]/1e4,-c[5]/1e4,c[6]/1e4),w))}o.position.copy(a.p);o.quaternion.copy(a.q)}G.glow.forEach(m=>{const k=Math.pow(1-(G.lids?.7:.95)*w,2.2);m.color.copy(m.userData.c).multiplyScalar(k);m.emissiveIntensity=k})}
+let last=0;function frame(n){requestAnimationFrame(frame);const t=n/1000,dt=Math.min(.05,t-last);last=t;for(const G of all){G.w=Math.max(0,Math.min(1,G.w+(asleep?dt:-dt)/.6));pose(G,G.w,t,breath(t+G.off));const W=G.cv.clientWidth,H=G.cv.clientHeight;if(!W)continue;if(G.cv.width!==W){G.cv.width=W;G.cv.height=H}
+ R.setSize(W,H,false);G.cam.aspect=W/H;G.cam.updateProjectionMatrix();const d=G.far;G.cam.position.set(G.cx+Math.sin(angle)*d*Math.cos(view),G.mid+d*Math.sin(view),G.cz+Math.cos(angle)*d*Math.cos(view));G.cam.lookAt(G.cx,G.mid,G.cz);R.render(G.S,G.cam);const X=G.cv.getContext('2d');X.drawImage(R.domElement,0,0,W,H)
+ if(G.w>.95){const P=5,a=G.zzz.clone().project(G.cam),b=G.zzz.clone().add(V(0,1,0)).project(G.cam),one=(b.y-a.y)/2*H,x=(a.x+1)/2*W,y=(1-a.y)/2*H;X.textAlign='center';X.textBaseline='middle';X.lineJoin='round'
+  for(let i=0;i<3;i++){const z=zzz(t+G.off,i),h=z.size*P*one;X.globalAlpha=Math.max(0,z.alpha);X.font=`${h}px "Fredoka One","Arial Rounded MT Bold",system-ui`;X.lineWidth=h*.16;X.strokeStyle='#1c2b4a';X.fillStyle='#fff';const px=x+(z.x-.35)*P*one,py=y-z.y*P*one-h/2;X.strokeText('Z',px,py);X.fillText('Z',px,py)}X.globalAlpha=1}}}
+document.getElementById('wake').onclick=e=>{asleep=!asleep;e.target.textContent=asleep?'Wake them up':'Let them sleep'};document.getElementById('side').onclick=()=>angle+=PI/3
+const nums=p=>Object.fromEntries(Object.keys(p).map(n=>{const{p:o,q}=p[n];return[n,[o.x,o.y,o.z,q.x,q.y,q.z,q.w]]}));window.__poses=()=>Object.fromEntries(all.map(G=>[G.id,{bed:nums(G.p),full:nums(G.u),chest:G.B.chest,by:G.B.by,zzz:G.zzz.toArray()}]));window.__still=b=>all.map(G=>pose(G,1,0,b))
+window.__low=()=>Object.fromEntries(all.map(G=>[G.id,low(G)]));window.__look=(a,v)=>{angle=a;view=v}
+Promise.all(Object.keys(ROBOTS).map(load)).then(()=>{window.__ready=1;requestAnimationFrame(frame)})
+</script></body></html>

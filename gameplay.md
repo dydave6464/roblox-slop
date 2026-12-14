@@ -50,8 +50,9 @@ test]** the idea is approved, the numbers are a first version and may change.
   Sold at the **wooden sign outside the plot**, beside the entrance, never while holding a core. Spaces 2 to 12 cost $25, $150, $500,
   $2.5K, $5K, $75K, $1M, $5M, $75M, $300M and $3B. A hatching core takes a space too. On a full plot the player
   chooses which robot a new one replaces; they hear "Your plot is full!" when they grab the core. Every robot takes 1 space, giants too.
-- **Core effects [in game]:** each core has its own particles and movement in its
-  glow colour, bigger for rarer cores. Only event cores have a light and a pillar. A carried core shows less.
+- **Core effects [in game]:** each core has its own movement. Scrap, Wind-Up, Battery and Turbo cores don't glow: their bright
+  parts are plain plastic in the same colour, with no particles (decided by the user on 2026-12-14). Laser and higher may shine
+  (bright parts stay Neon), with no light or pillar. Event cores keep their glow at every rarity. A carried core shows less.
 
 ### Worlds and biomes
 - **[road and scenery in game, cores only in World 1]** 40 biomes of 300 studs on one straight road, in 8 worlds of 5. **No gates:** everybody
@@ -92,7 +93,7 @@ end of the road.
 walls): 24 to 30 studs high, of rock, sandstone, stone pillars, boulders, roots or cloud. Only the **stuff in
 them** glows: lava, water, crystals, moss, mushrooms or ore. **Nothing glows in
 worlds 1 and 2**; world 3 has the first bits, world 4 also light and smoke, and in world 8 it is in 9 of 10 pieces
-of wall. Normal cores still don't glow.
+of wall. Cores of Scrap to Turbo still don't glow.
 
 ### Models
 The **model** is the robot beside a core. It protects the core and is exactly what the player wins.
@@ -107,22 +108,24 @@ The **model** is the robot beside a core. It protects the core and is exactly wh
 - **Caught:** the player stays where they are. The core and the same model are back in their place.
   The same happens if they die or leave with it.
 
-### Sleeping guards, surprise cores, day and night [approved on 2026-12-14, not built]
-Replaces "the model is exactly what the player wins" once it is built. Until then the game works as described under Models.
+### Sleeping guards, surprise cores, day and night
+**Nests, sleeping guards, egg sizes and looks: [in game since 2026-12-14, numbers to test]. Day, night, the wall and mutated eggs: [approved, not built].**
+Replaces Models above: the guard is not what the player wins, and it no longer stands beside every core.
 
 - **The rarest robot of the biome sleeps beside every core** (chosen by the user), to show how good it can get. World 1:
   Pendulowl or Snailspring in the Forest, Jellywatt or Eelectra in the Lake, Moltmole or Stingjet in the Swamp, one of the 3 Laser
   robots in the Jungle, Cosmowhale in the Coral Reef.
 - **What is inside is a surprise** until it hatches. The core's shape and colour show its rarity. The chances stay the same.
-- **Asleep until somebody steals:** then it wakes, gets up and chases the thief.
+- **Asleep until somebody steals:** it breathes slowly and Z's rise above its head (asked for by the user on 2026-12-14). Then it wakes, gets up and chases the thief.
 - **Not every thief gets chased** (decided by the user on 2026-12-14): the guard chases one thief at a time, the first one. Somebody who
   steals an egg while the awake guard is anywhere in its biome becomes the new target, and the old thief gets away. Once the guard has left its
   biome, others steal free. So friends can lure it away for each other; a player alone is always chased. **[numbers to test]**
 - **Egg size is a hint of luck** (approved on 2026-12-14): a bigger egg more often holds a rarer robot of its biome. The total chances stay the same.
-- **A robot from a mutated egg earns x1.5, x1.7 or x2, for ever,** by chance, each as likely (decided by the user on 2026-12-14). **[numbers to test]**
+- **A robot from a mutated egg earns a random bonus for ever, from x1.1 to at most x3** (decided by the user on 2026-12-14): low ones often,
+  above x2.5 in 6% of the eggs, x1.72 on average. Prices stay as they are (measured). **[numbers to test]**
 - **5 eggs beside every sleeping guard** (chosen by the user on 2026-12-14). Each egg is small, medium or large by chance, every time again:
   all 5 can be small, some medium between small ones, or one large. No fixed mix.
-- **The eggs are plain and stand still:** no animation. Only mutated eggs move, so players notice them.
+- **The eggs stand still:** no animation. An "egg" is each of the 7 cores by the spawn in 3 looks, in the colours of that core: the core itself and 2 of the biome shapes that are in the game. No painted egg (refused twice), no upload. Every look can lie in every biome; it is only for looks. Scrap: acorn, mushroom jar. Wind-Up: snail shell, acorn. Battery: mushroom jar, totem. Turbo: snail shell, totem. Laser: clam, mushroom jar. Fusion: clam, acorn. Starcore: totem, snail shell (decided by the user on 2026-12-14). Event cores keep the shape of their biome. Only mutated eggs move, so players notice them.
 - **5 minutes of day, 5 minutes of night** (confirmed by the user on 2026-12-14). At night all players go back to the lobby, and the
   entrance to the road is closed by the gate: **a plain white wall with a countdown** (chosen by the user).
 - **Every night some cores mutate, at random places on the map, not in every biome** (decided by the user on 2026-12-14).
@@ -227,7 +230,7 @@ Details: `docs/superpowers/specs/2026-12-13-events-design.md`. **[numbers to tes
   them for 1 minute.
 - **An event shows only on its cores:** no glowing wall and no weather (decided by the user).
 - Robots from event cores keep their look forever and earn more. No extra power.
-- **Only event cores glow.** Normal cores have no light and no pillar.
+- **Only event cores have a light and a pillar.** Scrap to Turbo cores don't glow; Laser and higher may shine, with no light or pillar.
 - No event changes the speed of the models.
 - Each event has its own core movement and one robot that only comes from that event. It has
   the rarity of its core, so it earns and fights like other robots of that rarity.
