@@ -23,5 +23,20 @@
     "operation": "1af108ea-477a-4321-b094-d22266282a7a",
     "assetId": "117026875109031",
     "moderation": "Approved"
+  },
+  "croakmaw": {
+    "operation": "fc5a4b49-4685-4990-a764-7ba8197ef1e5",
+    "assetId": "74029288856942",
+    "moderation": "Approved"
+  },
+  "idolith": {
+    "operation": "feec78d3-ad37-4129-a1c9-a53f0f287300",
+    "assetId": "105516964958674",
+    "moderation": "Approved"
+  },
+  "reefjaw": {
+    "operation": "9a31af3c-5edd-4ce3-aa9a-8508408d008c",
+    "assetId": "133964121606539",
+    "moderation": "Approved"
   }
 }

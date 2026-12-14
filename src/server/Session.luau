@@ -3,6 +3,9 @@
 local Session = {}
 Session.__index = Session
 
+local ECONOMY = 2 -- the money of today. Saves without this number are from before 2026-12-14
+local OLD_SPACES = 5 -- what everyone started with then
+
 -- roll is a random number from 0 up to, but not including, 1.
 -- rarer: how many times more often every rarity except the biome's first comes
 function Session.pickCore(config, biome, roll, rarer)
@@ -46,8 +49,7 @@ function Session.new(config, robots, landIds, traits, eventRobots)
 		rarityOf = rarityOf,
 		freeLands = table.clone(landIds),
 		waiting = {},
-		players = {}, -- player -> { land, carrying, money, upgrades, spaces, docks, team, dockLevels, teamLevels, dockTraits, teamTraits, carryingTrait }
-		teams = {}, -- land id -> its player's team: { team spot -> robot id }
+		players = {}, -- player -> { land, carrying (a robot id), money, upgrades, spaces, docks, dockLevels, dockTraits, hatching, carryingTrait }
 		docks = {}, -- land id -> its player's docks: { slot id -> robot id }
 	}, Session)
 end
@@ -66,21 +68,37 @@ function Session:_spaces(saved, docks)
 	return spaces
 end
 
+-- Saved money, in the money of today: it grows as much as what the player's own robots earn
+function Session:_money(saved, docks, dockTraits)
+	local money = if type(saved.money) == "number" and saved.money > 0 and saved.money < math.huge then saved.money else 0
+	if saved.economy == ECONOMY then
+		return money
+	end
+	local old, new = 0, 0
+	for slot, robot in docks do
+		local rarity, bonus = self.rarityOf[robot], self:bonus(dockTraits[slot])
+		old += (self.config.OldIncome[rarity] or 0) * bonus
+		new += self.config.Income[rarity] * bonus
+	end
+	return money * (if old > 0 then math.max(1, new / old) else 1)
+end
+
 function Session:_giveLand(player)
 	local land = table.remove(self.freeLands, 1)
 	local p = self.players[player]
 	p.land = land
 	if land then
 		self.docks[land] = p.docks
-		self.teams[land] = p.team
 	end
 	return land
 end
 
 -- saved: what export returned last time, or nil for a new player.
+-- now: the time in seconds, which goes on while the player is away.
 -- Returns the player's land, or nil if they have to wait for one.
-function Session:addPlayer(player, saved)
+function Session:addPlayer(player, saved, now)
 	saved = saved or {}
+	now = now or os.time()
 	local function known(robots)
 		local out = {}
 		for spot, robot in robots or {} do
@@ -106,17 +124,51 @@ function Session:addPlayer(player, saved)
 		end
 		return out
 	end
-	local docks, team = known(saved.docks), known(saved.team)
+	local function number(value)
+		return if type(value) == "number" and value == value and math.abs(value) < math.huge then value else nil
+	end
+	local function hatching(saved, robots) -- without a good moment, the robot is there already
+		local out = {}
+		for spot, robot in robots do
+			local hatch = type(saved) == "table" and saved[tostring(spot)] or nil
+			local at = type(hatch) == "table" and type(hatch.at) == "number" and hatch.at == hatch.at and hatch.at
+			if at then
+				out[spot] = {
+					at = math.min(at, now + (self.config.HatchSeconds[self.rarityOf[robot]] or 0)), -- never longer than a new one
+					x = number(hatch.x),
+					z = number(hatch.z),
+					biome = if self.config.Biomes[hatch.biome or ""] then hatch.biome else nil,
+				}
+			end
+		end
+		return out
+	end
+	local docks = known(saved.docks)
+	local hatches = hatching(saved.hatching, docks)
+	local dockLevels, dockTraits = levels(saved.dockLevels, docks), traits(saved.dockTraits, docks)
+	-- Old saves have a team. Its robots walk on the land now; _spaces makes room for all of them.
+	local team = known(saved.team)
+	local teamLevels, teamTraits = levels(saved.teamLevels, team), traits(saved.teamTraits, team)
+	local spots = {}
+	for spot in team do
+		table.insert(spots, spot)
+	end
+	table.sort(spots)
+	local slot = 1
+	for _, spot in spots do
+		while docks[slot] do
+			slot += 1
+		end
+		docks[slot], dockLevels[slot], dockTraits[slot] = team[spot], teamLevels[spot], teamTraits[spot]
+	end
 	self.players[player] = {
-		money = saved.money or 0,
+		money = self:_money(saved, docks, dockTraits),
 		upgrades = math.min(saved.upgrades or 0, #self.config.SpeedPrices),
-		spaces = self:_spaces(saved.spaces, docks),
+		spaces = self:_spaces(saved.spaces or (if next(saved) ~= nil then OLD_SPACES else nil), docks),
 		docks = docks,
-		team = team,
-		dockLevels = levels(saved.dockLevels, docks),
-		teamLevels = levels(saved.teamLevels, team),
-		dockTraits = traits(saved.dockTraits, docks),
-		teamTraits = traits(saved.teamTraits, team),
+		dockLevels = dockLevels,
+		dockTraits = dockTraits,
+		hatching = hatches,
 	}
 	local land = self:_giveLand(player)
 	if not land then
@@ -135,16 +187,19 @@ function Session:export(player)
 		end
 		return out
 	end
+	local hatching = {}
+	for slot, hatch in p.hatching do
+		hatching[tostring(slot)] = table.clone(hatch)
+	end
 	return {
+		economy = ECONOMY,
 		money = p.money,
 		upgrades = p.upgrades,
 		spaces = p.spaces,
 		docks = copy(p.docks),
-		team = copy(p.team),
 		dockLevels = copy(p.dockLevels),
-		teamLevels = copy(p.teamLevels),
 		dockTraits = copy(p.dockTraits),
-		teamTraits = copy(p.teamTraits),
+		hatching = hatching,
 	}
 end
 
@@ -160,7 +215,6 @@ function Session:removePlayer(player)
 		return nil, nil
 	end
 	self.docks[land] = nil
-	self.teams[land] = nil
 	table.insert(self.freeLands, land)
 	local nextPlayer = table.remove(self.waiting, 1)
 	if nextPlayer then
@@ -187,10 +241,6 @@ function Session:robotAt(land, slot)
 	return self.docks[land] and self.docks[land][slot]
 end
 
-function Session:teamAt(land, spot)
-	return self.teams[land] and self.teams[land][spot]
-end
-
 -- The player who has this land, or nil
 function Session:ownerOf(land)
 	for player, p in self.players do
@@ -207,9 +257,77 @@ function Session:levelAt(land, slot)
 	return p and p.dockLevels[slot]
 end
 
-function Session:teamLevelAt(land, spot)
+-- When and where the robot in this space hatches: { at, x, z, biome }, or nil if it is there already
+function Session:hatchingAt(land, slot)
 	local p = self.players[self:ownerOf(land) or false]
-	return p and p.teamLevels[spot]
+	return p and p.hatching[slot]
+end
+
+-- In how many steps the core of this robot grows when it is opened. 1: it hatches by itself.
+function Session:hatchSteps(robot, trait)
+	local info = self:_trait(trait)
+	return (self.config.HatchSteps[self.rarityOf[robot]] or 1) + (if info and info.tier >= self.config.HatchStepTier then 1 else 0)
+end
+
+-- How rare a robot is: 1 in so many cores of this biome (or of this event there). nil if it can't come from there
+function Session:oddsOf(robot, trait, biome)
+	local rarity, list = self.rarityOf[robot], self.config.Biomes[biome or ""]
+	if not rarity or not list then
+		return nil
+	end
+	local info, total, mine = self:_trait(trait), 0, 0
+	for i, entry in list do
+		local weight = entry[2] * (if i > 1 and info and info.event == "meteor" then self.config.Events.MeteorRarer else 1)
+		total += weight
+		mine += if entry[1] == rarity then weight else 0
+	end
+	local chance = mine / total
+	local own = info and self.eventRobots[info.robot] and info.robotChance or 0 -- of the event's own robot
+	if info then
+		chance *= self.config.Tiers[info.tier].chance / 100
+	end
+	if info and robot == info.robot .. ":" .. rarity then
+		chance *= own
+	else
+		local here = self.config.BiomeRobots[biome]
+		local choices = {}
+		for _, id in here and here[rarity] or {} do
+			if self.rarityOf[id] == rarity then
+				table.insert(choices, id)
+			end
+		end
+		chance *= if table.find(choices, robot) then (1 - own) / #choices else 0
+	end
+	return if chance > 0 then 1 / chance else nil
+end
+
+-- Everything whose time is over: { { player, land, slot, robot, hatch, ready } }
+-- ready: a rare core, which earns from now on but stays a core until its owner opens it. The others are robots now.
+function Session:hatchDue(now)
+	local due = {}
+	for player, p in self.players do
+		for slot, hatch in table.clone(p.hatching) do
+			if hatch.at <= now and not hatch.ready then
+				hatch.ready = self:hatchSteps(p.docks[slot], p.dockTraits[slot]) > 1
+				if not hatch.ready then
+					p.hatching[slot] = nil
+				end
+				table.insert(due, { player = player, land = p.land, slot = slot, robot = p.docks[slot], hatch = hatch, ready = hatch.ready })
+			end
+		end
+	end
+	return due
+end
+
+-- Makes a robot of a ready core. Returns where it stood, or nil if it can't be opened
+function Session:openCore(player, land, slot)
+	local p = self.players[player]
+	local hatch = p and p.land == land and p.hatching[slot]
+	if not hatch or not hatch.ready then
+		return nil
+	end
+	p.hatching[slot] = nil
+	return hatch
 end
 
 function Session:_trait(trait)
@@ -220,11 +338,6 @@ end
 function Session:traitAt(land, slot)
 	local p = self.players[self:ownerOf(land) or false]
 	return p and p.dockTraits[slot]
-end
-
-function Session:teamTraitAt(land, spot)
-	local p = self.players[self:ownerOf(land) or false]
-	return p and p.teamTraits[spot]
 end
 
 function Session:carryingTrait(player)
@@ -247,43 +360,14 @@ function Session:rarityOfRobot(robotId)
 	return self.rarityOf[robotId]
 end
 
--- The rarity of the Titan core this player can win, or nil without a team
-function Session:titanRarity(player)
-	local p, best, most = self.players[player], nil, 0
-	for spot, robot in p.team do
-		local power = self:_power(robot, p.teamLevels[spot])
-		if power > most then
-			best, most = self.rarityOf[robot], power
-		end
-	end
-	if best and self.config.Income[best] > self.config.Income[self.config.TitanBest] then
-		return self.config.TitanBest
-	end
-	return best
-end
-
--- What a robot of this rarity earns, and how hard it fights, at this level
+-- What a robot of this rarity earns at this level
 function Session.strength(config, rarity, level)
-	local times = 1 + config.LevelBonus * (level - 1)
-	return config.Income[rarity] * times, config.Power[rarity] * times
+	return config.Income[rarity] * (1 + config.LevelBonus * (level - 1))
 end
 
 function Session:_income(robot, level, trait)
 	local income = Session.strength(self.config, self.rarityOf[robot], level)
 	return income * self:bonus(trait)
-end
-
-function Session:_power(robot, level)
-	local _, power = Session.strength(self.config, self.rarityOf[robot], level)
-	return power
-end
-
-function Session:powerOf(player)
-	local p, total = self.players[player], 0
-	for spot, robot in p.team do
-		total += self:_power(robot, p.teamLevels[spot])
-	end
-	return total
 end
 
 -- The player, if they may move robots on this land right now
@@ -324,47 +408,10 @@ function Session:buySpace(player, land)
 	return p.spaces
 end
 
--- Moves a robot from a dock to the team. In a full team it swaps with the weakest robot.
--- Returns the team spot, or nil if nothing moved.
-function Session:toTeam(player, land, slot)
-	local p = self:_mover(player, land)
-	if not p or not p.docks[slot] then
-		return nil
-	end
-	local spot
-	for i = 1, self.config.TeamSize do
-		if not p.team[i] then
-			spot = i
-			break
-		elseif not spot or self:_power(p.team[i], p.teamLevels[i]) < self:_power(p.team[spot], p.teamLevels[spot]) then
-			spot = i
-		end
-	end
-	p.docks[slot], p.team[spot] = p.team[spot], p.docks[slot]
-	p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], p.dockLevels[slot]
-	p.dockTraits[slot], p.teamTraits[spot] = p.teamTraits[spot], p.dockTraits[slot]
-	return spot
-end
-
--- Moves a robot from the team to the first free dock. Returns the dock, or nil if nothing moved.
-function Session:toDock(player, land, spot)
-	local p = self:_mover(player, land)
-	if not p or not p.team[spot] then
-		return nil
-	end
-	local slot = self:freeSpace(player)
-	if slot then
-		p.docks[slot], p.team[spot] = p.team[spot], nil
-		p.dockLevels[slot], p.teamLevels[spot] = p.teamLevels[spot], nil
-		p.dockTraits[slot], p.teamTraits[spot] = p.teamTraits[spot], nil
-	end
-	return slot
-end
-
 -- Price of the next level of a docked robot, or nil if there is none
 function Session:levelPrice(player, land, slot)
 	local p = self.players[player]
-	if not p or not p.land or p.land ~= land or not p.docks[slot] then
+	if not p or not p.land or p.land ~= land or not p.docks[slot] or p.hatching[slot] then
 		return nil
 	end
 	local seconds = self.config.LevelSeconds[p.dockLevels[slot]]
@@ -383,13 +430,33 @@ function Session:levelUp(player, land, slot)
 	return p.dockLevels[slot]
 end
 
--- trait: what an event did to this core, or nil for a normal core
-function Session:grab(player, rarity, trait)
+-- The robot a new core holds. roll: which of its rarity. eventRoll: whether it is the event's own robot.
+-- biome: only the robots that live there, if it has any of this rarity.
+function Session:chooseRobot(rarity, trait, roll, eventRoll, biome)
+	local info = self:_trait(trait)
+	if info and self.eventRobots[info.robot] and (eventRoll or 1) < info.robotChance then
+		return info.robot .. ":" .. rarity
+	end
+	local choices = {}
+	local here = self.config.BiomeRobots[biome or ""]
+	for _, id in here and here[rarity] or {} do
+		if self.rarityOf[id] == rarity then -- a robot without a model in the game is skipped
+			table.insert(choices, id)
+		end
+	end
+	if #choices == 0 then
+		choices = self.robots[rarity]
+	end
+	return choices[math.floor(roll * #choices) + 1]
+end
+
+-- robotId: the robot inside the core. trait: what an event did to it, or nil for a normal core
+function Session:grab(player, robotId, trait)
 	local p = self.players[player]
-	if not p or not p.land or p.carrying or (trait and not self:_trait(trait)) then
+	if not p or not p.land or p.carrying or not self.rarityOf[robotId] or (trait and not self:_trait(trait)) then
 		return false
 	end
-	p.carrying, p.carryingTrait = rarity, trait
+	p.carrying, p.carryingTrait = robotId, trait
 	return true
 end
 
@@ -400,9 +467,9 @@ function Session:drop(player)
 	end
 end
 
--- Returns the new robot's id, or nil if the core cannot be plugged in here.
--- eventRoll decides whether an event core holds the event's own robot.
-function Session:plug(player, land, slot, roll, eventRoll)
+-- hatch: { at, x, z, biome }, when and where on the land it hatches. Without it the robot is there at once.
+-- Returns the new robot's id, or nil if the core cannot be placed here
+function Session:plug(player, land, slot, hatch)
 	local p = self.players[player]
 	if not p or not p.carrying or p.land ~= land then
 		return nil
@@ -410,13 +477,9 @@ function Session:plug(player, land, slot, roll, eventRoll)
 	if type(slot) ~= "number" or slot % 1 ~= 0 or slot < 1 or slot > p.spaces then
 		return nil -- not one of the player's spaces
 	end
-	local choices = self.robots[p.carrying]
-	local robot = choices[math.floor(roll * #choices) + 1]
-	local trait = self:_trait(p.carryingTrait)
-	if trait and self.eventRobots[trait.robot] and (eventRoll or 1) < trait.robotChance then
-		robot = trait.robot .. ":" .. p.carrying
-	end
+	local robot = p.carrying
 	p.docks[slot], p.dockLevels[slot], p.dockTraits[slot] = robot, 1, p.carryingTrait
+	p.hatching[slot] = hatch
 	p.carrying, p.carryingTrait = nil, nil
 	return robot
 end
@@ -425,14 +488,16 @@ function Session:incomeOf(player)
 	local p, total = self.players[player], 0
 	if self:landOf(player) then
 		for slot, robot in p.docks do
-			total += self:_income(robot, p.dockLevels[slot], p.dockTraits[slot])
+			if not p.hatching[slot] or p.hatching[slot].ready then
+				total += self:_income(robot, p.dockLevels[slot], p.dockTraits[slot])
+			end
 		end
 	end
 	return total
 end
 
 function Session:speedOf(player)
-	return self.config.StartSpeed + self.config.SpeedPerUpgrade * self.players[player].upgrades
+	return self.config.Speeds[self.players[player].upgrades + 1]
 end
 
 -- Price of the next upgrade, or nil at top speed

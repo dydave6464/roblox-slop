@@ -8,21 +8,11 @@ local TRIES = 30 -- spots to try before resting again
 local STUCK = 10 -- seconds without a step; then it may walk through the others
 local SHORTEST = 4 -- studs; shorter walks look like twitching
 
--- The same places as MACHINE, TEAM and charging_home in plots/build/designs.py (there Y is turned round)
-Roam.Machine = Vector2.new(0, -62)
-Roam.Team = { Vector2.new(-40, 64), Vector2.new(0, 64), Vector2.new(40, 64) }
+-- An open square with a fence (tools/build_lands.py). Big things on the land go in "blocks",
+-- as { at = Vector2, radius = studs }, so robots and cores keep clear of them.
 Roam.Land = {
-	half = 92, -- from the middle to the posts along the walls
-	blocks = {
-		{ at = Roam.Machine, radius = 12 },
-		{ at = Roam.Team[1], radius = 10 },
-		{ at = Roam.Team[2], radius = 10 },
-		{ at = Roam.Team[3], radius = 10 },
-		{ at = Vector2.new(-36, 91), radius = 7.5 }, -- batteries
-		{ at = Vector2.new(36, 91), radius = 7.5 },
-		{ at = Vector2.new(-38, -97), radius = 3 }, -- gate
-		{ at = Vector2.new(38, -97), radius = 3 },
-	},
+	half = 92, -- from the middle to just inside the fence
+	blocks = {},
 }
 
 -- Can a circle go from one point to the other without getting closer than "apart" to a point?
@@ -64,6 +54,44 @@ function Roam.place(land, others, radius, random)
 		for _ = 1, 2000 do
 			local spot = Vector2.new(random:NextNumber(-most, most), random:NextNumber(-most, most))
 			if open(land, avoid, nil, spot, spot, radius) then
+				return spot
+			end
+		end
+	end
+	return nil
+end
+
+-- Where a core can stand, as close as possible to where the player wants it, or nil.
+-- radius: the core's, which keeps it off the other cores. room: its robot's, which must fit there too.
+function Roam.free(land, cores, wanted, radius, room)
+	room = math.max(radius, room)
+	local most = land.half - room
+	if most < 0 then
+		return nil
+	end
+	local function fits(spot)
+		if math.abs(spot.X) > most or math.abs(spot.Y) > most then
+			return false
+		end
+		for _, block in land.blocks do
+			if (spot - block.at).Magnitude < block.radius + room then
+				return false
+			end
+		end
+		for _, core in cores do
+			if (spot - core.position).Magnitude < core.radius + radius then
+				return false
+			end
+		end
+		return true
+	end
+	local start = Vector2.new(math.clamp(wanted.X, -most, most), math.clamp(wanted.Y, -most, most))
+	for away = 0, land.half * 3, 1 do -- in wider and wider circles
+		local steps = math.max(1, math.ceil(away * 3))
+		for i = 1, steps do
+			local angle = i / steps * 2 * math.pi
+			local spot = start + away * Vector2.new(math.cos(angle), math.sin(angle))
+			if fits(spot) then
 				return spot
 			end
 		end

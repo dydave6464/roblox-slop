@@ -6,7 +6,7 @@
   "walkway_width": 80,
   "spawn_area": 60,
   "pad_height": 0.2,
-  "wall_height": 6,
+  "wall_height": 5,
   "wall_thickness": 2,
   "front_wall_length": 60,
   "machine": {

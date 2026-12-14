@@ -10,15 +10,15 @@ return function(Config, Session)
 		s:addPlayer("p", saved)
 		return s
 	end
-	local function rich(docks, team)
-		return game({ money = 1e9, docks = docks, team = team })
+	local function rich(docks)
+		return game({ money = 1e9, docks = docks })
 	end
 
 	return {
 		{ "a robot starts at level 1", function()
 			local s = game()
-			s:grab("p", "scrap")
-			s:plug("p", 1, 2, 0)
+			s:grab("p", "s")
+			s:plug("p", 1, 2)
 			eq(s:levelAt(1, 2), 1)
 		end },
 		{ "prices follow the agreed table", function()
@@ -51,32 +51,11 @@ return function(Config, Session)
 				eq(s:incomeOf("p"), want, "income")
 			end
 		end },
-		{ "a robot keeps its level and gets stronger in the team", function()
-			local s = rich({ ["1"] = "l" })
-			s:levelUp("p", 1, 1)
-			s:toTeam("p", 1, 1)
-			eq(s:teamLevelAt(1, 1), 2, "in the team")
-			eq(s:powerOf("p"), 250, "power")
-			s:toDock("p", 1, 1)
-			eq(s:levelAt(1, 1), 2, "back on the dock")
-			eq(s:teamLevelAt(1, 1), nil, "empty spot")
-		end },
-		{ "robots that swap places keep their own levels", function()
-			local s = rich({ ["1"] = "l" }, { ["1"] = "s", ["2"] = "s", ["3"] = "s" })
-			s:levelUp("p", 1, 1)
-			local spot = s:toTeam("p", 1, 1)
-			eq(s:teamLevelAt(1, spot), 2, "the laser robot")
-			eq(s:levelAt(1, 1), 1, "the scrap robot")
-		end },
-		{ "a full team swaps out the weakest robot, counting levels", function()
-			local s = game({ docks = { ["1"] = "z" }, team = { ["1"] = "l", ["2"] = "l", ["3"] = "l" }, teamLevels = { ["1"] = 3, ["2"] = 1, ["3"] = 2 } })
-			eq(s:toTeam("p", 1, 1), 2)
-		end },
 		{ "a new robot on a full dock starts at level 1 again", function()
 			local s = rich({ ["1"] = "s" })
 			s:levelUp("p", 1, 1)
-			s:grab("p", "laser")
-			s:plug("p", 1, 1, 0)
+			s:grab("p", "l")
+			s:plug("p", 1, 1)
 			eq(s:levelAt(1, 1), 1)
 		end },
 		{ "nobody can level another player's robot, or an empty dock", function()
@@ -91,10 +70,9 @@ return function(Config, Session)
 			s:levelUp("p", 1, 1)
 			s:levelUp("p", 1, 2)
 			s:levelUp("p", 1, 2)
-			s:toTeam("p", 1, 1)
 			local later = game(s:export("p"))
-			eq(later:teamLevelAt(1, 1), 2, "team")
-			eq(later:levelAt(1, 2), 3, "dock")
+			eq(later:levelAt(1, 1), 2, "first")
+			eq(later:levelAt(1, 2), 3, "second")
 		end },
 		{ "old saves start at level 1, and broken levels are put right", function()
 			local s = game({ docks = { ["1"] = "s", ["2"] = "s", ["3"] = "s" }, dockLevels = { ["2"] = 99, ["3"] = "x" } })

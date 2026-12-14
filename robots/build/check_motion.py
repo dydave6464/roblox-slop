@@ -6,10 +6,13 @@ Finds movements that look broken. For every two moving parts of a robot:
   SINK  a part goes below the ground
   LOST  a spinning part turns away from something it touches
   SHORT a leg cannot reach the place it must step on
+  FLIP  a knee jumps to the other side of its leg (size: share of a full turn in 1/96 of a loop)
+  ORDER a walk on four legs where a back foot isn't followed by the front foot on its own side
 Sizes are in studs of the design."""
 import json
 import pathlib
 import sys
+from math import pi
 
 from mathutils import Matrix, Vector as V
 from mathutils.bvhtree import BVHTree
@@ -21,6 +24,7 @@ import motion
 from parts import Robot
 
 RAYS = [V(w).normalized() for w in ((.54, .31, .78), (-.8, .5, .33), (.2, -.9, -.4))]
+FINE = 96  # moments in a loop to look for a knee that flips
 STEPS, GAP, CUT, SINK, NEAR = 24, .22, .1, .2, .17  # NEAR: size of a joint, as a part of the robot's height
 
 
@@ -48,9 +52,34 @@ def inside(tree, p):
     return far, far
 
 
+def flips(m):
+    """Per leg: the biggest turn between two moments, as a share of a full turn."""
+    for n in m.steps:
+        for part in (n, n + "_low"):
+            turns = [m.world(part, k / FINE).to_3x3() for k in range(FINE)]
+            yield part, max((turns[(k + 1) % FINE] @ turns[k].transposed()).to_quaternion().angle for k in range(FINE)) / (2 * pi)
+
+
+def lands(path):
+    """When a foot comes down, from 0 to 1 (None: it never leaves the ground)."""
+    z = [path(k / FINE).z for k in range(FINE)]
+    return next((k / FINE for k in range(FINE) if z[k] < 1e-6 < z[k - 1]), None)
+
+
+def wrong_order(m):
+    """A walk with four separate steps goes: back, front on the same side, then the other side.
+    Feet that land in pairs (a trot) or a gallop are fine."""
+    if set(m.steps) != {"front-1", "front1", "back-1", "back1"}:
+        return []
+    at = {n: lands(p) for n, p in m.steps.items()}
+    if None in at.values() or abs((at["front1"] - at["front-1"]) % 1 - .5) > .05:
+        return []
+    return [(s, gap) for s in (-1, 1) for gap in [(at[f"front{s}"] - at[f"back{s}"]) % 1] if .55 < gap < .95]
+
+
 def check(robot):
     r = Robot(robot["colors"])
-    getattr(designs, robot["id"])(r)
+    design = getattr(designs, robot["id"]); getattr(design, "raw", design)(r)  # raw: a living machine is checked as it was before remake.py
     m = getattr(motion, robot["id"])(r)
     m.assign(r.shapes)
     for s in r.shapes:
@@ -125,9 +154,13 @@ def check(robot):
                 d = max(d, max((inside(ta, back @ p)[0] for p in b.points if away(p)), default=0))
                 if d:
                     note("CUT", a.part, b.part, d - deep, t)  # deeper than when standing still
+    for part, turn in flips(m):
+        note("FLIP", part, "its leg", turn, 0)
+    for s, gap in wrong_order(m):
+        note("ORDER", f"front{s}", f"back{s}", gap, 0)
     if m.stretched > .02:
         note("SHORT", "a leg", "its step", m.stretched, 0)
-    limits = {"LOST": .1, "SHORT": .02, "GAP": GAP, "CUT": CUT, "SINK": SINK}
+    limits = {"FLIP": .07, "ORDER": .55, "LOST": .1, "SHORT": .02, "GAP": GAP, "CUT": CUT, "SINK": SINK}
     return sorted(((k, v) for k, v in found.items() if v[0] > limits[k[0]]), key=lambda x: -x[1][0])
 
 

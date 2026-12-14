@@ -1,22 +1,39 @@
 {
   "springhopper": {
-    "operation": "9d734cd5-bbfb-4e2f-9670-f03fcbcb0605",
-    "assetId": "133711498908026",
+    "operation": "207b713b-966a-4565-99f2-f6485575f856",
+    "file": "83d25b9db6424f68",
+    "before": [
+      "133711498908026"
+    ],
+    "assetId": "108636599359966",
     "moderation": "Approved"
   },
   "kettlebop": {
-    "operation": "fb4c597c-656d-4c6b-a76e-dee6ab2f4862",
-    "assetId": "114239710884616",
+    "operation": "45e6d87c-82b3-4bab-bb07-4a1a6218e8d5",
+    "file": "a5543355078889a7",
+    "before": [
+      "114239710884616",
+      "139143239737943"
+    ],
+    "assetId": "121816515581936",
     "moderation": "Approved"
   },
   "rollalog": {
-    "operation": "467daa99-d6e0-45ad-a92f-ecbcb8a2b644",
-    "assetId": "79531307723090",
+    "operation": "6b0f1edf-d63c-4522-8e98-816d328c3da3",
+    "file": "4512093bd8040613",
+    "before": [
+      "79531307723090"
+    ],
+    "assetId": "98700612090810",
     "moderation": "Approved"
   },
   "binjamin": {
-    "operation": "a391390d-7402-4112-bc97-4d3795c07ea0",
-    "assetId": "107169967649388",
+    "operation": "cfd149ca-b5b2-4681-9e07-4b9e15644fd3",
+    "file": "6abc4da04aa20948",
+    "before": [
+      "107169967649388"
+    ],
+    "assetId": "107686965523222",
     "moderation": "Approved"
   },
   "bobbert": {
@@ -25,8 +42,12 @@
     "moderation": "Approved"
   },
   "snipsnap": {
-    "operation": "034a4b00-32c7-4b60-9c3c-a5937954d8ab",
-    "assetId": "87215005054200",
+    "operation": "a071a1af-eb92-4f34-a456-5ad47a04d6c8",
+    "file": "fd4a83ccd9308582",
+    "before": [
+      "87215005054200"
+    ],
+    "assetId": "138869848686907",
     "moderation": "Approved"
   },
   "tumbletread": {
@@ -35,8 +56,12 @@
     "moderation": "Approved"
   },
   "snailspring": {
-    "operation": "8d383834-fd98-437e-b218-dfe7cd5c963f",
-    "assetId": "98662360580666",
+    "operation": "d830f7ba-cdd6-4d35-88ef-ffd81c7e6891",
+    "file": "557d2958acaf6717",
+    "before": [
+      "98662360580666"
+    ],
+    "assetId": "107674552901594",
     "moderation": "Approved"
   },
   "cuckoolegs": {
@@ -45,8 +70,12 @@
     "moderation": "Approved"
   },
   "paddlewick": {
-    "operation": "59477aef-dd73-492e-bffd-110f11e928c7",
-    "assetId": "109961477452720",
+    "operation": "7c8d9c25-2dbc-4a73-b9cf-d5189a2fb9cf",
+    "file": "432c727d4e1d5403",
+    "before": [
+      "109961477452720"
+    ],
+    "assetId": "137927714940230",
     "moderation": "Approved"
   },
   "twirlina": {
@@ -55,8 +84,12 @@
     "moderation": "Approved"
   },
   "jellywatt": {
-    "operation": "30eb2ed3-37c6-43d3-ba8a-5a163034fc27",
-    "assetId": "119165909269451",
+    "operation": "44998949-3ed2-432c-b828-a7efd0186476",
+    "file": "c97c7287159cba78",
+    "before": [
+      "119165909269451"
+    ],
+    "assetId": "118558979357227",
     "moderation": "Approved"
   },
   "prickleplug": {
@@ -65,8 +98,12 @@
     "moderation": "Approved"
   },
   "wattapillar": {
-    "operation": "c96dc186-8558-4b5a-8f57-535a18ade2aa",
-    "assetId": "140704234142133",
+    "operation": "90fa735c-e7a6-48a0-ad18-a796e7738e51",
+    "file": "5c72642ef7bf4df3",
+    "before": [
+      "140704234142133"
+    ],
+    "assetId": "130305797738182",
     "moderation": "Approved"
   },
   "plowbert": {
@@ -90,13 +127,21 @@
     "moderation": "Approved"
   },
   "prismoth": {
-    "operation": "64dcd262-cf6d-47cc-aa67-368bd663599e",
-    "assetId": "70637998821695",
+    "operation": "160ed7da-d0ce-4210-b9d1-3624bd878258",
+    "file": "5857b0c5546c3117",
+    "before": [
+      "70637998821695"
+    ],
+    "assetId": "119340862939001",
     "moderation": "Approved"
   },
   "beamantis": {
-    "operation": "7a8c30fb-c493-4909-94de-31495a6b684d",
-    "assetId": "116801846115234",
+    "operation": "99529e27-cab4-4818-b13c-de8be25b306a",
+    "file": "8726038b703ee4e1",
+    "before": [
+      "116801846115234"
+    ],
+    "assetId": "71318917174747",
     "moderation": "Approved"
   },
   "glaciostag": {
@@ -120,118 +165,202 @@
     "moderation": "Approved"
   },
   "drainsnake": {
-    "operation": "2bf87655-98c3-4d61-ab58-7847891284e0",
-    "assetId": "74926952660171",
+    "operation": "29fc43ce-62f1-4edb-9da3-4736ccc99c22",
+    "file": "57350f236f9b27ee",
+    "before": [
+      "74926952660171"
+    ],
+    "assetId": "79052535761101",
     "moderation": "Approved"
   },
   "toastrich": {
-    "operation": "044b4c9d-dcef-4fee-ad2a-cadc21f95d99",
-    "assetId": "119872127104570",
+    "operation": "a5664c83-ef15-45d9-9c4b-4a1f801e47f4",
+    "file": "b9cd3b8da52a4c3a",
+    "before": [
+      "119872127104570"
+    ],
+    "assetId": "98315804259667",
     "moderation": "Approved"
   },
   "bootsy": {
-    "operation": "e1db5132-886c-4bcd-89be-4813684e7492",
-    "assetId": "70771165767290",
+    "operation": "b0fdf136-c7ed-47a7-93a6-be70405352f4",
+    "file": "38352c1c1dbbcbd0",
+    "before": [
+      "70771165767290"
+    ],
+    "assetId": "106052851326982",
     "moderation": "Approved"
   },
   "canfish": {
-    "operation": "55c640cb-198e-4e7d-aefa-8bfadae59245",
-    "assetId": "138492449793304",
+    "operation": "bbbed9ba-5c9c-42a8-a64f-1264278764fe",
+    "file": "a94f619706fe2a17",
+    "before": [
+      "138492449793304"
+    ],
+    "assetId": "106520947447588",
     "moderation": "Approved"
   },
   "tickadile": {
-    "operation": "1b4f6a3f-649d-4413-a142-a88934e624b4",
-    "assetId": "72693988591404",
+    "operation": "09fdc4a1-5f8a-4313-b0c7-8f3100ebcbaf",
+    "file": "96c654d614616cb2",
+    "before": [
+      "72693988591404"
+    ],
+    "assetId": "93450058405358",
     "moderation": "Approved"
   },
   "pendulowl": {
-    "operation": "2fc040b2-9528-4eed-8002-65f7831f152d",
-    "assetId": "125809635145671",
+    "operation": "0856de9e-bc01-4ea9-a186-e4caef699513",
+    "file": "094b7ae257e3e6c1",
+    "before": [
+      "125809635145671"
+    ],
+    "assetId": "116395782899507",
     "moderation": "Approved"
   },
   "coilbra": {
-    "operation": "b4e34d6e-f58e-4398-9341-57b376dedc6a",
-    "assetId": "77639435672329",
+    "operation": "c419baee-c272-4f44-8883-b0b87a14a9b5",
+    "file": "06dcb02be856f1cf",
+    "before": [
+      "77639435672329"
+    ],
+    "assetId": "133110902542048",
     "moderation": "Approved"
   },
   "drummonk": {
-    "operation": "53aa61d1-cc6c-422c-8d4b-f4eeee0aa54b",
-    "assetId": "82232342759268",
+    "operation": "02efc3d7-4eb7-4819-928a-3927d1148654",
+    "file": "fef7f7b6ad012b14",
+    "before": [
+      "82232342759268"
+    ],
+    "assetId": "75151597957131",
     "moderation": "Approved"
   },
   "eelectra": {
-    "operation": "edb47d6e-f78a-4662-9ed9-f397debb99ff",
-    "assetId": "110275610996013",
+    "operation": "521ba5bb-9348-434a-9bf1-490a47171ef2",
+    "file": "c7a9111cf0a010e8",
+    "before": [
+      "110275610996013"
+    ],
+    "assetId": "71526135058511",
     "moderation": "Approved"
   },
   "voltoad": {
-    "operation": "f9c874e9-61f5-42b5-bd0d-8ccdc26e6432",
-    "assetId": "118559969999047",
+    "operation": "fe923151-a204-4fa4-8fe2-f58ec4d32405",
+    "file": "fe633f1d549d94be",
+    "before": [
+      "118559969999047"
+    ],
+    "assetId": "136320041753931",
     "moderation": "Approved"
   },
   "ampaca": {
-    "operation": "d83b9753-9b94-4040-92c6-43ff3ff96b0f",
-    "assetId": "81360936157773",
+    "operation": "8fa7a7d0-41a7-4c79-8f5e-10fc67c25384",
+    "file": "c8ba9f2eb2cb0aa6",
+    "before": [
+      "81360936157773"
+    ],
+    "assetId": "122849169384757",
     "moderation": "Approved"
   },
   "lampguin": {
-    "operation": "1b84df97-8432-4a00-8ffe-31a2fd1e1085",
-    "assetId": "116200286215866",
+    "operation": "54efab42-0787-4645-887d-ba81cba2cd5d",
+    "file": "c449e787e62629b4",
+    "before": [
+      "116200286215866"
+    ],
+    "assetId": "76660834654437",
     "moderation": "Approved"
   },
   "chargehog": {
-    "operation": "1c3df8be-0fae-426d-8f45-8ec0ec367ed2",
-    "assetId": "86087129339876",
+    "operation": "7f865cdd-3380-4e91-b9e3-ba5a0194057d",
+    "file": "a3e21a2850bb8622",
+    "before": [
+      "86087129339876"
+    ],
+    "assetId": "97692669615628",
     "moderation": "Approved"
   },
   "thunderam": {
-    "operation": "80092230-676f-4c2f-b18f-f17fd616da92",
-    "assetId": "118303723588986",
+    "operation": "ab411f91-c391-4360-b1b5-5a941b54d943",
+    "file": "885b17f676cc0f54",
+    "before": [
+      "118303723588986"
+    ],
+    "assetId": "97172011567182",
     "moderation": "Approved"
   },
   "frostusk": {
-    "operation": "f42499d1-f71d-43f2-ac20-636871ac2386",
-    "assetId": "127015756856214",
+    "operation": "b868b957-ba4f-42f2-95b3-a5f1316ba954",
+    "file": "d8eeaab4da5a64d4",
+    "before": [
+      "127015756856214"
+    ],
+    "assetId": "84242608576145",
     "moderation": "Approved"
   },
   "glimmerbat": {
-    "operation": "986907c4-72df-4cd8-97f6-06307e497f13",
-    "assetId": "119245857674867",
+    "operation": "c2b902b7-2a69-4606-b1c8-631689f04f78",
+    "file": "89bf8b505882ecc1",
+    "before": [
+      "119245857674867"
+    ],
+    "assetId": "111602566631515",
     "moderation": "Approved"
   },
   "goldoink": {
-    "operation": "2a00044d-c675-4219-9f42-92fb01444f14",
-    "assetId": "119061634175287",
+    "operation": "ab80bf7a-8d95-4346-bad7-27905369fe9f",
+    "file": "06d73c50d639299b",
+    "before": [
+      "119061634175287"
+    ],
+    "assetId": "138323959707397",
     "moderation": "Approved"
   },
   "meteordillo": {
-    "operation": "121e0ba6-4559-465b-92cf-6a2e29197a94",
-    "assetId": "124999356068466",
-    "moderation": "Approved"
-  },
-  "titanling": {
-    "operation": "9a3a26f3-9337-4b1a-bcbf-32190f572e8a",
-    "assetId": "101172813012683",
+    "operation": "7be50d3d-48fd-4111-afec-bc450a22b71a",
+    "file": "b4126287eed2fad6",
+    "before": [
+      "124999356068466"
+    ],
+    "assetId": "126273657043581",
     "moderation": "Approved"
   },
   "sharkjet": {
-    "operation": "c8d09818-d5dc-4b6a-b460-7436559788ff",
-    "assetId": "110819971589400",
+    "operation": "e57f29c9-101e-4f32-8c10-540fa9fce0fe",
+    "file": "d76f52001a637bc6",
+    "before": [
+      "110819971589400"
+    ],
+    "assetId": "117506242082653",
     "moderation": "Approved"
   },
   "cheetorque": {
-    "operation": "9e106c46-f580-465a-bdd3-9bd2c79fef00",
-    "assetId": "98768185444619",
+    "operation": "1e8d0546-e253-48e7-b011-80a4031e8c34",
+    "file": "b4521662691174e4",
+    "before": [
+      "98768185444619",
+      "135547349042204"
+    ],
+    "assetId": "110398709423315",
     "moderation": "Approved"
   },
   "rotorhawk": {
-    "operation": "4dee882b-2c5c-4945-9386-ce156036eabf",
-    "assetId": "97515201406635",
+    "operation": "9f9890ca-f7e1-4c6c-ab3e-2d1598bc0e54",
+    "file": "eb04bdae7535f96a",
+    "before": [
+      "97515201406635"
+    ],
+    "assetId": "111110010807741",
     "moderation": "Approved"
   },
   "dunebuggle": {
-    "operation": "aa7eb530-011f-4ccd-b1af-b2c01104ecf2",
-    "assetId": "84613557035920",
+    "operation": "3a7a237f-3204-4413-952f-cb6f97067715",
+    "file": "a8c0d7a3c83495d3",
+    "before": [
+      "84613557035920"
+    ],
+    "assetId": "95053187816678",
     "moderation": "Approved"
   },
   "lazerpent": {
@@ -240,13 +369,21 @@
     "moderation": "Approved"
   },
   "raybit": {
-    "operation": "a2682734-d07c-4026-97df-9d839397fd45",
-    "assetId": "73954263959065",
+    "operation": "a5f603a0-f660-4feb-803b-2403d05812f2",
+    "file": "ed83a21f11f49e4c",
+    "before": [
+      "73954263959065"
+    ],
+    "assetId": "78701597944328",
     "moderation": "Approved"
   },
   "photonray": {
-    "operation": "a0f268b6-4634-4866-9ab1-c35750c342ab",
-    "assetId": "112302122831191",
+    "operation": "38b9cc08-6fa1-4b7a-b742-8b7f8b8b1970",
+    "file": "e35e22fded004a5c",
+    "before": [
+      "112302122831191"
+    ],
+    "assetId": "116840975591882",
     "moderation": "Approved"
   },
   "prowlaser": {
@@ -255,28 +392,54 @@
     "moderation": "Approved"
   },
   "reactosaur": {
-    "operation": "e699c17a-e7e9-476b-9dfe-b8f0238a4554",
-    "assetId": "75835102677582",
+    "operation": "3761009e-bae9-48bc-a29c-ec74c7501a71",
+    "file": "4b3e1a2462eb367c",
+    "before": [
+      "75835102677582"
+    ],
+    "assetId": "76454340379431",
     "moderation": "Approved"
   },
   "krakenium": {
-    "operation": "0f2ab6ec-aafa-4f18-9eef-aa9d8bdffa8e",
-    "assetId": "132821937077569",
+    "operation": "b7f9cec5-5e74-4c65-bb61-13bc751a1319",
+    "file": "7b8f00a06c505708",
+    "before": [
+      "132821937077569"
+    ],
+    "assetId": "139559398175566",
     "moderation": "Approved"
   },
   "plasmastodon": {
-    "operation": "e715faf4-57db-44ff-8708-c02fd70bcb81",
-    "assetId": "92449365509059",
+    "operation": "634dce52-645b-4205-8ecf-1ebc899bf59b",
+    "file": "8228787634b84080",
+    "before": [
+      "92449365509059"
+    ],
+    "assetId": "76863526128144",
     "moderation": "Approved"
   },
   "cosmowhale": {
-    "operation": "6112f34d-e8c2-453d-9772-1cfe2f564019",
-    "assetId": "70924583929153",
+    "operation": "e5a48728-8526-443b-ada2-25c02bf212d2",
+    "file": "88611c5c20471380",
+    "before": [
+      "70924583929153"
+    ],
+    "assetId": "101705863847983",
     "moderation": "Approved"
   },
   "supernovix": {
-    "operation": "b473743e-ac0a-4064-88f7-eb6e0e9cc0e6",
-    "assetId": "109353204861150",
+    "operation": "a5f24b95-f4ec-45fd-abdb-c68d77eeeedf",
+    "file": "cffe054ef2d30630",
+    "before": [
+      "109353204861150"
+    ],
+    "assetId": "76039190732735",
+    "moderation": "Approved"
+  },
+  "eternadragon": {
+    "operation": "3e7d1c74-4c3e-44b6-97c2-7ae4c3fcbf45",
+    "file": "4c977e21bbdd3281",
+    "assetId": "135576964415900",
     "moderation": "Approved"
   }
 }

@@ -37,28 +37,28 @@ return function(Config, Session)
 		{ "a player can carry only one core", function()
 			local s = new()
 			s:addPlayer("p1")
-			eq(s:grab("p1", "scrap"), true)
-			eq(s:grab("p1", "starcore"), false)
-			eq(s:carrying("p1"), "scrap")
+			eq(s:grab("p1", "a"), true)
+			eq(s:grab("p1", "z"), false)
+			eq(s:carrying("p1"), "a")
 		end },
 		{ "a player without land cannot grab a core", function()
 			local s = new({ 1 })
 			s:addPlayer("p1")
 			s:addPlayer("p2")
-			eq(s:grab("p2", "scrap"), false)
+			eq(s:grab("p2", "a"), false)
 		end },
 		{ "dropping a core empties the player's hands", function()
 			local s = new()
 			s:addPlayer("p1")
-			s:grab("p1", "scrap")
+			s:grab("p1", "a")
 			s:drop("p1")
 			eq(s:carrying("p1"), nil)
 		end },
 		{ "plugging in a core gives a robot of that rarity and uses up the core", function()
 			local s = new()
 			s:addPlayer("p1")
-			s:grab("p1", "scrap")
-			eq(s:plug("p1", 1, 3, 0), "a")
+			s:grab("p1", "a")
+			eq(s:plug("p1", 1, 3), "a")
 			eq(s:carrying("p1"), nil)
 			eq(s:robotAt(1, 3), "a")
 		end },
@@ -66,44 +66,80 @@ return function(Config, Session)
 			local s = new()
 			s:addPlayer("p1")
 			for i, want in { "a", "b", "c" } do
-				s:grab("p1", "scrap")
-				eq(s:plug("p1", 1, 1, (i - 0.5) / 3), want)
+				eq(s:chooseRobot("scrap", nil, (i - 0.5) / 3), want)
 			end
-			s:grab("p1", "scrap")
-			eq(s:plug("p1", 1, 1, 0.999999), "c", "highest roll")
+			eq(s:chooseRobot("scrap", nil, 0.999999), "c", "highest roll")
+		end },
+		{ "the player gets exactly the robot that stood beside the core", function()
+			local s = Session.new(Config, { scrap = { "a", "b", "c" } }, { 1 })
+			s:addPlayer("p")
+			eq(s:chooseRobot("scrap", nil, 0.5), "b")
+			eq(s:grab("p", "b"), true)
+			eq(s:carrying("p"), "b")
+			eq(s:plug("p", 1, 1), "b")
+			eq(s:robotAt(1, 1), "b")
+			eq(s:carrying("p"), nil)
+		end },
+		{ "a biome gives only its own robots", function()
+			local s = Session.new(Config, { scrap = { "rollalog", "bootsy" }, laser = { "raybit" } }, { 1 })
+			for i = 0, 9 do
+				eq(s:chooseRobot("scrap", nil, i / 10, 1, "Forest"), "rollalog")
+			end
+			eq(s:chooseRobot("laser", nil, 0, 1, "Forest"), "raybit", "a rarity without a robot of its own here")
+		end },
+		{ "every biome has 5 robots, no robot lives in two, and none of its rarities is empty", function()
+			local seen = {}
+			for biome, rarities in Config.Biomes do
+				local count = 0
+				for _, entry in rarities do
+					local here = Config.BiomeRobots[biome][entry[1]]
+					assert(here and #here > 0, biome .. " has no " .. entry[1])
+					for _, id in here do
+						assert(not seen[id], id .. " is in two biomes")
+						seen[id] = true
+						count += 1
+					end
+				end
+				eq(count, 5, biome)
+			end
+		end },
+		{ "nobody can grab a robot that doesn't exist", function()
+			local s = Session.new(Config, { scrap = { "a" } }, { 1 })
+			s:addPlayer("p")
+			eq(s:grab("p", "nonsense"), false)
 		end },
 		{ "a core cannot be plugged into another player's land", function()
 			local s = new()
 			s:addPlayer("p1")
 			s:addPlayer("p2")
-			s:grab("p1", "scrap")
-			eq(s:plug("p1", 2, 1, 0), nil)
-			eq(s:carrying("p1"), "scrap", "still carrying")
+			s:grab("p1", "a")
+			eq(s:plug("p1", 2, 1), nil)
+			eq(s:carrying("p1"), "a", "still carrying")
 			eq(s:robotAt(2, 1), nil, "dock")
 		end },
 		{ "nothing happens at a dock with empty hands", function()
 			local s = new()
 			s:addPlayer("p1")
-			eq(s:plug("p1", 1, 1, 0), nil)
+			eq(s:plug("p1", 1, 1), nil)
 			eq(s:robotAt(1, 1), nil)
 		end },
 		{ "a core in a full dock replaces the robot and its income", function()
 			local s = new()
 			s:addPlayer("p1")
-			s:grab("p1", "scrap")
-			s:plug("p1", 1, 1, 0)
-			s:grab("p1", "starcore")
-			eq(s:plug("p1", 1, 1, 0), "z")
+			s:grab("p1", "a")
+			s:plug("p1", 1, 1)
+			s:grab("p1", "z")
+			eq(s:plug("p1", 1, 1), "z")
 			eq(s:incomeOf("p1"), 2000)
 		end },
 		{ "robots pay their owner every second", function()
 			local s = new()
 			s:addPlayer("p1")
 			s:addPlayer("p2")
-			s:grab("p1", "scrap")
-			s:plug("p1", 1, 1, 0)
-			s:grab("p1", "starcore")
-			s:plug("p1", 1, 2, 0)
+			s:grab("p1", "a")
+			s:plug("p1", 1, 1)
+			s:grab("p1", "z")
+			s:plug("p1", 1, 2)
 			s:tick()
 			s:tick()
 			eq(s:money("p1"), 4002)
@@ -112,8 +148,8 @@ return function(Config, Session)
 		{ "a land is empty for the next player", function()
 			local s = new({ 1 })
 			s:addPlayer("p1")
-			s:grab("p1", "starcore")
-			s:plug("p1", 1, 1, 0)
+			s:grab("p1", "z")
+			s:plug("p1", 1, 1)
 			s:removePlayer("p1")
 			s:addPlayer("p2")
 			eq(s:robotAt(1, 1), nil)
@@ -122,7 +158,7 @@ return function(Config, Session)
 		{ "everyone starts at normal speed", function()
 			local s = new()
 			s:addPlayer("p1")
-			eq(s:speedOf("p1"), 16)
+			eq(s:speedOf("p1"), 30)
 			eq(s:speedPrice("p1"), 25)
 		end },
 		{ "an upgrade costs its price and makes the player faster", function()
@@ -131,7 +167,7 @@ return function(Config, Session)
 			s.players.p1.money = 30
 			eq(s:buySpeed("p1"), true)
 			eq(s:money("p1"), 5, "money left")
-			eq(s:speedOf("p1"), 18, "speed")
+			eq(s:speedOf("p1"), 33, "speed")
 			eq(s:speedPrice("p1"), 40, "next price")
 		end },
 		{ "an upgrade can be bought with exactly enough money", function()
@@ -147,20 +183,27 @@ return function(Config, Session)
 			s.players.p1.money = 24
 			eq(s:buySpeed("p1"), false)
 			eq(s:money("p1"), 24, "money")
-			eq(s:speedOf("p1"), 16, "speed")
+			eq(s:speedOf("p1"), 30, "speed")
 		end },
-		{ "speed stops at 46 after 15 upgrades and costs nothing more", function()
+		{ "speed stops at 210 after 30 upgrades and costs nothing more", function()
 			local s = new()
 			s:addPlayer("p1")
-			s.players.p1.money = 1000000
-			for _ = 1, 15 do
+			s.players.p1.money = 1e12
+			for _ = 1, 30 do
 				eq(s:buySpeed("p1"), true)
 			end
 			local left = s:money("p1")
-			eq(s:speedOf("p1"), 46, "speed")
+			eq(s:speedOf("p1"), 210, "speed")
 			eq(s:speedPrice("p1"), nil, "price")
 			eq(s:buySpeed("p1"), false)
 			eq(s:money("p1"), left, "money")
+		end },
+		{ "every upgrade adds at least as much speed as the one before, and costs more", function()
+			eq(#Config.Speeds, #Config.SpeedPrices + 1, "one speed per price, and the start")
+			for i = 3, #Config.Speeds do
+				assert(Config.Speeds[i] - Config.Speeds[i - 1] >= Config.Speeds[i - 1] - Config.Speeds[i - 2], "upgrade " .. i - 1)
+				assert(Config.SpeedPrices[i - 1] > Config.SpeedPrices[i - 2], "price " .. i - 1)
+			end
 		end },
 		{ "a stranger cannot buy speed", function()
 			eq(new():buySpeed("nobody"), false)
@@ -171,7 +214,7 @@ return function(Config, Session)
 			end
 		end },
 		{ "each biome gives only its own cores", function()
-			local want = { Forest = "scrap wind-up", Lake = "battery wind-up", Desert = "battery turbo", Snow = "laser turbo", Volcano = "fusion laser starcore" }
+			local want = { Forest = "scrap wind-up", Lake = "battery wind-up", Swamp = "battery turbo", Jungle = "laser turbo", ["Coral Reef"] = "fusion laser starcore" }
 			for biome, names in want do
 				local seen, list = {}, {}
 				for i = 0, 999 do seen[Session.pickCore(Config, biome, i / 1000)] = true end
@@ -180,12 +223,12 @@ return function(Config, Session)
 				eq(table.concat(list, " "), names, biome)
 			end
 		end },
-		{ "a Starcore is very rare in the Volcano", function()
+		{ "a Starcore is very rare in the Coral Reef", function()
 			local n = 0
-			for i = 0, 999 do
-				if Session.pickCore(Config, "Volcano", i / 1000) == "starcore" then n += 1 end
+			for i = 0, 9999 do
+				if Session.pickCore(Config, "Coral Reef", i / 10000) == "starcore" then n += 1 end
 			end
-			assert(n >= 5 and n <= 30, "expected 5 to 30 in 1000, got " .. n)
+			assert(n >= 60 and n <= 100, "expected 60 to 100 in 10,000, got " .. n)
 		end },
 	}
 end

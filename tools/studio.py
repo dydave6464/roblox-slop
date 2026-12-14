@@ -23,15 +23,30 @@ FILES = {
     "src/shared/Roam.luau": ('game:GetService("ReplicatedStorage")', "Game", "Roam", "ModuleScript"),
     "src/shared/EventClock.luau": ('game:GetService("ReplicatedStorage")', "Game", "EventClock", "ModuleScript"),
     "src/shared/Traits.luau": ('game:GetService("ReplicatedStorage")', "Game", "Traits", "ModuleScript"),
-    "src/server/Titan.luau": ('game:GetService("ServerScriptService")', "Game", "Titan", "ModuleScript"),
+    "src/server/Events.luau": ('game:GetService("ServerScriptService")', "Game", "Events", "ModuleScript"),
+    "src/shared/EventPieces.luau": ('game:GetService("ReplicatedStorage")', "Game", "EventPieces", "ModuleScript"),
+    "src/shared/MutationSpots.luau": ('game:GetService("ReplicatedStorage")', "Game", "MutationSpots", "ModuleScript"),
+    "src/shared/Skins.luau": ('game:GetService("ReplicatedStorage")', "Game", "Skins", "ModuleScript"),
+    "src/client/RobotLooks.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotLooks", "LocalScript"),
+    "src/shared/TraitLooks.luau": ('game:GetService("ReplicatedStorage")', "Game", "TraitLooks", "ModuleScript"),
+    "src/client/EventView.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "EventView", "LocalScript"),
     "src/client/RobotRoam.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotRoam", "LocalScript"),
     "src/client/RobotMenu.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotMenu", "LocalScript"),
+    "src/shared/Hatch.luau": ('game:GetService("ReplicatedStorage")', "Game", "Hatch", "ModuleScript"),
+    "src/client/HatchShow.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "HatchShow", "LocalScript"),
+    "src/client/Hatching.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "Hatching", "LocalScript"),
+    "src/shared/Sizes.luau": ('game:GetService("ReplicatedStorage")', "Game", "Sizes", "ModuleScript"),
+    "src/shared/Scales.luau": ('game:GetService("ReplicatedStorage")', "Game", "Scales", "ModuleScript"),
+    "src/shared/ScaleSpots.luau": ('game:GetService("ReplicatedStorage")', "Game", "ScaleSpots", "ModuleScript"),
+    "src/shared/Ui.luau": ('game:GetService("ReplicatedStorage")', "Game", "Ui", "ModuleScript"),
+    "src/shared/Places.luau": ('game:GetService("ReplicatedStorage")', "Game", "Places", "ModuleScript"),
+    "src/client/BiomeName.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "BiomeName", "LocalScript"),
     "src/shared/Short.luau": ('game:GetService("ReplicatedStorage")', "Game", "Short", "ModuleScript"),
     "src/shared/CoreEffects.luau": ('game:GetService("ReplicatedStorage")', "Game", "CoreEffects", "ModuleScript"),
     "src/client/CoreEffects.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "CoreEffects", "LocalScript"),
-    "src/client/GuardMotion.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "GuardMotion", "LocalScript"),
     "src/client/RobotMotion.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "RobotMotion", "LocalScript"),
     "src/server/Session.luau": ('game:GetService("ServerScriptService")', "Game", "Session", "ModuleScript"),
+    "src/server/CoreSlots.luau": ('game:GetService("ServerScriptService")', "Game", "CoreSlots", "ModuleScript"),
     "src/server/Chase.luau": ('game:GetService("ServerScriptService")', "Game", "Chase", "ModuleScript"),
     "src/server/Store.luau": ('game:GetService("ServerScriptService")', "Game", "Store", "ModuleScript"),
     "src/server/Admin.luau": ('game:GetService("ServerScriptService")', "Game", "Admin", "ModuleScript"),
@@ -75,16 +90,53 @@ def quote(text):
 
 def test_code():
     out = ["local function load(n, src) local m = Instance.new('ModuleScript') m.Name = n m.Source = src m.Parent = game:GetService('ServerStorage') local ok, r = pcall(require, m) m:Destroy() if not ok then error(n .. ' did not load: ' .. tostring(r), 0) end return r end"]
-    for name, path in (("Config", "src/shared/Config.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("TeamSpec", "tests/team.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Titan", "src/server/Titan.luau"), ("EventsSpec", "tests/events.spec.luau"), ("Admin", "src/server/Admin.luau"), ("AdminSpec", "tests/admin.spec.luau")):
+    for name, path in (("Config", "src/shared/Config.luau"), ("Skins", "src/shared/Skins.luau"), ("SkinsSpec", "tests/skins.spec.luau"), ("Session", "src/server/Session.luau"), ("Chase", "src/server/Chase.luau"), ("SessionSpec", "tests/session.spec.luau"), ("ChaseSpec", "tests/chase.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Events", "src/server/Events.luau"), ("TraitLooks", "src/shared/TraitLooks.luau"), ("EventsSpec", "tests/events.spec.luau"), ("Admin", "src/server/Admin.luau"), ("AdminSpec", "tests/admin.spec.luau"), ("CoreSlots", "src/server/CoreSlots.luau"), ("RunsSpec", "tests/runs.spec.luau"), ("Hatch", "src/shared/Hatch.luau"), ("HatchSpec", "tests/hatch.spec.luau"), ("Sizes", "src/shared/Sizes.luau"), ("Scales", "src/shared/Scales.luau"), ("ScaleSpots", "src/shared/ScaleSpots.luau"), ("AuraSpec", "tests/aura.spec.luau"), ("Ui", "src/shared/Ui.luau"), ("UiSpec", "tests/ui.spec.luau"), ("Short", "src/shared/Short.luau"), ("MoneySpec", "tests/money.spec.luau"), ("Places", "src/shared/Places.luau"), ("PlacesSpec", "tests/places.spec.luau")):
         f = ROOT / path
         out.append(f"local {name} = load('{name}', {quote(f.read_text() if f.exists() else 'return {}')})")
-    out.append("""local lines, failed = {}, 0
-for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, TeamSpec, CoreFxSpec, LevelsSpec, SpacesSpec, RoamSpec, EventsSpec, AdminSpec } do
-    for _, t in spec(Config, Session, Chase, Store, Motion, CoreEffects, Roam, EventClock, Traits, Titan, Admin) do
+    # The rule tests use fixed numbers, so a new price doesn't break them. tests/money.spec.luau checks the real ones.
+    out.append("""local FIXED = setmetatable({
+    StartSpaces = 5, SpacePrices = { 500, 2500, 10000, 50000, 250000, 1000000, 5000000 },
+    Income = { scrap = 1, ["wind-up"] = 3, battery = 10, turbo = 30, laser = 100, fusion = 400, starcore = 2000 },
+    SpeedPrices = { 25, 40, 64, 100, 160, 260, 420, 670, 1100, 1700, 2700, 4400, 7000, 11000, 18000,
+        50000, 110000, 240000, 530000, 1200000, 2500000, 5600000, 12000000, 27000000, 60000000, 130000000, 280000000, 620000000, 1400000000, 3000000000 },
+}, { __index = Config })
+local lines, failed = {}, 0
+for _, spec in { SessionSpec, ChaseSpec, SaveSpec, MotionSpec, CoreFxSpec, LevelsSpec, SpacesSpec, RoamSpec, EventsSpec, AdminSpec, HatchSpec } do
+    for _, t in spec(FIXED, Session, Chase, Store, Motion, CoreEffects, Roam, EventClock, Traits, Admin, Events, TraitLooks, Hatch) do
         local ok, e = pcall(t[2])
         if not ok then failed += 1 end
         table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
     end
+end
+for _, t in RunsSpec(Config, Session, Chase, CoreSlots) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in AuraSpec(Config, Sizes, Scales, ScaleSpots) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in MoneySpec(Config, Session, Short) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in UiSpec(Config, Ui, Short) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in PlacesSpec(Config, Places) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in SkinsSpec(Skins) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
 end
 table.insert(lines, #lines .. ' tests, ' .. failed .. ' failed')
 return table.concat(lines, '\\n')""")

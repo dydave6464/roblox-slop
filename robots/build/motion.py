@@ -34,6 +34,7 @@ class Moves:
         self.parts = {"body": (None, None, V((0, 0, 0)), lambda t: mv())}
         self.standing = ()   # parts that must touch the ground: the body's height follows from them
         self.sliding = set()  # parts meant to slide in and out of what they are joined to
+        self.steps = {}      # leg: its path
         self.stretched = 0   # how far a leg was too short
         self._height, self._cache = {}, {}
 
@@ -82,7 +83,11 @@ class Moves:
         bend: which way the knee points, for legs that are straight in the design."""
         hip, knee, foot = V(hip), V(knee), V(foot)
         bend = V(bend) if bend else knee - hip
+        # Only the part across the leg: otherwise the knee flips when the leg swings past the bend
+        rest = (foot - hip).normalized()
+        bend = (bend - rest * bend.dot(rest)).normalized()
         a, b = (knee - hip).length, (foot - knee).length
+        self.steps[name] = path
 
         def frame(along, across):
             x = along.normalized()
@@ -253,7 +258,7 @@ def beamantis(r):
     m = Moves("Crawl", 1.6, (0, 2.8))
     m.body(lambda t: mv([(Y, 2 * S(t, 1)), (X, 1.5 * S(t, 2))], (0, 0, .08 * S(t, 2))), (0, 0, 3.1))
     for s in (-1, 1):
-        m.add(f"arm{s}", lambda p, s=s: side(p, s) and abs(p.c.x) > 1.1 and 4.3 < p.c.z < 7.6 and p.c.y > 1.9, (s * .5, 1.8, 5.7), lambda t, s=s: mv([(X, 9 * S(t, 1, .25 * s)), (Z, s * 4 * S(t, 2))]))
+        m.add(f"arm{s}", lambda p, s=s: p.tag != "eyes" and side(p, s) and abs(p.c.x) > 1.1 and 4.3 < p.c.z < 7.6 and p.c.y > 1.9, (s * .5, 1.8, 5.7), lambda t, s=s: mv([(X, 9 * S(t, 1, .25 * s)), (Z, s * 4 * S(t, 2))]))
         for y, fy, n in ((.2, 2.4, "front"), (-1.3, -3.6, "back")):
             hip, knee, foot = V((s * .55, y, 3.1)), V((s * 2.0, (y + fy) / 2, 4.1)), V((s * 3.3, fy, 0))
             m.leg(f"{n}{s}", lambda p, a=hip, k=knee: p.m != "g" and ((p.c - (a + k) / 2).length < .25 or (p.c - k).length < .1), lambda p, f=foot, k=knee: (p.c - (f + k) / 2).length < .25,
@@ -659,6 +664,10 @@ def sharkjet(r):
     return m
 
 
+# Back foot, then the front foot on the same side, then the other side: how animals walk
+WALK = {("front", -1): 0, ("front", 1): .5, ("back", -1): .25, ("back", 1): .75}
+
+
 def prowl(r, m, hips, reach, lift, phases, duty):
     """Four legs of a cat. hips: front and back as (hip, knee, foot) on the right side."""
     for s in (-1, 1):
@@ -751,7 +760,7 @@ def prowlaser(r):
     m = Moves("Walk", 1.7, (0, 2 * reach / .6))
     m.body(lambda t: mv([(X, 1.5 * S(t, 2)), (Z, 2 * S(t))], (0, 0, -.4 + .06 * S(t, 2, .1))), (0, 0, 3.2))
     prowl(r, m, {"front": ((.72, 1.5, 2.95), (.82, 1.2, 1.6), (.8, 1.55, .22)), "back": ((.68, -1.75, 3.05), (.8, -1.35, 1.7), (.78, -2.0, .22))},
-          reach, .55, {("front", -1): 0, ("front", 1): .5, ("back", -1): .75, ("back", 1): .25}, .6)
+          reach, .55, WALK, .6)
     m.add("neck", tagged("neck"), (0, 1.9, 3.35), lambda t: mv([(X, -6 + 3 * S(t, 2, .3)), (Z, 5 * S(t))]))
     m.add("head", tagged("head"), (0, 2.75, 3.85), lambda t: mv([(X, 5 - 3 * S(t, 2, .25)), (Z, 12 * S(t, 1, .1))]), "neck")
     m.add("jaw", tagged("jaw"), (0, 3.3, 3.5), lambda t: mv([(X, -10 * up(S(t, 1, .2)))]), "head")
@@ -797,7 +806,7 @@ def plasmastodon(r):
     m = Moves("Walk", 2.2, (0, 2 * reach / .6))
     m.body(lambda t: mv([(Y, 1.5 * S(t)), (X, 1 * S(t, 2))], (0, 0, -.3 + .07 * S(t, 2, .1))), (0, -.5, 4.8))
     prowl(r, m, {"front": ((1.15, 1.15, 4.2), (1.25, 1.29, 2.2), (1.25, 1.15, .4)), "back": ((1.15, -2.0, 4.2), (1.25, -2.18, 2.2), (1.25, -2.0, .4))},
-          reach, .6, {("front", -1): 0, ("front", 1): .5, ("back", -1): .75, ("back", 1): .25}, .6)
+          reach, .6, WALK, .6)
     # The plates float above its back
     m.add("plates", tagged("plates"), r.middle, lambda t: mv([], (0, 0, .14 + .14 * S(t, 1, .2))))
     m.sliding = {"plates"}
@@ -843,5 +852,37 @@ def supernovix(r):
     return m
 
 
+# ---------------------------------------------------------------- Four legs with a wrist or a hock
+def stride(m, r, reach, lift, duty, lean=14, fold=(50, 35), droop=30):
+    """Legs of beast(): the wrist and the hock roll over the standing foot, and fold when it is lifted.
+    lean, fold (front, back), droop: degrees."""
+    for name, hip, knee, hock, toe, ph in r.long:
+        shin, bend, go = hock - toe, fold[name.startswith("back")], path(reach, lift, ph, duty)
+
+        def roll(t, ph=ph, bend=bend):
+            far, high = step(t, ph, duty)
+            return mv([(X, lean * far - bend * high)])
+
+        def foot(t, ph=ph):
+            return mv([(X, -droop * step(t, ph, duty)[1])])
+
+        m.leg(name, tagged(name), tagged(name + "_low"), hip, knee, hock, lambda t, go=go, roll=roll, shin=shin: go(t) + roll(t) @ shin - shin)
+        m.steps[name] = go
+        for part, at, turn, parent in ((name + "_shin", hock, roll, name + "_low"), (name + "_foot", toe, foot, name + "_shin")):
+            m.add(part, tagged(part), at, lambda t, turn=turn, parent=parent: m.world(parent, t).to_3x3().inverted().to_4x4() @ turn(t), parent)
+
+
 # ---------------------------------------------------------------- Events
-from motion_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam, titanling  # noqa: E402,F401
+from motion_events import frostusk, glimmerbat, goldoink, meteordillo, thunderam  # noqa: E402,F401
+from eyes import EYES, blinking  # noqa: E402
+
+for _name in EYES:
+    globals()[_name] = blinking(globals()[_name])
+
+
+# ---------------------------------------------------------------- Living machines: the new smooth shapes replace the old ones
+import motion_living  # noqa: E402
+from designs_living import LIVING  # noqa: E402
+
+for _name in LIVING:
+    globals()[_name] = getattr(motion_living, _name)

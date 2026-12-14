@@ -187,11 +187,11 @@ class Robot:
         root = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(root)
         joints = self._joints(root, motion, mat) if motion else []
-        names = {self.c[k]: n for k, n in (("p", "Primary"), ("s", "Secondary"), ("g", "Glow"), ("d", "Dark"), ("w", "White"))}
+        names = {"@skin": "Skin", **{self.c[k]: n for k, n in (("p", "Primary"), ("s", "Secondary"), ("g", "Glow"), ("d", "Dark"), ("w", "White"))}}
         tris = 0
         for i, (col, bm) in enumerate(self.bm.items()):
             bm.transform(mat)
-            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            if not getattr(self, "living", False): bmesh.ops.recalc_face_normals(bm, faces=bm.faces)  # plates are open behind: their faces are right already
             tris += sum(len(f.verts) - 2 for f in bm.faces)
             part = names.get(col, f"Extra{i}")
             mt = self._material(f"{name}_{part}", col)
@@ -216,6 +216,9 @@ class Robot:
         return root, tris, (hi - lo) * k0
 
     def _material(self, name, col):
+        if col == "@skin":  # a sculpted robot (sculpt.py): one texture for everything that is not a light
+            from sculpt import skin_material
+            return skin_material(name, self.pictures)
         glow, h = col.startswith("*"), col.lstrip("*")
         mt = bpy.data.materials.new(name)
         mt.use_nodes = True
@@ -229,11 +232,12 @@ class Robot:
         return mt
 
     def _object(self, name, bm, mt, parent):
+        if bm.loops.layers.uv: bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])  # tangents, which bumps need, exist only for triangles
         for f in bm.faces:
             f.smooth = True
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
-        me.set_sharp_from_angle(angle=math.radians(38))
+        if not me.uv_layers: me.set_sharp_from_angle(angle=math.radians(38))  # a baked texture has its edges in the picture
         me.materials.append(mt)
         o = bpy.data.objects.new(name, me)
         o.parent = parent
@@ -266,7 +270,7 @@ class Robot:
                 o.keyframe_insert("rotation_quaternion", frame=f)
                 o.keyframe_insert("location", frame=f)
             start, end = motion.world(name, 0), motion.world(name, 1)
-            if max(abs(a - b) for x, y in zip(start, end) for a, b in zip(x, y)) > .01 and name not in ("tread_low", "tread_top"):
+            if max(abs(a - b) for x, y in zip(start, end) for a, b in zip(x, y)) > .01 and name not in ("tread_low", "tread_top") and name not in getattr(motion, "restart", ()):
                 raise ValueError(f"{name} does not loop")
             o.rotation_quaternion, o.location = (1, 0, 0, 0), mat @ pivot
             joints.append(o)

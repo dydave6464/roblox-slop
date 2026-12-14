@@ -3,7 +3,7 @@
   ~/.local/share/uv/tools/blender-mcp/bin/python tools/build_robots.py [robot ids]
 
 Every model in RobotDisplay keeps its place, name tag and attributes, and gets the meshes from
-robots/roblox/. The movement goes to ReplicatedStorage.Game.Moves, where RobotMotion reads it.
+robots/roblox/. Event robots go to ServerStorage.EventRobots instead. The movement goes to ReplicatedStorage.Game.Moves, where RobotMotion reads it.
 A robot is only changed when all its meshes are there and have the right size."""
 import json
 import os
@@ -26,6 +26,26 @@ for name, m in D.meshes do
     if not found[name] then table.insert(bad, name .. " is missing")
     elseif (found[name].Size - size).Magnitude > 0.05 + size.Magnitude * 0.01 then table.insert(bad, name .. " has size " .. tostring(found[name].Size)) end
 end
+for name, m in D.meshes do -- a sculpted robot without its pictures would be one grey colour
+    local skin = m.skin and found[name] and found[name]:FindFirstChildWhichIsA("SurfaceAppearance")
+    if m.skin and not (skin and skin.ColorMap ~= "" and skin.NormalMap ~= "") then table.insert(bad, name .. " has no texture") end
+end
+if D.event then -- not on display: Main makes one of these for every rarity
+    local S = game:GetService("ServerStorage")
+    local folder = S:FindFirstChild("EventRobots") or Instance.new("Folder")
+    folder.Name, folder.Parent = "EventRobots", S
+    model = folder:FindFirstChild(D.id)
+    if not model and #bad == 0 then
+        model = Instance.new("Model")
+        model.Name = D.id
+        workspace.RobotDisplay:FindFirstChildWhichIsA("Model").NameTag:Clone().Parent = model
+        model:SetAttribute("RobotId", D.id)
+        for _, label in model.NameTag:GetChildren() do
+            if label:IsA("TextLabel") and label.Position.Y.Scale < 0.25 then label.Text = D.name end
+        end
+        model.Parent = folder
+    end
+end
 if not model then table.insert(bad, "not in RobotDisplay") end
 if #bad > 0 then source:Destroy() return "NOT CHANGED " .. D.id .. ": " .. table.concat(bad, "; ") end
 
@@ -39,7 +59,7 @@ model.PrimaryPart = root
 local count = 0
 for name, m in D.meshes do
     local p = found[name]:Clone()
-    p:ClearAllChildren()
+    for _, c in p:GetChildren() do if not (m.skin and c:IsA("SurfaceAppearance")) then c:Destroy() end end
     p.Size = Vector3.new(table.unpack(m.size)) * D.scale
     p.CFrame = home * CFrame.new(Vector3.new(table.unpack(m.center)) * D.scale)
     p.Color, p.Material = Color3.fromHex(m.color), m.glow and Enum.Material.Neon or Enum.Material.SmoothPlastic
@@ -65,6 +85,7 @@ return "ok " .. D.id .. " " .. count .. " meshes"
 
 async def main(want):
     assets = json.loads((ROOT / "robots/roblox/assets.json").read_text())
+    names = {x["id"]: x["name"] for x in json.loads((ROOT / "robots/robots.json").read_text()) if x.get("event")}
     async with stdio_client(StdioServerParameters(command=STUDIO), errlog=open(os.devnull, "w")) as (r, w):
         async with ClientSession(r, w) as s:
             await s.initialize()
@@ -82,7 +103,7 @@ async def main(want):
                 top = max(m["center"][1] + m["size"][1] / 2 for m in data["meshes"].values())
                 if data["kind"] in ("Fly", "Swim", "Spin"):  # these rise, and their name tag must stay above them
                     top += max(data["moves"]["body"][1::7]) / 1000 - data["pivots"]["body"][1]
-                info = {"id": name, "scale": SCALE, "top": top * SCALE + 2.4, "meshes": data["meshes"]}
+                info = {"id": name, "scale": SCALE, "top": top * SCALE + 2.4, "meshes": data["meshes"], "event": name in names, "name": names.get(name)}
                 got = await call("insert_asset", assetId=asset["assetId"], assetType="Model", assetName="RobotImport", parentPath="game.Workspace")
                 if '"success"' not in got:
                     print("NOT CHANGED", name, got[:300])

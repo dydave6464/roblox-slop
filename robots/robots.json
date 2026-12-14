@@ -16,9 +16,9 @@
       "One square box patch with 4 tiny rivet spheres on the back"
     ],
     "colors": {
-      "primary": "#b5653a",
-      "secondary": "#5b4636",
-      "glow": "#ffb347"
+      "primary": "#b8623a",
+      "secondary": "#4f4742",
+      "glow": "#ffc23d"
     },
     "height_studs": 3.2
   },
@@ -752,9 +752,9 @@
       "Glowing air intake"
     ],
     "colors": {
-      "primary": "#f0a232",
-      "secondary": "#39404c",
-      "glow": "#49d6ff"
+      "primary": "#f0991f",
+      "secondary": "#22252c",
+      "glow": "#25d9ff"
     },
     "height_studs": 5.6
   },
@@ -1266,28 +1266,5 @@
       "glow": "#ff8a24"
     },
     "height_studs": 4.5
-  },
-  {
-    "id": "titanling",
-    "name": "Titanling",
-    "rarity": "event",
-    "event": "titan",
-    "concept": "A young Titan. It means well, but its fists are too big.",
-    "silhouette": "Wide shoulders and giant fists on tiny legs.",
-    "body": "Dark metal chest with a red heart.",
-    "head": "Small square head with one red eye and two horns.",
-    "arms": "Huge arms that end in fists as big as its chest.",
-    "legs": "Two tiny legs.",
-    "features": [
-      "One red eye",
-      "Walks on its fists",
-      "Two chimneys on its back"
-    ],
-    "colors": {
-      "primary": "#4b4f5e",
-      "secondary": "#2d3040",
-      "glow": "#ff3b30"
-    },
-    "height_studs": 6.5
   }
 ]

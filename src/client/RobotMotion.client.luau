@@ -1,7 +1,8 @@
 -- Moves the parts of the robots near the player. Only for looks, so it runs on each player's
 -- own device. It handles every model tagged "Robot" and reads these attributes:
 --   RobotId, Home (a CFrame: where its feet are and which way it looks)
---   Style = "fight": jumps at a guard.  Moving = false: rests.
+--   Mutation: a folder RobotLooks adds. Its meshes have a Part they sit on and a Rest (their place).
+--   Moving = false: rests.  Style = "chase": runs after a thief, ChaseSpeed studs a second.
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,7 +18,7 @@ local designs = {} -- robot id and size -> loaded movement
 local function design(id, scale)
 	local key = id .. scale
 	if designs[key] == nil then
-		local data = Moves:FindFirstChild(id)
+		local data = Moves:FindFirstChild((string.match(id, "^[^:]+"))) -- "thunderam:laser" moves like "thunderam"
 		designs[key] = data and Motion.load(HttpService:JSONDecode(data.Value), scale) or false
 	end
 	return designs[key]
@@ -41,8 +42,15 @@ local function build(model)
 		table.insert(parts, movement.partOf[name])
 		table.insert(rests, rest)
 	end
+	-- What grew on it moves with the part it sits on
+	local grown = model:FindFirstChild("Mutation")
+	for _, mesh in if grown then grown:GetChildren() else {} do
+		table.insert(meshes, mesh)
+		table.insert(parts, mesh:GetAttribute("Part"))
+		table.insert(rests, mesh:GetAttribute("Rest"))
+	end
 	-- Different starting points, so they don't all move together
-	return { design = movement, meshes = meshes, parts = parts, rests = rests, clock = math.random() * 10, weight = 1 }
+	return { design = movement, meshes = meshes, parts = parts, rests = rests, grown = grown, clock = math.random() * 10, eyes = math.random() * 1000, weight = 1 }
 end
 
 local function add(model)
@@ -80,19 +88,36 @@ RunService.Heartbeat:Connect(function(dt)
 			end
 		end
 
+		if model:FindFirstChild("Mutation") ~= robot.grown then
+			local new = build(model)
+			if new then
+				robot.meshes, robot.parts, robot.rests, robot.grown = new.meshes, new.parts, new.rests, new.grown
+			end
+		end
+
 		local resting = model:GetAttribute("Moving") == false
 		local stands = Motion.rests(robot.design.kind)
 		robot.weight = math.clamp(robot.weight + (if resting and stands then -dt else dt) / SETTLE, 0, 1)
 		robot.clock += if resting and not stands then dt * 0.5 else dt
-		if far > NEAR and frame % 3 ~= 0 then
+		if far > NEAR and frame % 3 ~= 0 and model:GetAttribute("Style") ~= "chase" then
 			continue
 		end
 
-		local root = if model:GetAttribute("Style") == "fight" then home * Motion.fight(now) else home
-		local at = {}
+		local root = home
+		if model:GetAttribute("Style") == "chase" then
+			-- The server sends where it is about 20 times a second. Between that it keeps running.
+			if robot.sent ~= home then
+				robot.sent, robot.sentAt = home, now
+			end
+			local ahead = math.min(now - robot.sentAt, 0.2) * (model:GetAttribute("ChaseSpeed") or 0)
+			local goal = home * CFrame.new(0, 0, -ahead)
+			robot.shown = if robot.shown then robot.shown:Lerp(goal, 1 - math.exp(-18 * dt)) else goal
+			root = robot.shown
+		end
+		local at, closed = {}, Motion.blink(now % 10000 + robot.eyes)
 		for i, mesh in robot.meshes do
 			local part = robot.parts[i]
-			at[part] = at[part] or root * Motion.at(robot.design, part, robot.clock, robot.weight)
+			at[part] = at[part] or root * Motion.at(robot.design, part, robot.clock, robot.weight, closed)
 			table.insert(moved, mesh)
 			table.insert(places, at[part] * robot.rests[i])
 		end

@@ -1,18 +1,17 @@
 -- Which event runs at a moment. It only depends on the time, so every server agrees.
+-- An event starts every 10 minutes. All of them come once in a round, then a new round starts.
 local EventClock = {}
 
-local HOUR = 3600
-
-local function shuffled(config, hour)
+local function shuffled(config, round)
 	local list = table.clone(config.Events.Small)
-	Random.new(hour):Shuffle(list)
+	Random.new(round):Shuffle(list)
 	return list
 end
 
--- The small events of an hour, in order. hour: whole hours since 1970.
-function EventClock.order(config, hour)
-	local list, before = shuffled(config, hour), shuffled(config, hour - 1)
-	-- Changing places 1 and 2 never changes the last one, so the hour before is right too
+-- The events of a round, in order. round: how many whole rounds since 1970.
+function EventClock.order(config, round)
+	local list, before = shuffled(config, round), shuffled(config, round - 1)
+	-- Changing places 1 and 2 never changes the last one, so the round before is right too
 	if list[1] == before[#before] then
 		list[1], list[2] = list[2], list[1]
 	end
@@ -21,12 +20,9 @@ end
 
 local function inSlot(config, slot)
 	local events = config.Events
-	local perHour = HOUR / events.Every
-	local starts, place = slot * events.Every, slot % perHour
-	if place == 0 then
-		return { id = "titan", starts = starts, ends = starts + events.TitanSeconds }
-	end
-	local id = EventClock.order(config, math.floor(slot / perHour))[place]
+	local turns = #events.Small
+	local id = EventClock.order(config, slot // turns)[slot % turns + 1]
+	local starts = slot * events.Every
 	return { id = id, starts = starts, ends = starts + events.SmallSeconds }
 end
 

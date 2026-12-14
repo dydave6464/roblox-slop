@@ -67,15 +67,3 @@ def meteordillo(r):
     for i in range(5):
         m.add(f"flame{i}", tagged(f"flame{i}"), (0, -2.6, 2.2), lambda t, i=i: mv([(Y, 6 * S(t, 2, i * .23))], (0, -.25 * up(S(t, 3, i * .37)), .14 * S(t, 2, i * .31))))
     return m
-
-
-def titanling(r):
-    m = Moves("Walk", 1.8, (0, 2.6))
-    m.body(lambda t: mv([(Y, 5 * S(t)), (Z, 4 * S(t, 1, .25))], (0, 0, -.12 + .08 * S(t, 2, .1))), (0, 0, 3.2))
-    for s in (-1, 1):
-        ph = 0 if s > 0 else .5
-        # The fists carry it, so they step like front legs
-        m.leg(f"arm{s}", tagged(f"arm{s}"), tagged(f"arm{s}_low"), (s * 1.75, 0, 4.35), (s * 2.45, -.3, 2.75), (s * 2.25, .65, 1.1), path(.6, .6, ph), sole=tagged(f"arm{s}_foot"))
-        m.leg(f"leg{s}", tagged(f"leg{s}"), tagged(f"leg{s}_low"), (s * .52, -.45, 2.15), (s * .58, -.25, 1.2), (s * .58, -.45, .25), path(.5, .3, ph + .5), sole=tagged(f"leg{s}_foot"))
-    m.add("head", tagged("head"), (0, .5, 4.6), lambda t: mv([(Z, 10 * S(t, 1, .1)), (Y, -4 * S(t))]))
-    return m

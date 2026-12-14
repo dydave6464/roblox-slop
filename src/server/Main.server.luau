@@ -13,11 +13,18 @@ local short = require(Shared:WaitForChild("Short"))
 local Session = require(script.Parent:WaitForChild("Session"))
 local Chase = require(script.Parent:WaitForChild("Chase"))
 local Store = require(script.Parent:WaitForChild("Store"))
+local CoreSlots = require(script.Parent:WaitForChild("CoreSlots"))
 local Admin = require(script.Parent:WaitForChild("Admin"))
 local Roam = require(Shared:WaitForChild("Roam"))
+local Hatch = require(Shared:WaitForChild("Hatch"))
+local Traits = require(Shared:WaitForChild("Traits"))
+local Sizes = require(Shared:WaitForChild("Sizes"))
+local EventClock = require(Shared:WaitForChild("EventClock"))
+local Events = require(script.Parent:WaitForChild("Events"))
 
 local REACH = 30 -- studs; a little more than the buttons allow, to forgive lag
 local HOVER = 2 -- how high cores float above the road
+local IN_FRONT = 7 -- studs between a player and the core they put down
 
 local random = Random.new()
 local notify = Instance.new("RemoteEvent")
@@ -33,6 +40,12 @@ adminAction.Parent = Shared
 local robotAction = Instance.new("RemoteEvent")
 robotAction.Name = "RobotAction"
 robotAction.Parent = Shared
+local placeAction = Instance.new("RemoteEvent")
+placeAction.Name = "PlaceCore"
+placeAction.Parent = Shared
+local openAction = Instance.new("RemoteEvent") -- the owner asks to open a ready core
+openAction.Name = "OpenCore"
+openAction.Parent = Shared
 
 -- The models on display are also the originals that get copied
 
@@ -58,13 +71,79 @@ for _, model in workspace.RobotDisplay:GetChildren() do
 	if model:IsA("Model") then
 		local id, rarity = model:GetAttribute("RobotId"), model:GetAttribute("Rarity")
 		robotModels[id] = model:Clone()
-		local _, size = model:GetBoundingBox()
-		robotModels[id]:SetAttribute("Radius", (size.X + size.Z) / 4)
 		model:SetAttribute("Home", model:GetPivot())
 		CollectionService:AddTag(model, "Robot") -- RobotMotion moves everything with this tag
 		robotsByRarity[rarity] = robotsByRarity[rarity] or {}
 		table.insert(robotsByRarity[rarity], id)
 	end
+end
+
+local function heightOf(model)
+	local _, size = model:GetBoundingBox()
+	return size.Y
+end
+local function lengthOf(model)
+	local _, size = model:GetBoundingBox()
+	return math.max(size.X, size.Y, size.Z)
+end
+-- Everything that depends on the size of a robot, in one place
+local function grow(model, times)
+	model:ScaleTo(model:GetScale() * times)
+	model.NameTag.StudsOffsetWorldSpace *= times
+	model:SetAttribute("Scale", model:GetAttribute("Scale") * times)
+	local _, size = model:GetBoundingBox()
+	model:SetAttribute("Radius", (size.X + size.Z) / 4)
+end
+-- The rarer, the bigger. The display keeps the sizes the robots were made with.
+for rarity, ids in robotsByRarity do
+	local own = {}
+	for _, id in ids do
+		own[id] = lengthOf(robotModels[id])
+	end
+	for id, length in Sizes.lengths(Config.RobotLengths[rarity], own) do
+		grow(robotModels[id], length / own[id])
+	end
+end
+
+-- Event robots exist in every rarity, as long as an average robot of it
+local eventRobots = {}
+local titles = {} -- event robot -> the name of its event
+for _, event in Config.Traits do
+	titles[event.robot] = event.title
+end
+local eventFolder = ServerStorage:FindFirstChild("EventRobots")
+for _, model in if eventFolder then eventFolder:GetChildren() else {} do
+	eventRobots[model.Name] = true
+	for rarity, ids in robotsByRarity do
+		local total = 0
+		for _, id in ids do
+			total += lengthOf(robotModels[id])
+		end
+		local copy = model:Clone()
+		grow(copy, total / #ids / lengthOf(model))
+		copy:SetAttribute("RobotId", model.Name .. ":" .. rarity)
+		copy:SetAttribute("Rarity", rarity)
+		local from, to = labels(robotModels[ids[1]]).rarity, labels(copy).rarity
+		to.Text, to.TextColor3 = from.Text .. (if titles[model.Name] then ", " .. titles[model.Name] .. " only" else ""), from.TextColor3
+		robotModels[model.Name .. ":" .. rarity] = copy
+	end
+end
+
+-- A copy of a robot, as big as its event and tier make it. RobotLooks adds the rest of its look.
+local function copyRobot(robotId, trait)
+	local robot = robotModels[robotId]:Clone()
+	local times = Traits.growth(Config, trait, heightOf(robot))
+	if times > 1 then
+		robot:ScaleTo(robot:GetScale() * times)
+		robot:SetAttribute("Scale", robot:GetAttribute("Scale") * times)
+		robot:SetAttribute("Radius", robot:GetAttribute("Radius") * times)
+	end
+	local info = Traits.get(Config, trait)
+	if info then
+		robot:SetAttribute("Trait", trait)
+		robot.NameTag.StudsOffsetWorldSpace *= times * (if info.tier > 2 then 1.25 else 1.1) -- above what grows on it
+	end
+	return robot
 end
 
 local lands, landIds = {}, {}
@@ -75,28 +154,44 @@ for _, land in workspace.Lands:GetChildren() do
 end
 table.sort(landIds)
 
-local session = Session.new(Config, robotsByRarity, landIds)
+local session = Session.new(Config, robotsByRarity, landIds, Traits, eventRobots)
 
 local function isNear(player, position)
 	local root = player.Character and player.Character.PrimaryPart
 	return root ~= nil and (root.Position - position).Magnitude <= REACH
 end
 
+-- "Midas Goldoink"
+local function titleOf(robotId, trait)
+	local info = Traits.get(Config, trait)
+	return (if info then info.name .. " " else "") .. labels(robotModels[robotId]).name.Text
+end
+
+local frames = {} -- land id -> middle of its floor, looking at the entrance
+
 local function publish(player)
 	if not session.players[player] then
 		return -- already left
 	end
-	player:SetAttribute("LandId", session:landOf(player))
+	local landId = session:landOf(player)
+	player:SetAttribute("LandFrame", landId and frames[landId])
+	player:SetAttribute("LandId", landId)
 	player:SetAttribute("Carrying", session:carrying(player))
 	player:SetAttribute("Money", session:money(player))
 	player:SetAttribute("Income", session:incomeOf(player))
-	player:SetAttribute("Power", session:powerOf(player))
 	player:SetAttribute("Speed", session:speedOf(player))
 	player:SetAttribute("SpeedPrice", session:speedPrice(player))
-	player:SetAttribute("SpacePrice", session:spacePrice(player))
+	local cores = {} -- for the card on the screen: the cores themselves may be too far away to see
+	for slot = 1, if landId then session:spacesOf(player) else 0 do
+		local hatch = session:hatchingAt(landId, slot)
+		if hatch then
+			table.insert(cores, { title = titleOf(session:robotAt(landId, slot), session:traitAt(landId, slot)), at = hatch.at, ready = hatch.ready == true })
+		end
+	end
+	player:SetAttribute("Cores", HttpService:JSONEncode(cores))
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
-		stats.Money.Value = session:money(player)
+		stats.Money.Value = math.min(math.floor(session:money(player)), 9e18) -- the most an IntValue can hold
 	end
 end
 
@@ -112,15 +207,15 @@ local function addPrompt(parent, tag, object, action, hold, distance)
 	return prompt
 end
 
--- Guards. One sleeps at the far end of each biome. Each thief gets their own chaser.
+-- Models: the robot beside a core. It chases whoever takes the core.
 
 local road = workspace.Road
 local HOME_Z = road.Base.Position.Z - road.Base.Size.Z / 2
-local guards = Instance.new("Folder")
-guards.Name = "Guards"
-guards.Parent = workspace
-local guardPace = 1 -- set in the admin panel: 2 is twice as fast, 0 is no guards
-local sleepers, chasers = {}, {} -- biome -> model, player -> { chase, model, biome, awake }
+local modelPace = 1 -- set in the admin panel: 2 is twice as fast, 0 is no chase
+local chasing = Instance.new("Folder")
+chasing.Name = "Chasing"
+chasing.Parent = workspace
+local chasers = {} -- player -> { chase, model, title, awake }
 
 local function floatingText(size, distance, lines)
 	local gui = Instance.new("BillboardGui")
@@ -143,138 +238,40 @@ local function floatingText(size, distance, lines)
 	return gui
 end
 
--- GuardMotion plays the movement that fits the state: "sleep", "chase", "fight" or "down"
-local function setGuard(model, state)
-	model:SetAttribute("State", state)
-	local eyes, awake = model[model:GetAttribute("Eyes")], state == "chase" or state == "fight"
-	eyes.Color = Color3.fromHex(if awake then "ff3527" else "4a1d1c")
-	eyes.Material = if awake then Enum.Material.Neon else Enum.Material.SmoothPlastic
-end
-
--- A sleeping guard. Its root is an invisible part in the middle of its body.
-local function makeGuard(biome)
-	local model = ServerStorage.GuardModels[biome]:Clone()
-	model.Name = biome .. "Guard"
-	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- players move its parts, the server only its root
-	local power = Config.GuardPower[biome]
-	local gui = floatingText(UDim2.fromScale(26, 8), 450, { model:GetAttribute("Title"), "Power " .. power })
-	gui.StudsOffsetWorldSpace = Vector3.new(0, Config.GuardHeights[biome] - model:GetAttribute("RootHeight") + 6, 0)
-	gui.Parent = model.PrimaryPart
-	gui:SetAttribute("Power", power)
-	CollectionService:AddTag(gui, "GuardLabel") -- Hud colours it: green if your team can win
-	setGuard(model, "sleep")
-	CollectionService:AddTag(model, "Guard")
-	return model
-end
-
-local function guardHome(biome)
-	local floor = road[biome]
-	return floor.Position + Vector3.new(0, floor.Size.Y / 2, -floor.Size.Z / 2)
-end
-local function guardHeight(biome)
-	return Vector3.yAxis * ServerStorage.GuardModels[biome]:GetAttribute("RootHeight")
-end
-
-for biome in Config.Biomes do
-	local guard = makeGuard(biome)
-	local home = guardHome(biome) + guardHeight(biome)
-	guard:PivotTo(CFrame.lookAt(home, home + Vector3.zAxis))
-	guard.Parent = guards
-	sleepers[biome] = guard
-end
-
-local function showSleeper(biome)
-	local busy = false
-	for _, c in chasers do
-		busy = busy or c.biome == biome
-	end
-	sleepers[biome].Parent = if busy then nil else guards
-end
-
-local renderLand
-
--- The team's robots jump between the guard and the player; their places at home stay empty meanwhile
-local function showFight(player, c)
-	local landId = session:landOf(player)
-	local guard = CFrame.new(c.chase.position) * c.face
-	c.fighters = Instance.new("Folder")
-	c.fighters.Name = "Fighters"
-	local apart = 20
-	for _, robotId in session.teams[landId] do
-		apart = math.max(apart, 2 * robotModels[robotId]:GetAttribute("Radius") + 2)
-	end
-	for spot, robotId in session.teams[landId] do
-		local robot = robotModels[robotId]:Clone()
-		robot:PivotTo(guard * CFrame.new((spot - 2) * apart, 0, -24) * CFrame.Angles(0, math.pi, 0))
-		robot:SetAttribute("Home", robot:GetPivot())
-		robot:SetAttribute("Style", "fight")
-		CollectionService:AddTag(robot, "Robot")
-		robot.Parent = c.fighters
-	end
-	c.fighters.Parent = workspace
-	renderLand(landId, true)
-end
-
-local function endFight(player, c)
-	if c.fighters then
-		c.fighters:Destroy()
-		c.fighters = nil
-		local landId = session:landOf(player)
-		if landId then
-			renderLand(landId)
-		end
-	end
-end
+local renderLand, needs
 
 local function stopChase(player)
 	local c = chasers[player]
 	if c then
 		chasers[player] = nil
-		endFight(player, c)
 		c.model:Destroy()
-		showSleeper(c.biome)
+		player:SetAttribute("Chased", nil)
 	end
 end
 
-local function startChase(player, biome)
+-- The model that stood beside the core runs after the thief
+local function startChase(player, model, rarity)
 	stopChase(player)
-	if guardPace == 0 then
+	if modelPace == 0 then
+		model:Destroy()
 		return
 	end
-	local model = makeGuard(biome)
-	model:PivotTo(sleepers[biome]:GetPivot())
-	local root = model.PrimaryPart
-	root.Anchored = false
-	-- The server decides where the guard is. These two make the movement look smooth.
-	local attachment = Instance.new("Attachment")
-	attachment.Parent = root
-	local position = Instance.new("AlignPosition")
-	position.Mode = Enum.PositionAlignmentMode.OneAttachment
-	position.Attachment0, position.RigidityEnabled, position.Position = attachment, true, root.Position
-	position.Parent = root
-	local turn = Instance.new("AlignOrientation")
-	turn.Mode = Enum.OrientationAlignmentMode.OneAttachment
-	turn.Attachment0, turn.RigidityEnabled, turn.CFrame = attachment, true, root.CFrame.Rotation
-	turn.Parent = root
-	model.Parent = guards
-	root:SetNetworkOwner(nil)
-	chasers[player] = {
-		chase = Chase.new(Config, biome, guardHome(biome), HOME_Z, session:powerOf(player), session:speedOf(player)),
-		model = model,
-		biome = biome,
-		awake = false,
-		face = CFrame.Angles(0, math.pi, 0), -- which way the guard looks
-		position = position,
-		turn = turn,
-	}
-	chasers[player].chase.speed *= guardPace
-	showSleeper(biome)
+	local home = model:GetAttribute("Home")
+	local chase = Chase.new(Config, rarity, home.Position, HOME_Z, session:speedOf(player))
+	chase.speed *= modelPace
+	model:SetAttribute("ChaseSpeed", chase.speed)
+	model.Parent = chasing
+	chasers[player] = { chase = chase, model = model }
 end
 
 -- Carrying
 
-local spawnCore
-local taken = {} -- player -> where their core came from: { biome, spot, rarity }
+local spawnCore, events
+local arena -- where the event is: { at, radius, sign, starts }. Nothing of it shows but its cores and a countdown
+local taken = {} -- player -> where their core came from: { biome, spot, robotId, trait, plan, slot, token }
+local slots = CoreSlots.new(Config, Session.pickCore, function()
+	return random:NextNumber()
+end)
 
 local function stopCarrying(player)
 	stopChase(player)
@@ -291,14 +288,27 @@ local function loseCore(player)
 	local from = taken[player]
 	if from then
 		taken[player] = nil
-		spawnCore(from.biome, from.spot, from.rarity)
+		local back
+		if from.slot then
+			back = slots:giveBack(from.biome, from.slot, from.token)
+		else -- a core from an event only goes back while that event runs
+			back = not from.trait or (from.plan and events:open() == from.plan)
+		end
+		if back then
+			spawnCore(from.biome, from.spot, from.robotId, from.trait, from.slot)
+		end
 	end
 end
 
-local function holdCore(player, rarity)
+local function holdCore(player, rarity, trait)
 	local root = player.Character.PrimaryPart
 	local core = coreModels[rarity]:Clone()
 	core.Name = "HeldCore"
+	local info = Traits.get(Config, trait)
+	if info then
+		core:ScaleTo(core:GetScale() * math.min(info.size, 1.25)) -- the player must see where they run
+		core:SetAttribute("Trait", trait)
+	end
 	core.NameTag:Destroy() -- it would cover the money display
 	core:PivotTo(root.CFrame * CFrame.new(0, 3.2, 0))
 	for _, part in core:GetDescendants() do
@@ -319,31 +329,106 @@ local cores = Instance.new("Folder")
 cores.Name = "Cores"
 cores.Parent = workspace
 
-local function freeSpot(floor)
-	local x, z = floor.Size.X / 2 - 8, floor.Size.Z / 2 - 12
-	local spot
-	for _ = 1, 20 do
-		spot = floor.Position + Vector3.new(random:NextNumber(-x, x), floor.Size.Y / 2 + HOVER, random:NextNumber(-z, z))
-		local clear = true
-		for _, other in cores:GetChildren() do
-			if (other:GetPivot().Position - spot).Magnitude < 25 then
-				clear = false
-				break
-			end
+-- What lies on the road: core -> { biome, spot, robotId, rarity, trait, slot, model }
+local onRoad = {}
+
+local function nameOf(robotId)
+	return labels(robotModels[robotId]).name.Text
+end
+
+-- The robot a new core holds. Not one that already stands in this biome, if there is another choice.
+local function newRobot(rarity, trait, biome)
+	local robotId
+	for _ = 1, 8 do
+		robotId = session:chooseRobot(rarity, trait, random:NextNumber(), random:NextNumber(), biome)
+		local known = false
+		for _, info in onRoad do
+			known = known or info.biome == biome and info.robotId == robotId
 		end
-		if clear then
+		if not known then
 			break
 		end
 	end
-	return spot
+	return robotId
 end
 
--- Without a spot and rarity, it makes a new random core
-local onRoad = {} -- core -> { biome, spot, rarity }
-function spawnCore(biome, spot, rarity)
-	rarity = rarity or Session.pickCore(Config, biome, random:NextNumber())
-	spot = spot or freeSpot(road[biome])
+-- A free place beside the road. near, far: studs from the middle of the biome, towards home and away from it.
+-- Cores on the same side keep apart, so their models have room.
+local function roadside(biome, near, far, apart)
+	local floor = road[biome]
+	local top = floor.Position + Vector3.yAxis * (floor.Size.Y / 2 + HOVER)
+	local best, most
+	for _ = 1, 30 do
+		local side = if random:NextNumber() < 0.5 then -1 else 1
+		local spot = top + Vector3.new(side * random:NextNumber(Config.RoadSide[1], Config.RoadSide[2]), 0, random:NextNumber(far, near))
+		local free = math.huge
+		for _, info in onRoad do
+			if info.biome == biome and (info.spot.X > floor.Position.X) == (side > 0) then
+				free = math.min(free, math.abs(info.spot.Z - spot.Z))
+			end
+		end
+		if free >= apart then
+			return spot
+		end
+		if not most or free > most then
+			best, most = spot, free
+		end
+	end
+	return best -- crowded: the most free place it found
+end
+
+-- Every slot has its own part of the biome, so the cores of a biome lie far apart
+local function normalSpot(biome, slot)
+	local half = road[biome].Size.Z / 2
+	local part = (2 * half - 45) / Config.CoresPerBiome
+	local near = half - 15 - (slot - 1) * part
+	return roadside(biome, near - 12, near - part + 12, 26)
+end
+
+-- The robot inside a core, standing on its far side, so the way home is open
+local function makeModel(robotId, trait, spot)
+	local model = copyRobot(robotId, trait)
+	local rarity = session:rarityOfRobot(robotId)
+	local info = Traits.get(Config, trait)
+	labels(model).name.Text = (if info then info.name .. " " else "") .. nameOf(robotId)
+	labels(model).rarity.Text ..= "  +$" .. short(Session.strength(Config, rarity, 1) * session:bonus(trait)) .. "/s"
+	-- The pieces around an event core reach 8 studs, so its model stands further away
+	local apart = model:GetAttribute("Radius") + (if trait then 9 else 5)
+	local feet = spot - Vector3.new(0, HOVER, if trait then math.max(apart, 12) else apart)
+	local middle = Vector3.new(road.Base.Position.X, feet.Y, feet.Z)
+	model.Name = "Model"
+	model:SetAttribute("Home", CFrame.lookAt(feet, middle))
+	model:SetAttribute("Moving", false)
+	model:PivotTo(CFrame.lookAt(feet, middle))
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide = false -- players run past and through it
+		end
+	end
+	CollectionService:AddTag(model, "Robot")
+	return model
+end
+
+-- A core and its model always disappear together
+local function removeCore(core)
+	onRoad[core].model:Destroy()
+	onRoad[core] = nil
+	core:Destroy()
+end
+
+
+-- trait: from an event. slot: its place in CoreSlots. Event and admin cores have none, so they
+-- are not replaced.
+function spawnCore(biome, spot, robotId, trait, slot)
+	local rarity = session:rarityOfRobot(robotId)
 	local core = coreModels[rarity]:Clone()
+	local info = Traits.get(Config, trait)
+	local name = (if info then info.name .. " " else "") .. nameOf(robotId)
+	if info then
+		core:ScaleTo(core:GetScale() * info.size)
+		core:SetAttribute("Trait", trait)
+	end
+	core.NameTag:Destroy() -- its model shows what is inside
 	core:PivotTo(CFrame.new(spot) * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0))
 
 	local handle = Instance.new("Part")
@@ -352,7 +437,7 @@ function spawnCore(biome, spot, rarity)
 	handle.CFrame = core:GetPivot() + Vector3.yAxis * 1.5
 	handle.Transparency, handle.Anchored, handle.CanCollide = 1, true, false
 	handle.Parent = core
-	local prompt = addPrompt(handle, "CorePrompt", labels(core).name.Text, "Grab", 0.4, 12)
+	local prompt = addPrompt(handle, "CorePrompt", name, "Grab", 0.4, 12)
 
 	local gone = false
 	prompt.Triggered:Connect(function(player)
@@ -360,70 +445,82 @@ function spawnCore(biome, spot, rarity)
 		if gone or not humanoid or humanoid.Health <= 0 or not isNear(player, handle.Position) then
 			return
 		end
-		if not session:grab(player, rarity) then
+		if trait and arena and os.time() < arena.starts then
+			notify:FireClient(player, "Opens in " .. Hatch.words(arena.starts - os.time()))
+			return
+		end
+		if not session:grab(player, robotId, trait) then
 			return
 		end
 		gone = true
+		local model = onRoad[core].model
 		onRoad[core] = nil
-		taken[player] = { biome = biome, spot = spot, rarity = rarity }
-		holdCore(player, rarity)
-		startChase(player, biome)
+		taken[player] = {
+			biome = biome, spot = spot, robotId = robotId, trait = trait, plan = events:open(),
+			slot = slot, token = slot and slots:take(biome, slot),
+		}
+		holdCore(player, rarity, trait)
+		if not session:freeSpace(player) then
+			notify:FireClient(player, "Your plot is full!")
+		end
+		startChase(player, model, rarity)
 		publish(player)
 		core:Destroy()
 	end)
+	local model = makeModel(robotId, trait, spot)
+	model.Parent = cores
 	core.Parent = cores
-	onRoad[core] = { biome = biome, spot = spot, rarity = rarity }
-
-	-- A core that is too deep for everyone must not stay forever. Not while somebody is close to it.
-	task.delay(Config.CoreStaySeconds * random:NextNumber(0.8, 1.2), function()
-		while not gone do
-			local near = false
-			for _, player in Players:GetPlayers() do
-				local root = player.Character and player.Character.PrimaryPart
-				near = near or root ~= nil and (root.Position - handle.Position).Magnitude < 60
+	onRoad[core] = { biome = biome, spot = spot, robotId = robotId, rarity = rarity, trait = trait, slot = slot, model = model }
+	if slot then
+		task.delay(Config.CoreStaySeconds * random:NextNumber(0.8, 1.2), function()
+			while onRoad[core] do
+				local near = false
+				for _, player in Players:GetPlayers() do
+					local root = player.Character and player.Character.PrimaryPart
+					near = near or root ~= nil and (root.Position - spot).Magnitude < 60
+				end
+				if not near then
+					gone = true
+					removeCore(core)
+					slots:renew(biome, slot, os.clock())
+					return
+				end
+				task.wait(5)
 			end
-			if not near then
-				gone = true
-				onRoad[core] = nil
-				core:Destroy()
-				spawnCore(biome)
-				return
-			end
-			task.wait(5)
-		end
-	end)
+		end)
+	end
 end
 
--- Lands: the charging machine, the robots that walk around and the team
+-- Lands: the robots that walk around and the cores that hatch
 
-local frames = {} -- land id -> middle of its floor, looking at the entrance
-local machines = {} -- land id -> { part, plug, buy }
-local teamSpots = {} -- land id -> { team spot -> { part, prompt, frame } }
 for landId, land in lands do
 	local floor = land.Floor
 	local middle = floor.Position + Vector3.yAxis * floor.Size.Y / 2
 	frames[landId] = CFrame.lookAt(middle, middle + Vector3.new(-math.sign(middle.X), 0, 0))
 end
 
-local function nameOf(robotId)
-	return labels(robotModels[robotId]).name.Text
-end
-
 local function stars(level)
 	return string.rep("★", level)
 end
 
+-- The player can't pay this: says how much more it takes
+function needs(player, price)
+	notify:FireClient(player, "You need " .. short(math.ceil(price - session:money(player))) .. " more")
+end
+
 -- Adds the robot, or changes only its text if it is already there. A new robot without a
 -- place walks: every player's device moves it (RobotRoam), starting at "from" or anywhere.
-local function showRobot(land, name, robotId, level, line, place, from)
+local function showRobot(land, name, robotId, level, line, place, from, trait)
 	local robot = land.Robots:FindFirstChild(name)
-	if robot and robot:GetAttribute("RobotId") ~= robotId then
+	if robot and (robot:GetAttribute("RobotId") ~= robotId or robot:GetAttribute("Trait") ~= trait) then
 		robot:Destroy()
 		robot = nil
 	end
 	local isNew = not robot
-	robot = robot or robotModels[robotId]:Clone()
+	robot = robot or copyRobot(robotId, trait)
 	robot:SetAttribute("Level", level)
+	local info = Traits.get(Config, trait)
+	labels(robot).name.Text = (if info then info.name .. " " else "") .. nameOf(robotId)
 	labels(robot).rarity.Text = labels(robotModels[robotId]).rarity.Text .. "  " .. line .. (if level > 1 then "  " .. stars(level) else "")
 	if isNew then
 		robot.Name = name
@@ -440,54 +537,154 @@ local function showRobot(land, name, robotId, level, line, place, from)
 	end
 end
 
--- Shows every robot of a land where the session says it is, and updates the buttons.
--- from: space -> where its new robot starts walking
-function renderLand(landId, teamIsAway, from)
+-- Puts a hatching core on the land, or changes only its time if it is already there.
+-- Every player's device shows the time and the shaking (Hatching, CoreEffects).
+local function showHatching(land, slot, robotId, trait, hatch)
+	local core = land.Hatching:FindFirstChild("Core" .. slot)
+	if core and (core:GetAttribute("RobotId") ~= robotId or core:GetAttribute("Trait") ~= trait) then
+		core:Destroy()
+		core = nil
+	end
+	if core then
+		core:SetAttribute("HatchAt", hatch.at)
+		core:SetAttribute("Ready", hatch.ready)
+		return
+	end
+	local info, robot = Traits.get(Config, trait), robotModels[robotId]
+	core = coreModels[session:rarityOfRobot(robotId)]:Clone()
+	if info then
+		core:ScaleTo(core:GetScale() * info.size)
+	end
+	core.NameTag:Destroy()
+	local _, size = core:GetBoundingBox()
+	local radius, cores = (size.X + size.Z) / 4, {}
+	for _, other in land.Hatching:GetChildren() do
+		table.insert(cores, { position = other:GetAttribute("Spot"), radius = other:GetAttribute("Radius") })
+	end
+	local wanted = Vector2.new(hatch.x or 0, hatch.z or 0)
+	local room = robot:GetAttribute("Radius") * Traits.growth(Config, trait, heightOf(robot))
+	local spot = Roam.free(Roam.Land, cores, wanted, radius, room) or Vector2.zero
+	hatch.x, hatch.z = spot.X, spot.Y
+	local text = labels(robot)
+	for name, value in {
+		LandId = land:GetAttribute("LandId"), Slot = slot, RobotId = robotId, HatchAt = hatch.at, Spot = spot, Radius = radius,
+		Title = (if info then info.name .. " " else "") .. text.name.Text, RarityText = text.rarity.Text, RarityColor = text.rarity.TextColor3,
+	} do
+		core:SetAttribute(name, value)
+	end
+	core:SetAttribute("Ready", hatch.ready)
+	core:SetAttribute("Steps", session:hatchSteps(robotId, trait))
+	core:SetAttribute("Odds", session:oddsOf(robotId, trait, hatch.biome))
+	core:SetAttribute("Trait", trait)
+	core:SetAttribute("Biome", hatch.biome) -- keeps the shape of where it was found
+	for _, part in core:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored, part.CanCollide = true, false
+		end
+	end
+	core.Name = "Core" .. slot
+	core:PivotTo(frames[land:GetAttribute("LandId")] * CFrame.new(spot.X, HOVER, spot.Y))
+	CollectionService:AddTag(core, "Hatching")
+	core.Parent = land.Hatching
+end
+
+-- The wooden sign outside each plot, beside the entrance: how many robots fit, and the button to make room for
+-- more. Made of plain parts. Only the player of the plot can use it, and not while carrying a core (Hud, Session).
+local signs = {} -- land id -> { count, price, prompt }
+local function buildSign(land, landId)
+	local model = Instance.new("Model")
+	model.Name = "UpgradeSign"
+	local at = frames[landId] * CFrame.new(46, 0, -107)
+	local function wood(size, place, color, material)
+		local part = Instance.new("Part")
+		part.Size, part.CFrame, part.Color, part.Material = size, at * place, Color3.fromHex(color), material or Enum.Material.Wood
+		part.Anchored, part.TopSurface, part.BottomSurface = true, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		part.Parent = model
+		return part
+	end
+	for _, x in { -4, 4 } do
+		wood(Vector3.new(0.9, 9.4, 0.9), CFrame.new(x, 3.7, 0.5), "6b4426")
+		wood(Vector3.new(1.2, 0.4, 1.2), CFrame.new(x, 8.5, 0.5), "54341c")
+	end
+	for i = 0, 2 do -- three planks, not quite straight
+		wood(Vector3.new(10.4 - i % 2 * 0.5, 1.75, 0.5), CFrame.new(0, 3.4 + i * 1.8, -0.15) * CFrame.Angles(0, 0, math.rad(({ 0.8, -0.5, 0.4 })[i + 1])), ({ "a9713f", "b57c48", "a0693a" })[i + 1], Enum.Material.WoodPlanks)
+	end
+	local face = wood(Vector3.new(9.6, 5.2, 0.1), CFrame.new(0, 5.2, -0.5), "ffffff")
+	face.Name, face.Transparency, face.CanCollide = "Face", 1, false
+	local gui = Instance.new("SurfaceGui")
+	gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.MaxDistance = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 50, 250
+	gui.LightInfluence = 0.3
+	local function line(y, height, color)
+		local label = Instance.new("TextLabel")
+		label.Position, label.Size, label.BackgroundTransparency = UDim2.fromScale(0.04, y), UDim2.fromScale(0.92, height), 1
+		label.Font, label.TextScaled, label.TextColor3 = Enum.Font.FredokaOne, true, Color3.fromHex(color)
+		local edge = Instance.new("UIStroke")
+		edge.Color, edge.Thickness, edge.Parent = Color3.fromHex("3b2412"), 5, label
+		label.Parent = gui
+		return label
+	end
+	local count, price = line(0.06, 0.42, "ffffff"), line(0.53, 0.4, "a5ee8d")
+	gui.Parent = face
+	local prompt = addPrompt(face, "SpacePrompt", "Your plot", "", 0.5, 16)
+	prompt:SetAttribute("LandId", landId)
+	model.Parent = land
+	signs[landId] = { count = count, price = price, prompt = prompt }
+	prompt.Triggered:Connect(function(player)
+		if session:landOf(player) ~= landId or session:carrying(player) or not isNear(player, face.Position) then
+			return
+		end
+		local cost = session:spacePrice(player)
+		if session:buySpace(player, landId) then
+			renderLand(landId)
+			publish(player)
+			notify:FireClient(player, "Room for " .. session:spacesOf(player) .. " robots!")
+		elseif cost then
+			needs(player, cost)
+		end
+	end)
+end
+
+-- Shows every robot and hatching core of a land where the session says it is, and updates the buttons.
+-- from: space -> where its new robot starts walking. drop: from how many studs up it falls there
+function renderLand(landId, from, drop)
 	local land, owner = lands[landId], session:ownerOf(landId)
 	local shown = {}
 	local spaces = if owner then session:spacesOf(owner) else 0
 	local used = 0
 	for slot = 1, spaces do
 		local robotId = session:robotAt(landId, slot)
-		if robotId then
+		local hatch = session:hatchingAt(landId, slot)
+		if hatch then
 			used += 1
-			local name, level = "Robot" .. slot, session:levelAt(landId, slot)
-			local income, power = Session.strength(Config, robotModels[robotId]:GetAttribute("Rarity"), level)
+			shown["Core" .. slot] = true
+			showHatching(land, slot, robotId, session:traitAt(landId, slot), hatch)
+		elseif robotId then
+			used += 1
+			local name, level, trait = "Robot" .. slot, session:levelAt(landId, slot), session:traitAt(landId, slot)
+			local income = Session.strength(Config, robotModels[robotId]:GetAttribute("Rarity"), level)
 			shown[name] = true
-			showRobot(land, name, robotId, level, "+$" .. short(income) .. "/s", nil, from and from[slot])
+			showRobot(land, name, robotId, level, "+$" .. short(income * session:bonus(trait)) .. "/s", nil, from and from[slot], trait)
 			local robot, price = land.Robots[name], session:levelPrice(owner, landId, slot)
+			if drop and from[slot] then
+				robot:SetAttribute("Drop", drop)
+			end
 			robot:SetAttribute("Slot", slot)
-			robot:SetAttribute("PowerText", short(power))
 			robot:SetAttribute("LevelPriceText", price and short(price))
 		end
 	end
-	for spot, place in teamSpots[landId] do
-		local robotId = session:teamAt(landId, spot)
-		place.prompt:SetAttribute("Filled", robotId ~= nil)
-		place.part.Gui.Enabled = robotId == nil
-		if robotId then
-			place.prompt.ObjectText = nameOf(robotId)
-			if not teamIsAway then
-				local level = session:teamLevelAt(landId, spot)
-				local _, power = Session.strength(Config, robotModels[robotId]:GetAttribute("Rarity"), level)
-				shown["Team" .. spot] = true
-				showRobot(land, "Team" .. spot, robotId, level, "Power " .. short(power), place.frame)
+	for _, folder in { land.Robots, land.Hatching } do
+		for _, model in folder:GetChildren() do
+			if not shown[model.Name] then
+				model:Destroy()
 			end
 		end
 	end
-	for _, robot in land.Robots:GetChildren() do
-		if not shown[robot.Name] then
-			robot:Destroy()
-		end
-	end
 
-	local machine = machines[landId]
-	machine.plug.ObjectText = string.format("Charging machine, %d of %d spaces used", used, spaces)
-	machine.plug.ActionText = if used < spaces then "Plug in core" else "Plug in and replace a robot"
-	local price = owner and session:spacePrice(owner)
-	machine.buy:SetAttribute("Filled", price ~= nil)
-	machine.buy.ObjectText = machine.plug.ObjectText
-	machine.buy.ActionText = price and string.format("Buy space %d for $%s", spaces + 1, short(price)) or ""
+	local sign, price = signs[landId], owner and session:spacePrice(owner)
+	sign.count.Text = if owner then "Robots " .. used .. "/" .. spaces else "Free plot"
+	sign.price.Text = if price then "Upgrade $" .. short(price) elseif owner then "MAX" else ""
+	sign.prompt.ActionText = if price then "Upgrade for $" .. short(price) else ""
+	sign.prompt:SetAttribute("Filled", price ~= nil)
 end
 
 local function resetLand(landId)
@@ -495,60 +692,55 @@ local function resetLand(landId)
 	renderLand(landId)
 end
 
--- The team's red pads, in a row at the back
-local function buildTeamSpots(landId, land)
-	local folder = Instance.new("Folder")
-	folder.Name = "TeamSpots"
-	teamSpots[landId] = {}
-	for spot = 1, Config.TeamSize do
-		local place = frames[landId] * CFrame.new(Roam.Team[spot].X, 0, Roam.Team[spot].Y)
-		local part
-		for _, p in { { 20, 0.3, "ff3b5c", Enum.Material.Neon }, { 18.6, 0.4, "3a2430", Enum.Material.SmoothPlastic } } do
-			part = Instance.new("Part")
-			part.Name, part.Shape = "Spot" .. spot, Enum.PartType.Cylinder
-			part.Size = Vector3.new(p[2], p[1], p[1])
-			part.CFrame = CFrame.new(place.Position + Vector3.yAxis * p[2] / 2) * CFrame.Angles(0, 0, math.rad(90))
-			part.Color, part.Material = Color3.fromHex(p[3]), p[4]
-			part.Anchored = true
-			part.Parent = folder
-		end
-		local gui = floatingText(UDim2.fromScale(12, 4), 150, { "TEAM " .. spot, "empty" })
-		gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
-		gui.Parent = part
-		local prompt = addPrompt(part, "TeamPrompt", "", "Send back to walk and earn", 0.4, 14)
-		prompt:SetAttribute("LandId", landId)
-		teamSpots[landId][spot] = { part = part, prompt = prompt, frame = place + Vector3.yAxis * 0.4 }
-		prompt.Triggered:Connect(function(player)
-			if not isNear(player, part.Position) then
-				return
-			end
-			local slot = session:toDock(player, landId, spot)
-			if slot then
-				renderLand(landId, false, { [slot] = Roam.Team[spot] })
-				publish(player)
-			elseif session:landOf(player) == landId and not session:carrying(player) then
-				notify:FireClient(player, "Your station is full. Buy a space at the charging machine.")
-			end
-		end)
+-- The core a player carries goes on the ground in front of them
+local function placeCore(player, landId, slot)
+	local robotId, from = session:carrying(player), taken[player]
+	local root = player.Character and player.Character.PrimaryPart
+	if not robotId or not from or not root then
+		return
 	end
-	folder.Parent = land
-end
-
-local function plugIn(player, landId, slot)
-	local robotId = session:plug(player, landId, slot, random:NextNumber())
-	if not robotId then
+	local seconds = Config.HatchSeconds[session:rarityOfRobot(robotId)]
+	local at = frames[landId]:PointToObjectSpace((root.CFrame * CFrame.new(0, 0, -IN_FRONT)).Position)
+	if not session:plug(player, landId, slot, { at = os.time() + seconds, x = at.X, z = at.Z, biome = from.biome }) then
 		return
 	end
 	stopCarrying(player)
-	task.delay(Config.CoreRespawnSeconds, spawnCore, taken[player].biome)
-	taken[player] = nil
-	local old = lands[landId].Robots:FindFirstChild("Robot" .. slot)
-	if old then
-		old:Destroy() -- even if the new robot is the same kind, it comes out of the machine
+	if from.slot then
+		slots:plugged(from.biome, from.slot, from.token, os.clock())
 	end
-	renderLand(landId, false, { [slot] = Roam.Machine })
+	taken[player] = nil
+	local old = lands[landId].Hatching:FindFirstChild("Core" .. slot)
+	if old then
+		old:Destroy() -- even if the new core is the same kind, it stands somewhere else
+	end
+	renderLand(landId)
 	publish(player)
-	notify:FireClient(player, "You got " .. nameOf(robotId) .. "!")
+	notify:FireClient(player, "Hatches in " .. Hatch.words(seconds))
+end
+
+-- Every core that is ready becomes a robot. joining: a player who just came, and hears it in another way.
+-- Returns how many of theirs hatched.
+local function hatchCores(joining)
+	local byPlayer = {}
+	for _, done in session:hatchDue(os.time()) do
+		byPlayer[done.player] = byPlayer[done.player] or {}
+		table.insert(byPlayer[done.player], done)
+	end
+	for player, list in byPlayer do
+		if list[1].land then
+			local from = {}
+			for _, done in list do
+				from[done.slot] = done.hatch.x and done.hatch.z and Vector2.new(done.hatch.x, done.hatch.z) or nil
+			end
+			renderLand(list[1].land, from)
+		end
+		if player ~= joining then
+			publish(player)
+			local name = nameOf(list[1].robot)
+			notify:FireClient(player, if #list > 1 then #list .. " cores are done!" elseif list[1].ready then name .. " is ready!" else name .. " hatched!")
+		end
+	end
+	return byPlayer[joining or false] and #byPlayer[joining] or 0
 end
 
 -- Sends the player their robots, to choose the one a new robot replaces
@@ -558,65 +750,35 @@ local function askWhichRobot(player, landId)
 		local robotId = session:robotAt(landId, slot)
 		local level = session:levelAt(landId, slot)
 		local rarity = robotModels[robotId]:GetAttribute("Rarity")
-		local income = Session.strength(Config, rarity, level)
+		local trait = session:traitAt(landId, slot)
+		local info = Traits.get(Config, trait)
+		local income = Session.strength(Config, rarity, level) * session:bonus(trait)
 		local rarityText = labels(robotModels[robotId]).rarity
-		table.insert(list, { slot = slot, robotId = robotId, name = nameOf(robotId), rarity = rarityText.Text, color = rarityText.TextColor3, level = level, income = income })
+		table.insert(list, { slot = slot, robotId = robotId, name = (if info then info.name .. " " else "") .. nameOf(robotId), rarity = rarityText.Text, color = rarityText.TextColor3, level = level, income = income, hatchAt = (session:hatchingAt(landId, slot) or {}).at, ready = (session:hatchingAt(landId, slot) or {}).ready })
 	end
 	table.sort(list, function(a, b)
 		return if a.income == b.income then a.slot < b.slot else a.income < b.income
 	end)
-	robotAction:FireClient(player, list, machines[landId].part.Position)
+	robotAction:FireClient(player, list, Config.HatchSeconds[session:rarityOfRobot(session:carrying(player))])
 end
 
 for landId, land in lands do
 	local robots = Instance.new("Folder")
 	robots.Name = "Robots"
 	robots.Parent = land
+	local hatching = Instance.new("Folder")
+	hatching.Name = "Hatching"
+	hatching.Parent = land
 
 	local sign = Instance.new("Part")
 	sign.Name = "Sign"
 	sign.Size = Vector3.one
-	sign.CFrame = frames[landId] * CFrame.new(0, 48, -97)
+	sign.CFrame = frames[landId] * CFrame.new(0, 24, -97)
 	sign.Transparency, sign.Anchored, sign.CanCollide, sign.CanQuery = 1, true, false, false
 	floatingText(UDim2.fromScale(40, 6), 500, { "" }).Parent = sign
 	sign.Parent = land
-	buildTeamSpots(landId, land)
 
-	local part = Instance.new("Part")
-	part.Name = "MachineButtons"
-	part.Size = Vector3.one
-	part.CFrame = frames[landId] * CFrame.new(Roam.Machine.X, 5, Roam.Machine.Y)
-	part.Transparency, part.Anchored, part.CanCollide, part.CanQuery = 1, true, false, false
-	part.Parent = land
-	local plug = addPrompt(part, "PlugPrompt", "", "", 0.4, 18)
-	local buy = addPrompt(part, "SpacePrompt", "", "", 0.6, 18)
-	plug:SetAttribute("LandId", landId)
-	buy:SetAttribute("LandId", landId)
-	machines[landId] = { part = part, plug = plug, buy = buy }
-	plug.Triggered:Connect(function(player)
-		if session:landOf(player) ~= landId or not session:carrying(player) or not isNear(player, part.Position) then
-			return
-		end
-		local slot = session:freeSpace(player)
-		if slot then
-			plugIn(player, landId, slot)
-		else
-			askWhichRobot(player, landId)
-		end
-	end)
-	buy.Triggered:Connect(function(player)
-		if session:landOf(player) ~= landId or not isNear(player, part.Position) then
-			return
-		end
-		local price, spaces = session:spacePrice(player), session:buySpace(player, landId)
-		if spaces then
-			renderLand(landId)
-			publish(player)
-			notify:FireClient(player, "You can now keep " .. spaces .. " walking robots!")
-		elseif price and not session:carrying(player) then
-			notify:FireClient(player, "You need $" .. short(price) .. " for another space.")
-		end
-	end)
+	buildSign(land, landId)
 	resetLand(landId)
 end
 
@@ -630,6 +792,43 @@ local function isOnLand(player, landId)
 	return math.abs(at.X) < 115 and math.abs(at.Z) < 115 and math.abs(at.Y) < 60
 end
 
+placeAction.OnServerEvent:Connect(function(player)
+	local landId = session:landOf(player)
+	if not landId or not session:carrying(player) or not isOnLand(player, landId) then
+		return
+	end
+	local slot = session:freeSpace(player)
+	if slot then
+		placeCore(player, landId, slot)
+	else
+		askWhichRobot(player, landId)
+	end
+end)
+
+-- A rare core goes into the sky. Every device shows it (HatchShow) from the attribute OpenAt; the robot comes after that.
+openAction.OnServerEvent:Connect(function(player, slot)
+	local landId = session:landOf(player)
+	local hatch = landId and type(slot) == "number" and session:hatchingAt(landId, slot)
+	local core = hatch and hatch.ready and lands[landId].Hatching:FindFirstChild("Core" .. slot)
+	if not core or core:GetAttribute("OpenAt") or not isNear(player, core:GetPivot().Position) then
+		return
+	end
+	for _, other in lands[landId].Hatching:GetChildren() do
+		if other:GetAttribute("OpenAt") then
+			return -- one at a time
+		end
+	end
+	local steps = core:GetAttribute("Steps")
+	core:SetAttribute("OpenAt", workspace:GetServerTimeNow())
+	task.delay(Hatch.plan(steps).boom, function()
+		if session:hatchingAt(landId, slot) ~= hatch or session:landOf(player) ~= landId or not session:openCore(player, landId, slot) then
+			return -- replaced, or the player left: then it is still ready in their save
+		end
+		renderLand(landId, { [slot] = Vector2.new(hatch.x, hatch.z) }, 10 + 2 * steps)
+		publish(player)
+	end)
+end)
+
 -- robotId and level are what the player saw: if the robot changed meanwhile, nothing happens
 robotAction.OnServerEvent:Connect(function(player, action, slot, robotId, level)
 	local landId = session:landOf(player)
@@ -640,25 +839,17 @@ robotAction.OnServerEvent:Connect(function(player, action, slot, robotId, level)
 		return
 	end
 	if action == "replace" then
-		if isNear(player, machines[landId].part.Position) and not session:freeSpace(player) then
-			plugIn(player, landId, slot)
-		end
-	elseif action == "team" then
-		local spot = session:toTeam(player, landId, slot)
-		if spot then
-			-- In a full team the weakest robot comes back and walks from its team spot
-			renderLand(landId, false, { [slot] = Roam.Team[spot] })
-			publish(player)
-			notify:FireClient(player, nameOf(robotId) .. " joined your team!")
+		if not session:freeSpace(player) then
+			placeCore(player, landId, slot)
 		end
 	elseif action == "level" then
 		local price, newLevel = session:levelPrice(player, landId, slot), session:levelUp(player, landId, slot)
 		if newLevel then
 			renderLand(landId)
 			publish(player)
-			notify:FireClient(player, nameOf(robotId) .. " is now level " .. newLevel .. "!")
+			notify:FireClient(player, nameOf(robotId) .. " is level " .. newLevel .. "!")
 		elseif price and not session:carrying(player) then
-			notify:FireClient(player, "You need $" .. short(price) .. " to level up this robot.")
+			needs(player, price)
 		end
 	end
 end)
@@ -673,9 +864,13 @@ local function applySpeed(player)
 end
 
 buySpeed.OnServerEvent:Connect(function(player)
+	local price = session.players[player] and session:speedPrice(player)
 	if session:buySpeed(player) then
 		applySpeed(player)
 		publish(player)
+		notify:FireClient(player, "Speed " .. session:speedOf(player))
+	elseif price then
+		needs(player, price)
 	end
 end)
 
@@ -704,13 +899,22 @@ end
 -- Actions that only change a player's numbers belong in Admin.luau.
 local adminWorld = {}
 
-function adminWorld.guards(_player, pace)
+function adminWorld.models(_player, pace)
 	if type(pace) ~= "number" or pace ~= pace then
 		return nil
 	end
-	guardPace = math.clamp(pace, 0, 5)
-	Shared:SetAttribute("GuardPace", guardPace) -- the panel shows it
-	return if guardPace == 0 then "Guards are off" else "Guards run " .. guardPace .. " times as fast. Starts with the next chase."
+	modelPace = math.clamp(pace, 0, 5)
+	Shared:SetAttribute("ModelPace", modelPace) -- the panel shows it
+	return if modelPace == 0 then "Models stay where they are" else "Models run " .. modelPace .. " times as fast. Starts with the next chase."
+end
+
+-- Starts the countdown of an event at a random place.
+function adminWorld.event(_player, id)
+	if type(id) ~= "string" or not table.find(Config.Events.Small, id) then
+		return nil
+	end
+	events:force(id, os.time())
+	return Config.Traits[id].title .. " is coming"
 end
 
 function adminWorld.go(player, place)
@@ -720,13 +924,13 @@ function adminWorld.go(player, place)
 		target = lands[landId].Sign.Position * Vector3.new(0, 0, 1)
 	elseif type(place) == "string" and Config.Biomes[place] then
 		local floor = road[place]
-		target = floor.Position + Vector3.new(0, 0, floor.Size.Z / 2 - 50) -- clear of the guard of the biome before
+		target = floor.Position + Vector3.new(0, 0, floor.Size.Z / 2 - 50)
 	end
 	if not target or not player.Character then
 		return nil
 	end
 	player.Character:PivotTo(CFrame.new(target * Vector3.new(1, 0, 1) + Vector3.yAxis * 6))
-	return "Welcome to " .. place
+	return if place == "Home" then "Welcome home" else nil -- BiomeName shows the name of a biome
 end
 
 function adminWorld.core(player, rarity)
@@ -739,7 +943,7 @@ function adminWorld.core(player, rarity)
 		return "Stand on the road first."
 	end
 	local spot = root.Position + root.CFrame.LookVector * 12
-	spawnCore(biome, Vector3.new(spot.X, road[biome].Position.Y + road[biome].Size.Y / 2 + HOVER, spot.Z), rarity)
+	spawnCore(biome, Vector3.new(spot.X, road[biome].Position.Y + road[biome].Size.Y / 2 + HOVER, spot.Z), newRobot(rarity))
 	return "Core summoned"
 end
 
@@ -811,7 +1015,8 @@ end
 
 -- Players
 
-local function welcome(player)
+-- hatched: how many of their cores hatched while they were away
+local function welcome(player, hatched)
 	publish(player)
 	local landId = session:landOf(player)
 	if landId then
@@ -819,9 +1024,13 @@ local function welcome(player)
 		gui.Line1.Text = player.DisplayName .. "'s land"
 		gui.Enabled = true
 		renderLand(landId)
-		notify:FireClient(player, "Welcome! Run down the road and grab a Power Core.")
+		if hatched and hatched > 0 then
+			notify:FireClient(player, (if hatched == 1 then "A core is" else hatched .. " cores are") .. " done!")
+		else
+			notify:FireClient(player, "Grab a core on the road!")
+		end
 	else
-		notify:FireClient(player, "Every land is taken. You get the next free one.")
+		notify:FireClient(player, "Every land is taken. Please wait.")
 	end
 end
 
@@ -863,12 +1072,13 @@ local function onPlayer(player)
 		end
 		return
 	end
-	session:addPlayer(player, saved)
+	session:addPlayer(player, saved, os.time())
+	local hatched = hatchCores(player)
 	player:SetAttribute("Admin", isAdmin(player)) -- shows the panel
 	applySpeed(player)
-	welcome(player)
+	welcome(player, hatched)
 	if not loaded then
-		notify:FireClient(player, "Saving isn't working. Your progress won't be kept this time.")
+		notify:FireClient(player, "Saving isn't working. Progress won't be kept.")
 	end
 end
 
@@ -908,71 +1118,138 @@ task.spawn(function()
 	end
 end)
 
-for biome in Config.Biomes do
-	for _ = 1, Config.CoresPerBiome do
-		spawnCore(biome)
+-- Puts new cores on the road when it is time
+local function fillSlots()
+	local now = os.clock()
+	for player, from in taken do
+		local root = player.Character and player.Character.PrimaryPart
+		if from.slot and root and root.Position.Z >= HOME_Z then
+			slots:home(from.biome, from.slot, from.token, now)
+		end
+	end
+	for _, new in slots:step(now) do
+		spawnCore(new.biome, normalSpot(new.biome, new.slot), newRobot(new.rarity, nil, new.biome), nil, new.slot)
 	end
 end
+fillSlots()
+task.spawn(function()
+	while task.wait(1) do
+		fillSlots()
+	end
+end)
+
+-- Events
+
+local function clockText(seconds)
+	seconds = math.max(0, seconds)
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+-- The middle of the stretch of road where an event's cores lie, on both sides
+local function arenaSpot(biome)
+	local floor = road[biome]
+	local half = floor.Size.Z / 2
+	return floor.Position + Vector3.new(0, floor.Size.Y / 2, random:NextNumber(90 - half, half - 75))
+end
+
+local function eventSpot(biome)
+	local middle = arena.at.Z - road[biome].Position.Z
+	return roadside(biome, middle + 60, middle - 60, 26)
+end
+
+events = Events.new(Config, EventClock, Traits, {
+	prepare = function(plan)
+		local title = Config.Traits[plan.id].title
+		local sign = Instance.new("Part")
+		sign.Name, sign.Size, sign.Transparency = "EventSign", Vector3.one, 1
+		sign.Anchored, sign.CanCollide, sign.CanTouch, sign.CanQuery = true, false, false, false
+		local at = arenaSpot(plan.biome)
+		sign.Position = at + Vector3.yAxis * 18
+		floatingText(UDim2.fromScale(30, 9), 400, { title, "" }).Parent = sign
+		sign.Parent = workspace
+		arena = { at = at, sign = sign, starts = plan.starts }
+		notify:FireAllClients(title .. " in the " .. plan.biome .. "!")
+	end,
+	open = function(plan)
+		arena.sign.Gui.Enabled = false
+		notify:FireAllClients("The cores are open!")
+	end,
+	count = function()
+		local lying = 0
+		for _, info in onRoad do -- not the ones an admin put somewhere to look at
+			lying += if info.trait and math.abs(info.spot.Z - arena.at.Z) <= 65 then 1 else 0
+		end
+		return lying
+	end,
+	drop = function(biome, trait, rarer)
+		local rarity = Session.pickCore(Config, biome, random:NextNumber(), rarer)
+		spawnCore(biome, eventSpot(biome), newRobot(rarity, trait, biome), trait)
+		local info = Traits.get(Config, trait)
+		if info.tier == 4 then -- rare, so everyone hears about it
+			notify:FireAllClients(info.name .. " core in the " .. biome .. "!")
+		end
+	end,
+	finish = function()
+		for core, info in table.clone(onRoad) do
+			if info.trait then
+				removeCore(core)
+			end
+		end
+		arena.sign:Destroy()
+		arena = nil
+	end,
+	show = function(plan, after, now)
+		Shared:SetAttribute("EventId", plan and plan.id)
+		Shared:SetAttribute("EventBiome", plan and plan.biome)
+		Shared:SetAttribute("EventStarts", plan and plan.starts)
+		Shared:SetAttribute("EventEnds", plan and plan.ends)
+		Shared:SetAttribute("NextId", after.id)
+		Shared:SetAttribute("NextStarts", after.starts)
+		if plan then
+			arena.sign.Gui.Line2.Text = "Opens in " .. clockText(plan.starts - now)
+		end
+	end,
+}, function()
+	return random:NextNumber()
+end)
 
 RunService.Heartbeat:Connect(function(dt)
 	for player, c in table.clone(chasers) do
 		local root = player.Character and player.Character.PrimaryPart
-		if not root or c.done then
+		if not root then
 			continue
 		end
 		local state = c.chase:step(dt, root.Position)
 		if state == "safe" then
 			stopChase(player)
-			notify:FireClient(player, "You got away! Plug the core into your charging machine.")
+			notify:FireClient(player, "Safe!")
 		elseif state == "caught" then
 			loseCore(player)
 			publish(player)
-			notify:FireClient(player, "Caught! The core went back. Try again!")
+			notify:FireClient(player, "Caught! Try again")
 		elseif state == "chasing" then
 			if not c.awake then
 				c.awake = true
-				setGuard(c.model, "chase")
-				notify:FireClient(player, c.model:GetAttribute("Title") .. " is after you. Run home!")
-			elseif c.fighters then
-				endFight(player, c)
-				setGuard(c.model, "chase")
-				notify:FireClient(player, c.model:GetAttribute("Title") .. " broke through. Run!")
+				c.model:SetAttribute("Moving", true)
+				c.model:SetAttribute("Style", "chase")
+				player:SetAttribute("Chased", true) -- the screen says to run home
 			end
-			local at = c.chase.position + guardHeight(c.biome)
-			c.position.Position = at
+			local at = c.chase.position
 			local look = (root.Position - at) * Vector3.new(1, 0, 1)
 			if look.Magnitude > 0.1 then
-				c.face = CFrame.lookAt(Vector3.zero, look)
-				c.turn.CFrame = c.face
+				c.model:SetAttribute("Home", CFrame.lookAt(at, at + look))
 			end
-		elseif state == "fighting" then
-			if not c.fighters then
-				setGuard(c.model, "fight")
-				showFight(player, c)
-				notify:FireClient(player, "Your team stops the guard. Keep running!")
-			end
-			c.turn.CFrame = c.face * CFrame.Angles(0.1 * math.sin(os.clock() * 14), 0.25 * math.sin(os.clock() * 9), 0)
-		elseif state == "beaten" then
-			c.done = true
-			setGuard(c.model, "down")
-			-- It falls on its back, then everyone goes home
-			c.position.RigidityEnabled, c.position.Responsiveness = false, 25
-			c.position.MaxForce, c.position.MaxVelocity = math.huge, math.huge
-			c.turn.RigidityEnabled, c.turn.Responsiveness, c.turn.MaxTorque = false, 12, math.huge
-			c.position.Position = c.chase.position + Vector3.yAxis * Config.GuardHeights[c.biome] * 0.2
-			c.turn.CFrame = c.face * CFrame.Angles(math.rad(85), 0, 0)
-			notify:FireClient(player, "Your team beat the guard! Take the core home.")
-			task.delay(2, function()
-				if chasers[player] == c then
-					stopChase(player)
-				end
-			end)
 		end
 	end
 end)
 
 while true do
 	task.wait(1)
+	local ok, problem = pcall(events.step, events, os.time())
+	if not ok then
+		warn("Events: " .. tostring(problem)) -- the game goes on without events
+	end
+	hatchCores()
 	session:tick()
 	for _, player in Players:GetPlayers() do
 		if session.players[player] then

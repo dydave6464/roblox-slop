@@ -1,103 +1,113 @@
 -- All the numbers of the game. Change them here.
 return {
 	-- Money each robot makes per second
+	-- Big steps, like the well-known collecting games. Planned: galaxy 60M, black-hole 2B, infinity 80B
 	Income = {
 		scrap = 1,
-		["wind-up"] = 3,
-		battery = 10,
-		turbo = 30,
-		laser = 100,
-		fusion = 400,
-		starcore = 2000,
+		["wind-up"] = 10,
+		battery = 100,
+		turbo = 1e3,
+		laser = 1e4,
+		fusion = 1.2e5,
+		starcore = 2.5e6,
 	},
+	-- What robots earned until 2026-12-14. Only to change the money in saves from before that (Session).
+	OldIncome = { scrap = 1, ["wind-up"] = 3, battery = 10, turbo = 30, laser = 100, fusion = 400, starcore = 2000 },
 
-	-- How strong each robot is in a fight. Robots in the team fight and don't earn.
-	Power = {
-		scrap = 5,
-		["wind-up"] = 12,
-		battery = 30,
-		turbo = 75,
-		laser = 200,
-		fusion = 600,
-		starcore = 2000,
-	},
-	TeamSize = 3,
-
-	-- Robot levels: each one adds this part of the robot's first income and power.
+	-- Robot levels: each one adds this part of the robot's first income.
 	-- The price is this many seconds of its first income, for level 2, 3, ...
 	LevelBonus = 0.25,
 	LevelSeconds = { 300, 600, 1200, 2400 },
 
 	-- Spaces for earning robots: how many a land starts with, and one price per extra space
-	StartSpaces = 5,
-	SpacePrices = { 500, 2500, 10000, 50000, 250000, 1000000, 5000000 },
+	StartSpaces = 1,
+	SpacePrices = { 25, 150, 500, 2500, 5000, 75e3, 1e6, 5e6, 75e6, 300e6, 3e9 },
+
+	-- Hatching: how long a core stands on a land before its robot comes out. Every rarity needs a time.
+	-- The times decide how fast players get rich: run tools/economy.py after a change.
+	HatchSeconds = { scrap = 5, ["wind-up"] = 15, battery = 45, turbo = 120, laser = 300, fusion = 900, starcore = 2700 },
+	-- Into the sky: these wait until their owner opens them, and then grow in this many steps.
+	-- The best event cores (from this tier) get one step more, common ones too. Without steps a core just bursts.
+	HatchSteps = { laser = 2, fusion = 3, starcore = 4 },
+	HatchStepTier = 3,
 
 	-- Which cores appear in each biome. A bigger number is more common.
 	Biomes = {
 		Forest = { { "scrap", 70 }, { "wind-up", 30 } },
 		Lake = { { "wind-up", 65 }, { "battery", 35 } },
-		Desert = { { "battery", 65 }, { "turbo", 35 } },
-		Snow = { { "turbo", 70 }, { "laser", 30 } },
-		Volcano = { { "laser", 75 }, { "fusion", 24 }, { "starcore", 1 } },
+		Swamp = { { "battery", 65 }, { "turbo", 35 } },
+		Jungle = { { "turbo", 70 }, { "laser", 30 } },
+		["Coral Reef"] = { { "laser", 81.2 }, { "fusion", 18 }, { "starcore", 0.8 } },
 	},
 
-	-- Speed shop: one price per upgrade. Add or remove prices to change the maximum.
-	StartSpeed = 16,
-	SpeedPerUpgrade = 2,
-	SpeedPrices = { 25, 40, 64, 100, 160, 260, 420, 670, 1100, 1700, 2700, 4400, 7000, 11000, 18000 },
+	-- Which robots live in each biome: 5 each, and every robot in one biome only.
+	-- The rarity comes first, with the chances above; then each robot of it is equally likely.
+	BiomeRobots = {
+		Forest = { scrap = { "rollalog", "snipsnap", "kettlebop" }, ["wind-up"] = { "pendulowl", "snailspring" } },
+		Lake = { ["wind-up"] = { "paddlewick", "tickadile", "springhopper" }, battery = { "jellywatt", "eelectra" } },
+		Swamp = { battery = { "voltoad", "wattapillar", "chargehog" }, turbo = { "moltmole", "stingjet" } },
+		Jungle = { turbo = { "cheetorque", "rotorhawk" }, laser = { "lazerpent", "beamantis", "prowlaser" } },
+		["Coral Reef"] = { laser = { "photonray", "prismoth" }, fusion = { "krakenium", "reactosaur" }, starcore = { "cosmowhale" } },
+	},
 
-	-- Guards: how fast each one runs, when it wakes up, and how close it must get.
+	-- Speed shop, in studs a second: the first speed is free, and each upgrade adds more than the one
+	-- before. One price per upgrade.
+	Speeds = {
+		30, 33, 36, 39, 43, 47, 51, 55, 59, 64, 69, 74, 79, 84, 90, 96,
+		102, 108, 114, 121, 128, 135, 143, 151, 159, 167, 175, 183, 192, 201, 210,
+	},
+	SpeedPrices = {
+		25, 100, 200, 300, 500, 2000, 4000, 6000, 10e3, 15e3, 75e3, 150e3, 250e3, 1e6, 2e6,
+		5e6, 30e6, 75e6, 200e6, 500e6, 1.5e9, 10e9, 40e9, 150e9, 1e12, 4e12, 12e12, 100e12, 300e12, 1e15,
+	},
+
+	-- Models: the robot beside a core chases whoever takes it. How fast, by rarity.
 	-- Speeds decide how fast players get rich: run tools/economy.py after a change.
-	GuardSpeeds = { Forest = 30, Lake = 36, Desert = 42, Snow = 48, Volcano = 54 },
-	GuardKeepsUp = 0.95, -- but never slower than this part of the player's own speed
-	GuardWakeStuds = 2, -- it wakes when a player walks this far with a core
-	GuardWakeSeconds = 2.5, -- or after this, if they stand still
-	GuardReach = 10,
-	GuardPower = { Forest = 10, Lake = 40, Desert = 120, Snow = 400, Volcano = 1500 },
-	GuardHeights = { Forest = 30, Lake = 32, Desert = 34, Snow = 37, Volcano = 40 }, -- the tallest robot is 20
-	MeetStuds = 20, -- how far a guard runs before the team steps in its way
-	MeetDistance = 35, -- or sooner, when it gets this close to the player
-	FightSeconds = 2, -- a weaker team holds the guard for a part of this,
-	FightLeast = 0.5, -- but at least this long
+	ModelSpeeds = { scrap = 25, ["wind-up"] = 30, battery = 39, turbo = 51, laser = 64, fusion = 79, starcore = 96 },
+	ModelKeepsUp = 0.95, -- but never slower than this part of the player's own speed
+	ModelWaitSeconds = 0.6, -- a head start for the thief
+	ModelReach = 5, -- studs
 
-	CoresPerBiome = 6,
-	CoreRespawnSeconds = 10,
-	CoreStaySeconds = 90, -- then a core nobody took makes room for a new one somewhere else in its biome
+	CoresPerBiome = 2, -- each in its own part of the biome, so they lie far apart
+	CoreRespawnSeconds = 10, -- after the old one is plugged in
+	CoreHomeSeconds = 60, -- after this long at home, a core that isn't plugged in is replaced anyway
+	CoreStaySeconds = 60, -- then a core nobody took makes room for a new one
+	RoadSide = { 28, 33 }, -- studs from the middle of the road
 
 	-- Events. All times in seconds. Their order: src/shared/EventClock.luau
 	Events = {
 		Every = 600,
 		Small = { "storm", "freeze", "dark", "gold", "meteor" },
-		SmallSeconds = 180,
-		TitanSeconds = 300,
+		SmallSeconds = 60,
+		WarnSeconds = 10, -- the first cores are there, but nobody can take them yet
+		TurnSeconds = 10, -- another event core this often
+		MostCores = 4, -- lying there at the same time
+		GoldTurns = { 0, 30 }, -- a Gold Rush brings its cores at these seconds after opening
+		GoldCores = 3,
+		MeteorRarer = 2, -- how many times more often a meteor is not the biome's first rarity
 	},
 
-	-- Tiers of event cores: chance in 100, size of the core, chance of the event's own robot
+	-- How long the robots of each rarity are, in studs, by their longest side: the rarer, the bigger
+	RobotLengths = {
+		scrap = { 9, 11 }, ["wind-up"] = { 12, 14 }, battery = { 15, 17 }, turbo = { 18, 20 },
+		laser = { 21, 23 }, fusion = { 25, 28 }, starcore = { 30, 34 },
+	},
+	TallestRobot = 50, -- studs; event robots don't grow past this
+	-- Tiers of event cores: chance in 100, size of the core, chance of the event's own robot,
+	-- and how many times bigger its robot is
 	Tiers = {
-		{ chance = 60, size = 1, robot = 0.1 },
-		{ chance = 25, size = 1.25, robot = 0.25 },
-		{ chance = 12, size = 1.6, robot = 0.5 },
-		{ chance = 3, size = 2, robot = 1 },
+		{ chance = 60, size = 1, robot = 0.1, grow = 1 },
+		{ chance = 25, size = 1.25, robot = 0.25, grow = 1.2 },
+		{ chance = 12, size = 1.6, robot = 0.5, grow = 1.4 },
+		{ chance = 3, size = 2, robot = 1, grow = 1.6 },
 	},
 	-- Per event: its own robot, and the name and income of each tier. Prices depend on these:
 	-- run tools/economy.py after a change.
 	Traits = {
-		storm = { robot = "thunderam", { "Static", 1.5 }, { "Charged", 2 }, { "Thunder", 3 }, { "Tempest", 5 } },
-		freeze = { robot = "frostusk", { "Frosty", 1.25 }, { "Frozen", 1.5 }, { "Glacier", 2 }, { "Absolute Zero", 3 } },
-		dark = { robot = "glimmerbat", { "Dim", 1.25 }, { "Neon", 1.5 }, { "Ultraviolet", 2 }, { "Eclipse", 3 } },
-		gold = { robot = "goldoink", { "Gilded", 2 }, { "Golden", 2.5 }, { "Treasure", 3.5 }, { "Midas", 6 } },
-		meteor = { robot = "meteordillo", { "Ember", 1.5 }, { "Molten", 2 }, { "Volcanic", 3 }, { "Cataclysm", 5 } },
-		titan = { robot = "titanling", always = true, { "Iron", 2.5 }, { "Titan", 3 }, { "Colossus", 4 }, { "Titan King", 6 } },
-	},
-	TitanBest = "fusion", -- the rarest core the Titan gives
-	Titan = {
-		Health = 90, -- per player; a team takes 1 away per second
-		JoinSeconds = 120,
-		AwaySeconds = 15,
-		StompEvery = 12,
-		StompWarning = 2,
-		StompStops = 5,
-		Reach = 100,
-		Height = 60,
+		storm = { title = "Thunderstorm", robot = "thunderam", { "Static", 1.5 }, { "Charged", 2 }, { "Thunder", 3 }, { "Tempest", 5 } },
+		freeze = { title = "Deep Freeze", robot = "frostusk", { "Frosty", 1.25 }, { "Frozen", 1.5 }, { "Glacier", 2 }, { "Absolute Zero", 3 } },
+		dark = { title = "Power Cut", robot = "glimmerbat", { "Dim", 1.25 }, { "Neon", 1.5 }, { "Ultraviolet", 2 }, { "Eclipse", 3 } },
+		gold = { title = "Gold Rush", robot = "goldoink", { "Gilded", 2 }, { "Golden", 2.5 }, { "Treasure", 3.5 }, { "Midas", 6 } },
+		meteor = { title = "Meteor Shower", robot = "meteordillo", { "Ember", 1.5 }, { "Molten", 2 }, { "Volcanic", 3 }, { "Cataclysm", 5 } },
 	},
 }

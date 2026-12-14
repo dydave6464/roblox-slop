@@ -20,35 +20,49 @@ Something special happens every 10 minutes, so players stay longer and come back
 
 | | Starts | Lasts |
 |---|---|---|
-| Small event | :10, :20, :30, :40, :50 | 3 minutes |
-| Titan Attack | :00 | 5 minutes |
+| Small event | every 10 minutes, :00 too | 1 minute (3 at first, changed by the user) |
 
-- Every small event comes exactly once an hour, in a shuffled order. The last one of an
-  hour is never the first one of the next.
+- The 5 events take turns: all come once in a round of 50 minutes, in a shuffled order. The last
+  one of a round is never the first one of the next.
 - The order follows from the time (UTC), so every server has the same event and nothing
   needs saving.
 - A server that starts during a small event joins it for the time left.
 
 ## Small events
 
-| Event | Trait | Robot earns | New event cores | Also |
-|---|---|---|---|---|
-| Thunderstorm | Charged | x2 | Lightning changes 1 random core every 10 seconds | Rain, dark clouds |
-| Deep Freeze | Frozen | x1.5 | 1 random core every 10 seconds | Snow, guards run 20% slower |
-| Power Cut | Neon | x1.5 | 1 random core every 10 seconds | Night, guards wake after 5 seconds instead of 2.5 |
-| Gold Rush | Golden | x2.5 | 1 core in each biome at the start, and again after 90 seconds | Golden light |
-| Meteor Shower | Molten | x2 | 1 **extra** core falls every 10 seconds, biome after biome | Red sky, double weight for every rarity except the biome's first |
+Changed by the user on 2026-12-13: an event has its own place, which players must find. This
+replaces the first idea, where events changed normal cores all over the road.
 
-- Only normal cores lying on the road are changed. If none is left, that turn is skipped.
-- When the event ends, cores on the road become normal again and leftover meteor cores
-  disappear. A core somebody is carrying keeps its trait.
-- A lost event core goes back to its place with its trait while the event runs. After the
-  event it goes back as a normal core, and a meteor core disappears.
-- A plugged-in meteor core is not replaced by a new core. All other cores are, as now.
-- Slower guards and later waking are fixed at the moment of the grab, so a chase never
-  changes halfway.
+1. The place is a random spot in a random biome, never twice in a row in the same one. Everyone
+   reads "Thunderstorm in the Snow! Find its cores before they open."
+2. The first event cores are there at once, but **locked for 10 seconds**. A plain countdown
+   hangs above them. Grabbing too early only says how long it still takes.
+3. Then they are open for 1 minute. Event cores appear within 26 studs of that spot and nowhere
+   else, with the rarities of that biome. Taking one wakes that biome's guard, like every core.
+4. At the end the cores left there disappear.
 
-## Titan Attack
+**An event shows only on its cores** (decided by the user): no glowing wall, no circle on the
+ground around them, no weather. The first version had a wall and weather. The weather still
+exists, switched off: `WEATHER` in `EventView`.
+
+| Event | Cores | Weather, switched off |
+|---|---|---|
+| Thunderstorm, Deep Freeze, Power Cut | 1 every 10 seconds | Rain; snow; night |
+| Gold Rush | 3 at the opening, 3 after 30 seconds | Golden light |
+| Meteor Shower | 1 every 10 seconds, double weight for every rarity except the biome's first | Red sky |
+
+- At most 4 cores lie there, on both sides of a 120-stud stretch; a Gold Rush brings 3 at a time. Normal cores stay where they are.
+- **Only event cores glow** (decided by the user): normal cores have no light and no pillar.
+  Switch: `CoreEffects.NormalGlow`.
+- The place stays out of the last 80 studs before the guard.
+- A core somebody carries keeps its trait when the event ends. A lost event core goes back while
+  its event runs, and otherwise disappears.
+- No event changes the guards (decided by the user on 2026-12-13).
+- The admin panel starts each event, at a random place and with the same 10 seconds.
+
+## Titan Attack: dropped
+
+The user dropped the Titan on 2026-12-13. This part is only kept as a record; don't build it.
 
 1. At :00 a 60-stud Titan appears at the far end of the Forest. In 60 seconds it walks to
    60 studs before the home line and stops there. Players and robots can walk through it.
@@ -72,21 +86,17 @@ Something special happens every 10 minutes, so players stay longer and come back
 
 ## Money
 
-Measured with `tools/economy.py`: 40 simulated players of 20 hours in World 1.
+Measured with `tools/economy.py`: 40 simulated players of 20 hours in World 1, with arenas.
 
 | Change | Why |
 |---|---|
 | Level-up price is multiplied by the trait (Golden Scrap level 2: $750, not $300) | A level of an event robot also earns more, so it pays itself back in the same time as now |
-| The last 3 spaces cost $300K, $1.5M, $7.5M (were $250K, $1M, $5M) | Events speed up this part of the game most |
-| World 1 speed prices stay | All 15 upgrades are bought before events matter |
-| Speed prices of worlds 2 to 6 are 3 times higher | 12 earning robots instead of 5 (x2.4), and event robots on a land (about x1.25) |
+| Space prices stay $250K, $1M, $5M for the last 3 | First raised, then put back: with arenas events bring in much less |
+| Speed prices of worlds 2 to 6 are 3 times higher | 12 earning robots instead of 5 (x2.4), and event robots on a land (about x1.15) |
 
-Checked again with the 4 tiers: no further price changes. Their average bonus is almost that of
-tier 2. After 5 hours a player earns $21,400 per second alone and $19,300 on a busy server
-(one bonus per event: $23,800 and $20,500; no events: $15,100). All 12 spaces take 5.0 and 5.4
-hours. The very best robot, a level 5 Midas Starcore, earns $24,000 per second.
-
-The new space prices go into `Config` together with the events, not before.
+After 5 hours a player earns $16,800 per second alone and $14,300 on a busy server (no events:
+$14,600). Measure again with the runs redesign. The very best robot, a level 5 Midas Starcore,
+earns $24,000 per second.
 
 ## Looks
 
@@ -196,7 +206,6 @@ seconds before the start it stands out. During the Titan Attack it also shows it
 | `TraitLooks` (new, shared) and its client script | Settings, and the effects on every core and robot with a `Trait` |
 | `EventView` (new, client) | Sky, rain, snow, lightning, meteors and the line on screen |
 | `Session` | Remembers the trait of a carried core, each earning robot and each team robot |
-| `Chase` | Accepts a slower speed and a later wake-up for one chase |
 | `Main` | Gives `Events` a few functions for cores on the road. It is already over 700 lines, so event code stays out |
 
 - The server decides everything. It publishes the running event and its end time, and
@@ -217,7 +226,6 @@ Automated:
   the same answer for the same time.
 - Traits: income with levels, power unchanged, level price times the trait, moving to the team and
   back, swapping, replacing, saving and loading, old and wrong saves.
-- Chase: slower and later guards, and unchanged without an event.
 - Titan: 1 and 6 players, joining too late, leaving, staying away, grabbing a core, stomps,
   time running out, the rarity of the reward.
 - Every trait in `Config` has a look and a movement, and no light flashes more than 3 times a
@@ -246,8 +254,6 @@ Roaming is also changing `Session`, `Config` and `Main`. Agree with that chat wh
 - In World 1, the best possible robot is a level 5 Midas Starcore with $24,000 per second,
   more than a level 5 Galaxy without an event ($20,000). It is very rare: 3% of golden cores,
   and a Starcore too. Look at this again before World 4.
-- Worlds 2 to 6 promise that their deepest cores need a team. Check that with slower and
-  later guards when World 2 is built.
 
 ## Not included
 

@@ -32,6 +32,7 @@ end
 
 local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.DisplayOrder = "AdminPanel", false, 10
+gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 
 local function makeButton(parent, text, color)
 	local button = Instance.new("TextButton")
@@ -44,12 +45,12 @@ local function makeButton(parent, text, color)
 end
 
 local toggle = makeButton(gui, "Admin (P)", BLUE)
-toggle.AnchorPoint, toggle.Position, toggle.Size = Vector2.new(0, 0.5), UDim2.new(0, 12, 0.4, 62), UDim2.fromOffset(150, 44)
+toggle.AnchorPoint, toggle.Position, toggle.Size = Vector2.zero, UDim2.fromOffset(112, 10), UDim2.fromOffset(104, 38) -- beside the buttons of Roblox, clear of the cards
 
 local panel = Instance.new("ScrollingFrame")
 panel.Name, panel.Visible = "Panel", false
-panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 12)
-panel.Size = UDim2.new(0, 340, 1, -24)
+panel.AnchorPoint, panel.Position = Vector2.new(1, 0), UDim2.new(1, -12, 0, 58)
+panel.Size = UDim2.new(0, 340, 1, -70)
 panel.BackgroundColor3, panel.BackgroundTransparency, panel.BorderSizePixel = DARK, 0.08, 0
 panel.AutomaticCanvasSize, panel.CanvasSize = Enum.AutomaticSize.Y, UDim2.new()
 panel.ScrollBarThickness, panel.ScrollingDirection = 8, Enum.ScrollingDirection.Y
@@ -148,25 +149,29 @@ local function careful(text, action)
 end
 
 local speedTitle = section("My speed")
-local top = Config.StartSpeed + Config.SpeedPerUpgrade * #Config.SpeedPrices
-buttons(4, { { Config.StartSpeed .. " start", "speed", Config.StartSpeed }, { "24", "speed", 24 }, { "32", "speed", 32 }, { top .. " top", "speed", top } })
+local speeds = {}
+for _, upgrade in { 0, 3, 6, 9, 12, 15, 20, #Config.SpeedPrices } do
+	local speed = Config.Speeds[upgrade + 1]
+	table.insert(speeds, { tostring(speed), "speed", speed })
+end
+buttons(4, speeds)
 local function showSpeed()
 	speedTitle.Text = "My speed: " .. (player:GetAttribute("Speed") or "")
 end
 player:GetAttributeChangedSignal("Speed"):Connect(showSpeed)
 showSpeed()
 
-section("Guard speed")
-local paces = { { "Off", "guards", 0 }, { "x 0.5", "guards", 0.5 }, { "x 0.75", "guards", 0.75 }, { "Normal", "guards", 1 }, { "x 1.25", "guards", 1.25 }, { "x 1.5", "guards", 1.5 }, { "x 2", "guards", 2 }, { "x 3", "guards", 3 } }
+section("Speed of the models")
+local paces = { { "Off", "models", 0 }, { "x 0.5", "models", 0.5 }, { "x 0.75", "models", 0.75 }, { "Normal", "models", 1 }, { "x 1.25", "models", 1.25 }, { "x 1.5", "models", 1.5 }, { "x 2", "models", 2 }, { "x 3", "models", 3 } }
 local paceGrid = buttons(4, paces)
 local function showPace()
 	for _, button in paceGrid:GetChildren() do
 		if button:IsA("TextButton") then
-			button.BackgroundColor3 = paces[button.LayoutOrder][3] == (Shared:GetAttribute("GuardPace") or 1) and BLUE or CARD
+			button.BackgroundColor3 = paces[button.LayoutOrder][3] == (Shared:GetAttribute("ModelPace") or 1) and BLUE or CARD
 		end
 	end
 end
-Shared:GetAttributeChangedSignal("GuardPace"):Connect(showPace)
+Shared:GetAttributeChangedSignal("ModelPace"):Connect(showPace)
 showPace()
 
 section("Summon a robot")
@@ -175,7 +180,6 @@ for level = 1, #Config.LevelSeconds + 1 do
 	table.insert(levels, { "Lv " .. level, level })
 end
 local level = choice(#levels, levels, 1)
-local to = choice(2, { { "To my land", "robot" }, { "To my team", "team" } }, "robot")
 table.sort(robots, function(a, b)
 	local x, y = table.find(ORDER, a.rarity) or 99, table.find(ORDER, b.rarity) or 99
 	return if x == y then a.name < b.name else x < y
@@ -185,7 +189,7 @@ for i, robot in robots do
 	local button = makeButton(robotGrid, robot.name)
 	button.TextColor3, button.LayoutOrder = Color3.fromHex(robot.color), i
 	button.Activated:Connect(function()
-		remote:FireServer(to(), robot.id, level())
+		remote:FireServer("robot", robot.id, level())
 	end)
 end
 
@@ -197,8 +201,11 @@ end
 buttons(#all, all)
 careful("Remove all my robots", "clear")
 
+section("My hatching cores")
+buttons(2, { { "Hatch now", "hatch", 0 }, { "Hatch in 10 s", "hatch", 10 } })
+
 section("Money")
-buttons(4, { { "+" .. short(1e3), "money", 1e3 }, { "+" .. short(1e5), "money", 1e5 }, { "+" .. short(1e7), "money", 1e7 }, { "To 0", "money", -1e15 } })
+buttons(4, { { "+" .. short(1e6), "money", 1e6 }, { "+" .. short(1e9), "money", 1e9 }, { "+" .. short(1e12), "money", 1e12 }, { "To 0", "money", -1e21 } })
 
 section("Spaces on my land")
 local most = Config.StartSpaces + #Config.SpacePrices
@@ -211,8 +218,23 @@ for _, rarity in ORDER do
 end
 buttons(3, names)
 
+section("Start event")
+buttons(3, { { "Thunderstorm", "event", "storm" }, { "Deep Freeze", "event", "freeze" }, { "Power Cut", "event", "dark" }, { "Gold Rush", "event", "gold" }, { "Meteors", "event", "meteor" } })
+-- The displays left of the spawn. Walking there needs no server.
+local displays = grid(2)
+for i, entry in { { "See event cores", "EventCoreDisplay" }, { "See event robots", "EventRobotDisplay" } } do
+	local button = makeButton(displays, entry[1])
+	button.LayoutOrder = i
+	button.Activated:Connect(function()
+		local display, character = workspace:FindFirstChild(entry[2]), player.Character
+		if display and character then
+			character:PivotTo(CFrame.new(display:GetAttribute("Entrance")))
+		end
+	end)
+end
+
 section("Go to")
-buttons(3, { { "Home", "go", "Home" }, { "Forest", "go", "Forest" }, { "Lake", "go", "Lake" }, { "Desert", "go", "Desert" }, { "Snow", "go", "Snow" }, { "Volcano", "go", "Volcano" } })
+buttons(3, { { "Home", "go", "Home" }, { "Forest", "go", "Forest" }, { "Lake", "go", "Lake" }, { "Swamp", "go", "Swamp" }, { "Jungle", "go", "Jungle" }, { "Coral Reef", "go", "Coral Reef" } })
 
 section("Start over")
 careful("Become a new player", "new")

@@ -22,13 +22,17 @@ function actions:speed(p, speed)
 	if not steps then
 		return nil
 	end
-	local config = self.config
-	p.upgrades = math.clamp(math.floor((steps - config.StartSpeed) / config.SpeedPerUpgrade), 0, #config.SpeedPrices)
-	return "Speed " .. config.StartSpeed + config.SpeedPerUpgrade * p.upgrades
+	p.upgrades = 0
+	for upgrade = 1, #self.config.SpeedPrices do
+		if self.config.Speeds[upgrade + 1] <= steps then
+			p.upgrades = upgrade
+		end
+	end
+	return "Speed " .. self.config.Speeds[p.upgrades + 1]
 end
 
 function actions:money(p, amount)
-	local change = whole(amount, -1e15, 1e15)
+	local change = whole(amount, -1e21, 1e21)
 	if not change then
 		return nil
 	end
@@ -63,25 +67,8 @@ function actions:robot(p, id, level, player)
 		p.spaces += 1
 		slot = p.spaces
 	end
-	p.docks[slot], p.dockLevels[slot], p.dockTraits[slot] = id, at, nil
+	p.docks[slot], p.dockLevels[slot], p.dockTraits[slot], p.hatching[slot] = id, at, nil, nil
 	return "Robot summoned"
-end
-
--- Into the team. In a full team it takes the place of the weakest robot.
-function actions:team(p, id, level)
-	local at = actions._level(self, level)
-	if not at or not self.session:rarityOfRobot(id) then
-		return nil
-	end
-	local spot, least = nil, math.huge
-	for i = 1, self.config.TeamSize do
-		local power = p.team[i] and self.session:_power(p.team[i], p.teamLevels[i]) or -1
-		if power < least then
-			spot, least = i, power
-		end
-	end
-	p.team[spot], p.teamLevels[spot], p.teamTraits[spot] = id, at, nil
-	return "Robot joined the team"
 end
 
 function actions:levels(p, level)
@@ -89,9 +76,9 @@ function actions:levels(p, level)
 	if not at then
 		return nil
 	end
-	for _, levels in { p.dockLevels, p.teamLevels } do
-		for spot in levels do
-			levels[spot] = at
+	for slot in p.dockLevels do
+		if not p.hatching[slot] then
+			p.dockLevels[slot] = at
 		end
 	end
 	return "All robots are level " .. at
@@ -99,10 +86,22 @@ end
 
 -- The tables stay the same ones: Session also keeps them per land
 function actions:clear(p)
-	for _, robots in { p.docks, p.team, p.dockLevels, p.teamLevels, p.dockTraits, p.teamTraits } do
+	for _, robots in { p.docks, p.dockLevels, p.dockTraits, p.hatching } do
 		table.clear(robots)
 	end
 	return "All robots removed"
+end
+
+-- All cores on the land, this many seconds from now or sooner
+function actions:hatch(p, seconds)
+	local left = whole(seconds, 0, 1e6)
+	if not left then
+		return nil
+	end
+	for _, hatch in p.hatching do
+		hatch.at = math.min(hatch.at, os.time() + left)
+	end
+	return "Hatching your cores"
 end
 
 function actions:new(p)
@@ -111,7 +110,7 @@ function actions:new(p)
 	return "You are a new player"
 end
 
-local public = { speed = true, money = true, spaces = true, robot = true, team = true, levels = true, clear = true, new = true }
+local public = { speed = true, money = true, spaces = true, robot = true, levels = true, clear = true, hatch = true, new = true }
 
 -- Returns what happened, or nil (and sometimes why not)
 function Admin:run(player, action, a, b)

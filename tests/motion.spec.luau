@@ -35,6 +35,29 @@ return function(_Config, _Session, _Chase, _Store, Motion)
 		{ "treads jump back instead of sliding back", function()
 			near(Motion.at(robot(), "pad", 0.9), CFrame.new(0, 0, 3), "pad")
 		end },
+		{ "an eye folds shut round its own joint, also on a resting robot", function()
+			local data = robot()
+			data.parts.arm.shut = CFrame.new(0, 0, 1) * CFrame.Angles(math.pi / 2, 0, 0)
+			near(Motion.at(data, "arm", 0, 1, 0), Motion.at(data, "arm", 0), "open")
+			near(Motion.at(data, "arm", 0.25, 0, 1) * CFrame.new(0, 10, 0), CFrame.new(0, 10, 1) * CFrame.Angles(math.pi / 2, 0, 0), "shut")
+			near(Motion.at(data, "pad", 0, 1, 1), Motion.at(data, "pad", 0), "a part that is no eye")
+		end },
+		{ "the numbers of a shut eye grow with the robot", function()
+			local data = Motion.load({ kind = "Walk", fps = 1, frames = 1, meshes = {}, pivots = { eye = { 0, 0, 0 } }, blinks = { eye = { 0, 0, 500, 0, 0, 0, 10000 } }, moves = { eye = { 0, 0, 0, 0, 0, 0, 10000 } } }, 2)
+			near(data.parts.eye.shut, CFrame.new(0, 0, 1), "shut")
+		end },
+		{ "eyes are open most of the time, and shut for a moment every few seconds", function()
+			local open, blinks, last = 0, 0, 0
+			for i = 0, 5999 do
+				local now = Motion.blink(i / 100)
+				assert(now >= 0 and now <= 1, "between open and shut")
+				open += if now == 0 then 1 else 0
+				blinks += if now > 0 and last == 0 then 1 else 0
+				last = now
+			end
+			assert(open / 6000 > 0.9, "open " .. open / 6000)
+			assert(blinks >= 12 and blinks <= 30, "blinks in a minute: " .. blinks)
+		end },
 		{ "a resting robot stands as designed", function()
 			near(Motion.at(robot(), "arm", 0.25, 0), CFrame.identity, "still")
 		end },

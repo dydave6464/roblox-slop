@@ -1,6 +1,7 @@
 """blender -b --factory-startup --python biomes/build/export_roblox.py
 
-Writes one file per biome with each kind of scenery once, and pieces.json:
+Writes one file per biome with each kind of scenery once, walls.glb with the natural walls and ground of
+all biomes, giants.glb, and pieces.json:
 for every mesh its box centre, size, colour and glow. tools/build_biomes.py uses both."""
 import importlib.util
 import json
@@ -12,12 +13,18 @@ spec = importlib.util.spec_from_file_location("biome_build", pathlib.Path(__file
 b = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(b)
 out, info = b.ROOT / "biomes/roblox", {}
-for biome, d in json.loads((b.ROOT / "biomes/layout.json").read_text()).items():
+LATER = ("fallen_titan", "stone_giant")  # new looks, in a file of their own: giants.glb
+layout = json.loads((b.ROOT / "biomes/layout.json").read_text())
+# id of the file: (names of its shapes, how to draw one)
+files = {i: (sorted({p["prop"] for p in d["pieces"]} - set(LATER)), lambda r, prop: getattr(b.props, prop)(r)) for i, d in layout.items()}
+files["giants"] = (LATER, files["forest"][1])
+files["walls"] = (sorted({p["prop"] for d in layout.values() for p in d["nature"]}), b.shapes.build)
+for biome, (names_of, draw) in files.items():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     info[biome] = {}
-    for prop in sorted({p["prop"] for p in d["pieces"]}):
+    for prop in names_of:
         r = b.rb.Robot(b.COLORS)
-        getattr(b.props, prop)(r)
+        draw(r, prop)
         boxes = []
         for col, bm in r.bm.items():
             vs = [v.co for v in bm.verts]

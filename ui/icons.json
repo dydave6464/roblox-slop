@@ -1,0 +1,56 @@
+{
+ "cash": {
+  "assetId": "113210417547644",
+  "name": "Cash Gui Icon",
+  "creator": "ukuomonon",
+  "image": "rbxassetid://113210417547644"
+ },
+ "speed": {
+  "assetId": "120755017901740",
+  "name": "Shoe",
+  "creator": "GUISimulatorIcons",
+  "image": "rbxassetid://120755017901740"
+ },
+ "egg": {
+  "assetId": "136885239675143",
+  "name": "EggFile",
+  "creator": "Winter Creations!",
+  "image": "rbxassetid://136885239675143"
+ },
+ "storm": {
+  "assetId": "84526685957707",
+  "name": "Storm cloud",
+  "creator": "BubbleDevelopment",
+  "image": "rbxassetid://84526685957707"
+ },
+ "freeze": {
+  "assetId": "78014989261504",
+  "name": "Cartoon Snowflake Icon - Winter Event (512px)",
+  "creator": "ClermontPixelCo",
+  "image": "rbxassetid://78014989261504"
+ },
+ "dark": {
+  "assetId": "4525646223",
+  "name": "light",
+  "creator": "playstation_triple",
+  "image": "rbxassetid://4525646223"
+ },
+ "gold": {
+  "assetId": "17418862679",
+  "name": "Oro",
+  "creator": "penguin_jytg",
+  "image": "rbxassetid://17418862679"
+ },
+ "meteor": {
+  "assetId": "97917358950307",
+  "name": "Meteor_Icon_New",
+  "creator": "AnotherNewAltCud2",
+  "image": "rbxassetid://97917358950307"
+ },
+ "place": {
+  "assetId": "17157871170",
+  "name": "Arrow Down Icon",
+  "creator": "Nice_Place",
+  "image": "rbxassetid://17157871170"
+ }
+}

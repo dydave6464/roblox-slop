@@ -48,7 +48,12 @@ with a real 40-stud robot, and check the team spots (40 studs apart).
 
 ### 4. Money has a use: done
 Robot levels are in the game (`Config.LevelBonus`, `Config.LevelSeconds`, `Session:levelUp`).
-Roaming must keep a way to level up a robot.
+Roaming must keep a way to level up a robot. Spaces are sold at the wooden sign outside the plot, from 1 to 12.
+Money uses big steps since 2026-12-14: worlds 2 to 6 need incomes and prices on that scale (`gameplay.md`, "Big money").
+
+### 4b. Hatching: the countdown is done
+Cores are placed on the land and count down (`docs/superpowers/specs/2026-12-13-hatching-design.md`). A new rarity needs a
+time in `Config.HatchSeconds`; a test checks it. Next: the hatch animation with the odds.
 
 ### 5. Worlds in the code, still with one world
 Change the code first, with World 1 working exactly as before.
@@ -63,6 +68,9 @@ Change the code first, with World 1 working exactly as before.
   one at the start of each road. Crossing the start of the road is "home": the guard
   stops and the player returns to the base with the core. Streaming is on already.
 - Done when: all old tests pass and World 1 plays the same.
+
+> **Changed on 2026-12-13:** the scenery of all 30 biomes is modelled and the order is new. World
+> names and biomes in steps 6 and 7 are out of date: follow `gameplay.md` and `biomes/biomes.json`.
 
 ### 6. World 2, Nature
 The first new world proves the whole method. Do not start World 3 before it is approved.

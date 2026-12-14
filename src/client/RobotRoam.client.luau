@@ -16,6 +16,7 @@ local SEE = 400 -- studs from the camera to the land's middle; robots further aw
 local NEAR = 14 -- studs between the player and the robot's side
 local KEEP = 4 -- studs more before the robot walks on, so it doesn't start and stop
 local TURN = 5 -- how fast robots turn round
+local FALL, LOOK = 0.7, 4 -- seconds: a robot out of the sky falls, and then stands still to be seen
 local OTHERS = 6 -- studs a second, for robots that fly or spin on the spot
 
 local player = Players.LocalPlayer
@@ -23,10 +24,21 @@ local random = Random.new()
 local lands = {} -- land id -> { model -> robot }
 local focus -- the model next to the player
 
+-- The cores that hatch on a land: robots walk around them
+local function coresOn(landId)
+	local list = {}
+	for _, core in CollectionService:GetTagged("Hatching") do
+		if core:GetAttribute("LandId") == landId and core:IsDescendantOf(workspace) then
+			table.insert(list, { position = core:GetAttribute("Spot"), radius = core:GetAttribute("Radius") })
+		end
+	end
+	return list
+end
+
 -- How fast a robot walks, so that its feet don't slide, and which way it walks compared
 -- with where it looks: a crab walks sideways
 local function gait(model)
-	local data = Moves:FindFirstChild(model:GetAttribute("RobotId"))
+	local data = Moves:FindFirstChild((string.match(model:GetAttribute("RobotId"), "^[^:]+"))) -- "thunderam:laser" moves like "thunderam"
 	local move = data and HttpService:JSONDecode(data.Value)
 	local go = move and move.go or { 0, 0 }
 	local length = math.sqrt(go[1] ^ 2 + go[2] ^ 2)
@@ -55,7 +67,7 @@ local function add(model)
 	end
 	local robots = lands[landId] or {}
 	lands[landId] = robots
-	local others = {}
+	local others = coresOn(landId)
 	for _, robot in robots do
 		table.insert(others, robot)
 	end
@@ -64,6 +76,10 @@ local function add(model)
 	local at = model:GetAttribute("From") or Roam.place(Roam.Land, others, radius, random) or Vector2.zero
 	local robot = Roam.new(at, radius, speed)
 	robot.frame, robot.sideways, robot.angle = model:GetAttribute("LandFrame"), sideways, nil
+	local drop = model:GetAttribute("Drop")
+	if drop then
+		robot.drop, robot.born, robot.rest = drop, os.clock(), LOOK
+	end
 	robots[model] = robot
 end
 
@@ -108,8 +124,8 @@ RunService.Heartbeat:Connect(function(dt)
 	end
 
 	local eye = workspace.CurrentCamera.CFrame.Position
-	for _, robots in lands do
-		local others = {}
+	for landId, robots in lands do
+		local others = coresOn(landId)
 		for _, robot in robots do
 			table.insert(others, robot)
 		end
@@ -132,7 +148,12 @@ RunService.Heartbeat:Connect(function(dt)
 			robot.angle = robot.angle or want
 			local turn = (want - robot.angle + math.pi) % (2 * math.pi) - math.pi
 			robot.angle += turn * math.min(1, TURN * dt)
-			model:SetAttribute("Home", robot.frame * CFrame.new(robot.position.X, 0, robot.position.Y) * CFrame.Angles(0, robot.angle, 0))
+			local high = 0
+			if robot.drop then
+				high = robot.drop * math.max(0, 1 - ((os.clock() - robot.born) / FALL) ^ 2)
+				robot.drop = if high > 0 then robot.drop else nil
+			end
+			model:SetAttribute("Home", robot.frame * CFrame.new(robot.position.X, high, robot.position.Y) * CFrame.Angles(0, robot.angle, 0))
 			if model:GetAttribute("Moving") ~= robot.moving then
 				model:SetAttribute("Moving", robot.moving)
 			end

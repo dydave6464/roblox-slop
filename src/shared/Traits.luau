@@ -19,8 +19,17 @@ function Traits.get(config, trait)
 		income = own[2],
 		size = shared.size,
 		robot = event.robot,
-		robotChance = if event.always then 1 else shared.robot,
+		robotChance = shared.robot,
 	}
+end
+
+-- How many times bigger a robot of this height becomes
+function Traits.growth(config, trait, height)
+	local info = Traits.get(config, trait)
+	if not info then
+		return 1
+	end
+	return math.max(1, math.min(config.Tiers[info.tier].grow, config.TallestRobot / height))
 end
 
 -- roll is a random number from 0 up to, but not including, 1

@@ -1,6 +1,7 @@
 -- How the parts of a robot move. The numbers come from robots/build/export_roblox.py.
 local Motion = {}
 
+local BLINK = { Every = 3.5, Long = 0.22 } -- seconds
 local RESTS = { Walk = true, Crawl = true, Roll = true, Slither = true, Hop = true }
 
 -- Whether a robot that stops walking stands still. The others carry on slowly.
@@ -26,7 +27,11 @@ function Motion.load(data, scale)
 			local at = Vector3.new(n[k + 1], n[k + 2], n[k + 3]) / 1000 * scale
 			frames[i + 1] = CFrame.new(at.X, at.Y, at.Z, n[k + 4] / 10000, n[k + 5] / 10000, n[k + 6] / 10000, n[k + 7] / 10000)
 		end
-		robot.parts[name] = { frames = frames, back = CFrame.new(Vector3.new(table.unpack(data.pivots[name])) * -scale), jumps = jumps[name] }
+		local shut = data.blinks and data.blinks[name] -- only the light of an eye has this
+		if shut then
+			shut = CFrame.new(Vector3.new(shut[1], shut[2], shut[3]) / 1000 * scale) * CFrame.new(0, 0, 0, shut[4] / 10000, shut[5] / 10000, shut[6] / 10000, shut[7] / 10000)
+		end
+		robot.parts[name] = { shut = shut, frames = frames, back = CFrame.new(Vector3.new(table.unpack(data.pivots[name])) * -scale), jumps = jumps[name] }
 	end
 	return robot
 end
@@ -43,14 +48,25 @@ local function joint(robot, part, t)
 end
 
 -- Where a part is after t seconds, compared with where it is in the design.
--- weight: 1 is the full movement, 0 is standing still.
-function Motion.at(robot, name, t, weight)
+-- weight: 1 is the full movement, 0 is standing still. closed: how far its eyes are shut, 0 to 1.
+function Motion.at(robot, name, t, weight, closed)
 	local part = robot.parts[name]
 	local now = joint(robot, part, t)
 	if weight and weight < 1 then
 		now = part.back:Inverse():Lerp(now, weight)
 	end
+	if part.shut and closed and closed > 0 then
+		now *= CFrame.identity:Lerp(part.shut, closed)
+	end
 	return now * part.back
+end
+
+-- How far eyes are shut after t seconds: one blink in every few seconds, at a moment that keeps changing
+function Motion.blink(t)
+	local round = math.floor(t / BLINK.Every)
+	local start = (round * 0.618034 % 1) * (BLINK.Every - BLINK.Long)
+	local part = (t - round * BLINK.Every - start) / BLINK.Long
+	return if part <= 0 or part >= 1 then 0 else math.min(1, 3 * math.min(part, 1 - part))
 end
 
 -- Between two movements of the same model: a for weight 0, b for weight 1
@@ -62,12 +78,6 @@ function Motion.mix(a, b, name, timeA, timeB, weight)
 		return joint(b, b.parts[name], timeB) * part.back
 	end
 	return joint(a, part, timeA):Lerp(joint(b, b.parts[name], timeB), weight) * part.back
-end
-
--- The jumps a robot makes at the guard it fights
-function Motion.fight(t)
-	local jump = math.abs(math.sin(t * 5))
-	return CFrame.new(0, 3 * jump * (1 - jump) * 4, -6 * jump) * CFrame.Angles(-0.3 * jump, 0, 0)
 end
 
 return Motion

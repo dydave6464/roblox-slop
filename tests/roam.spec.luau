@@ -1,5 +1,8 @@
 return function(_Config, _Session, _Chase, _Store, _Idle, _CoreEffects, Roam)
 	local WIDEST = 10 -- studs: Astrolarch, the biggest of today's 24 robots, (width + depth) / 4
+	-- A land with something big on it: today's land is empty, but blocks must keep working
+	local ROCK = { at = Vector2.new(0, -62), radius = 12 }
+	local Rocky = { half = Roam.Land.half, blocks = { ROCK } }
 	local function free(land, robot)
 		for _, block in land.blocks do
 			if (robot.position - block.at).Magnitude < block.radius + robot.radius - 0.01 then
@@ -12,21 +15,21 @@ return function(_Config, _Session, _Chase, _Store, _Idle, _CoreEffects, Roam)
 		local most = land.half - robot.radius + 0.01
 		return math.abs(robot.position.X) <= most and math.abs(robot.position.Y) <= most
 	end
-	local function crowd(count, radius, random)
+	local function crowd(count, radius, random, land)
 		local robots = {}
 		for i = 1, count do
-			local at = assert(Roam.place(Roam.Land, robots, radius, random), "no place for robot " .. i)
+			local at = assert(Roam.place(land or Roam.Land, robots, radius, random), "no place for robot " .. i)
 			table.insert(robots, Roam.new(at, radius, 8))
 		end
 		return robots
 	end
 
 	return {
-		{ "robots are placed inside, clear of the machine, team spots and each other", function()
+		{ "robots are placed inside, clear of blocks and each other", function()
 			for seed = 1, 20 do
-				local robots = crowd(12, 5, Random.new(seed))
+				local robots = crowd(12, 5, Random.new(seed), Rocky)
 				for i, a in robots do
-					assert(inside(Roam.Land, a) and free(Roam.Land, a), "bad place")
+					assert(inside(Rocky, a) and free(Rocky, a), "bad place")
 					for j = 1, i - 1 do
 						assert((a.position - robots[j].position).Magnitude >= 10 - 0.01, "two robots in one place")
 					end
@@ -48,7 +51,7 @@ return function(_Config, _Session, _Chase, _Store, _Idle, _CoreEffects, Roam)
 						still[i] = if moved > 0 then 0 else still[i] + 1 / 20
 						longest = math.max(longest, still[i])
 						assert(inside(Roam.Land, robot), "left the land")
-						assert(free(Roam.Land, robot), "walked into the machine or a team spot")
+						assert(free(Roam.Land, robot), "walked into the machine")
 						for j, other in robots do
 							local touching = i ~= j and (robot.position - other.position).Magnitude < 2 * WIDEST - 0.01
 							touched += if touching then 1 / 20 else 0
@@ -77,17 +80,23 @@ return function(_Config, _Session, _Chase, _Store, _Idle, _CoreEffects, Roam)
 				end
 			end
 		end },
-		{ "the land is 200 x 200 with the machine near the entrance", function()
-			assert(Roam.Machine == Vector2.new(0, -62))
+		{ "robots stay inside the fence of the 200 x 200 land", function()
 			assert(Roam.Land.half > 85 and Roam.Land.half < 99)
 		end },
-		{ "a new robot walks out of the machine", function()
+		{ "robots never walk into a block, and one that starts in it walks out", function()
 			local random = Random.new(1)
-			local robot = Roam.new(Roam.Machine, WIDEST, 8)
-			for _ = 1, 60 * 20 do
-				Roam.step(Roam.Land, robot, {}, 1 / 20, random)
+			local robots = crowd(6, WIDEST, random, Rocky)
+			for _ = 1, 300 * 20 do
+				for _, robot in robots do
+					Roam.step(Rocky, robot, robots, 1 / 20, random)
+					assert(inside(Rocky, robot) and free(Rocky, robot), "walked into something")
+				end
 			end
-			assert(free(Roam.Land, robot), "still in the machine")
+			local robot = Roam.new(ROCK.at, WIDEST, 8)
+			for _ = 1, 60 * 20 do
+				Roam.step(Rocky, robot, {}, 1 / 20, random)
+			end
+			assert(free(Rocky, robot), "still in the block")
 		end },
 		{ "robots rest between walks", function()
 			local random, robot = Random.new(1), Roam.new(Vector2.new(35, 0), 3, 8)

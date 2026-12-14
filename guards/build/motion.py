@@ -97,3 +97,45 @@ def cinderlord(r, state):
         m.add(f"arm{s}", tagged(f"arm{s}"), (s * 2.45, 0, 7.0), (lambda t, s=s: mv([(Y, 0 if s > 0 else 9), (X, (7 if s > 0 else -5) + breathe(t))])) if asleep else swing)
     m.add("head", tagged("head"), (0, 0, 7.7), (lambda t: mv([(X, -22 + breathe(t))])) if asleep else (lambda t: mv([(Z, 5 * S(t)), (X, 4 + 2 * S(t, 2))])))
     return m
+
+
+def croakmaw(r, state):
+    m, asleep = start(state, .8, 3.5)
+    # Hops: lands on its front legs, pushes off with the back ones
+    m.body((lambda t: mv([(X, .6 * breathe(t))], (0, 0, -1.25 + .1 * breathe(t)))) if asleep else
+           (lambda t: mv([(X, 5 * S(t, 1, .1))], (0, 0, -.42 + .3 * S(t, 1, .3)))), (0, -.5, 4.2))
+    for s in (-1, 1):
+        walk(m, asleep, f"front{s}", (s * 2.35, .1, 3.6), (s * 3.4, .5, 2.2), (s * 3.3, .8, .6), .7, .9, .04 * s, .4)
+        walk(m, asleep, f"back{s}", (s * 2.0, -2.5, 3.5), (s * 3.7, -2.5, 2.6), (s * 3.4, -3.3, .6), .7, .7, .5 + .04 * s, .4)
+    m.add("head", tagged("head"), (0, -.2, 5.2), (lambda t: mv([(X, breathe(t) * .5)])) if asleep else (lambda t: mv([(X, 5 + 4 * S(t, 2, .2))])))
+    m.add("jaw", tagged("jaw"), (0, .2, 4.8), (lambda t: mv([(X, -1 - breathe(t))])) if asleep else (lambda t: mv([(X, -9 - 6 * S(t, 2, .2))])), "head")
+    m.sliding = {"jaw", "head"}
+    return m
+
+
+def idolith(r, state):
+    m, asleep = start(state, 1.2, 5.6)
+    m.body((lambda t: mv([(X, -5 + breathe(t))], (0, 0, -1.15 + .08 * breathe(t)))) if asleep else
+           (lambda t: mv([(Y, 4 * S(t)), (X, -5)], (0, 0, -.34 + .13 * S(t, 2, .1)))), (0, 0, 4.4))
+    for s in (-1, 1):
+        ph = 0 if s > 0 else .5
+        walk(m, asleep, f"leg{s}", (s * 1.05, 0, 4.4), (s * 1.35, .3, 2.5), (s * 1.35, 0, .9), 1.4, .95, ph)
+        m.add(f"arm{s}", tagged(f"arm{s}"), (s * 2.85, 0, 7.0), (lambda t, s=s: mv([(Y, -s * 9), (X, -4 + breathe(t))])) if asleep else (lambda t, ph=ph, s=s: mv([(Y, -s * 6), (X, 8 - 26 * step(t, ph)[0])])))
+    m.add("head", tagged("head"), (0, 0, 7.7), (lambda t: mv([(X, -13 + breathe(t))])) if asleep else (lambda t: mv([(Z, 6 * S(t)), (X, 2 * S(t, 2))])))
+    return m
+
+
+def reefjaw(r, state):
+    m, asleep = start(state, 1.0, 6.4)
+    m.body((lambda t: mv([(X, -5 + breathe(t))], (0, 0, -1.1 + .09 * breathe(t)))) if asleep else
+           (lambda t: mv([(Y, 3 * S(t)), (X, -7)], (0, 0, -.42 + .16 * S(t, 2, .1)))), (0, 0, 4.2))
+    for s in (-1, 1):
+        ph = 0 if s > 0 else .5
+        walk(m, asleep, f"leg{s}", (s * 1.0, 0, 4.2), (s * 1.3, .35, 2.4), (s * 1.3, 0, .9), 1.6, .95, ph)
+        swing = (lambda t, ph=ph: mv([(Y, 5), (X, -28 * step(t, ph)[0])])) if s < 0 else (lambda t: mv([(X, 12 + 7 * S(t, 2))]))
+        m.add(f"arm{s}", tagged(f"arm{s}"), (s * 2.35, 0, 6.9), (lambda t, s=s: mv([(Y, 0 if s > 0 else 8), (X, (6 if s > 0 else -5) + breathe(t))])) if asleep else swing)
+    m.add("head", tagged("head"), (0, 0, 7.7), (lambda t: mv([(X, -14 + breathe(t))])) if asleep else (lambda t: mv([(Z, 5 * S(t)), (X, 5 + 2 * S(t, 2))])))
+    m.add("jaw", tagged("jaw"), (0, .3, 8.2), (lambda t: mv([(X, 4 - breathe(t))])) if asleep else (lambda t: mv([(X, -9 - 7 * S(t, 2))])), "head")
+    m.add("tail", tagged("tail"), (0, -1.2, 4.5), (lambda t: mv([(Z, 6 * S(t))])) if asleep else (lambda t: mv([(Z, 16 * S(t))])))
+    m.sliding = {"jaw"}
+    return m

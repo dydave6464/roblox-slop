@@ -1,0 +1,78 @@
+{
+  "core-forest": {
+    "operation": "c2e63004-3757-4e8e-bf38-6ea28aa93645",
+    "assetId": "123449784595448",
+    "moderation": "Approved"
+  },
+  "event-dark": {
+    "operation": "de78db91-25e3-4458-9284-da4e4469daf9",
+    "assetId": "135473354810388",
+    "moderation": "Approved"
+  },
+  "core-lake": {
+    "operation": "3a302a5c-171f-4d93-9f60-7bdbd7c17bf4",
+    "assetId": "133191652396715",
+    "moderation": "Approved"
+  },
+  "core-swamp": {
+    "operation": "f338f9a0-0430-43ab-a6ef-09f816d1bb5d",
+    "assetId": "136252718188887",
+    "moderation": "Approved"
+  },
+  "core-jungle": {
+    "operation": "fcfab9dc-210d-42df-ad1a-3a2107bc02e7",
+    "assetId": "129950282919155",
+    "moderation": "Approved"
+  },
+  "core-coral": {
+    "operation": "6eaa29a4-05df-4d68-8352-ce5841d247c0",
+    "assetId": "85233970933906",
+    "moderation": "Approved"
+  },
+  "event-freeze": {
+    "operation": "81512fae-76d6-4930-a0e8-daea09f5b45a",
+    "assetId": "127371613842639",
+    "moderation": "Approved"
+  },
+  "event-gold": {
+    "operation": "22ceba9b-ccc2-4f35-a25c-dfa7a905c165",
+    "assetId": "93109107672003",
+    "moderation": "Approved"
+  },
+  "event-meteor": {
+    "operation": "b253acde-344d-4cd4-ac60-78753d7ceb94",
+    "assetId": "84476379770228",
+    "moderation": "Approved"
+  },
+  "event-storm": {
+    "operation": "f5a355c3-1ed6-484d-9476-afef44713582",
+    "assetId": "76442406205408",
+    "moderation": "Approved",
+    "replaces": "135229461155117"
+  },
+  "grow-storm": {
+    "operation": "141fbf1d-063b-4b41-a777-dab27d006895",
+    "assetId": "81729451192544",
+    "moderation": "Approved"
+  },
+  "grow-freeze": {
+    "operation": "3ae136b1-a022-4db0-9c65-249ef06a9f92",
+    "assetId": "105349511020550",
+    "moderation": "Approved"
+  },
+  "grow-dark": {
+    "operation": "79e1727c-68da-4201-8ada-66aff4c0e95c",
+    "assetId": "78572082122764",
+    "moderation": "Approved"
+  },
+  "grow-gold": {
+    "operation": "cf5f4561-c4e2-455b-a503-8ac2c9248dbd",
+    "assetId": "88682328582361",
+    "moderation": "Approved"
+  },
+  "grow-meteor": {
+    "operation": "8cc95b91-40f4-41cc-abbf-f8f14c85faf8",
+    "assetId": "117570556145150",
+    "moderation": "Approved"
+  }
+}

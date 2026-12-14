@@ -7,9 +7,9 @@
       "length": 700,
       "width": 480,
       "color": [
-        150,
-        150,
-        150
+        79,
+        194,
+        54
       ]
     },
     {
@@ -17,9 +17,9 @@
       "length": 300,
       "width": 80,
       "color": [
-        96,
-        140,
-        84
+        185,
+        141,
+        90
       ]
     },
     {
@@ -27,9 +27,39 @@
       "length": 300,
       "width": 80,
       "color": [
-        84,
-        130,
-        160
+        196,
+        147,
+        90
+      ]
+    },
+    {
+      "name": "Swamp",
+      "length": 300,
+      "width": 80,
+      "color": [
+        111,
+        94,
+        69
+      ]
+    },
+    {
+      "name": "Jungle",
+      "length": 300,
+      "width": 80,
+      "color": [
+        154,
+        119,
+        74
+      ]
+    },
+    {
+      "name": "Coral Reef",
+      "length": 300,
+      "width": 80,
+      "color": [
+        245,
+        207,
+        124
       ]
     },
     {
@@ -37,9 +67,129 @@
       "length": 300,
       "width": 80,
       "color": [
-        196,
-        170,
+        220,
+        178,
+        108
+      ]
+    },
+    {
+      "name": "Canyon",
+      "length": 300,
+      "width": 80,
+      "color": [
+        220,
+        154,
+        98
+      ]
+    },
+    {
+      "name": "Junkyard",
+      "length": 300,
+      "width": 80,
+      "color": [
+        138,
+        117,
+        96
+      ]
+    },
+    {
+      "name": "Power Plant",
+      "length": 300,
+      "width": 80,
+      "color": [
+        139,
+        148,
+        154
+      ]
+    },
+    {
+      "name": "Neon City",
+      "length": 300,
+      "width": 80,
+      "color": [
+        47,
+        53,
+        84
+      ]
+    },
+    {
+      "name": "Race Track",
+      "length": 300,
+      "width": 80,
+      "color": [
+        74,
+        78,
+        85
+      ]
+    },
+    {
+      "name": "Clockwork Town",
+      "length": 300,
+      "width": 80,
+      "color": [
+        183,
+        154,
         112
+      ]
+    },
+    {
+      "name": "Candy Land",
+      "length": 300,
+      "width": 80,
+      "color": [
+        255,
+        158,
+        203
+      ]
+    },
+    {
+      "name": "Mushroom Grove",
+      "length": 300,
+      "width": 80,
+      "color": [
+        109,
+        85,
+        150
+      ]
+    },
+    {
+      "name": "Haunted Woods",
+      "length": 300,
+      "width": 80,
+      "color": [
+        92,
+        82,
+        96
+      ]
+    },
+    {
+      "name": "Pirate Cove",
+      "length": 300,
+      "width": 80,
+      "color": [
+        236,
+        203,
+        138
+      ]
+    },
+    {
+      "name": "Ancient Ruins",
+      "length": 300,
+      "width": 80,
+      "color": [
+        184,
+        171,
+        136
+      ]
+    },
+    {
+      "name": "Toxic Wasteland",
+      "length": 300,
+      "width": 80,
+      "color": [
+        122,
+        116,
+        82
       ]
     },
     {
@@ -47,9 +197,39 @@
       "length": 300,
       "width": 80,
       "color": [
-        222,
-        230,
+        159,
+        205,
         236
+      ]
+    },
+    {
+      "name": "Frozen Deep",
+      "length": 300,
+      "width": 80,
+      "color": [
+        75,
+        134,
+        184
+      ]
+    },
+    {
+      "name": "Crystal Cave",
+      "length": 300,
+      "width": 80,
+      "color": [
+        77,
+        72,
+        112
+      ]
+    },
+    {
+      "name": "Sky Islands",
+      "length": 300,
+      "width": 80,
+      "color": [
+        205,
+        189,
+        242
       ]
     },
     {
@@ -57,9 +237,179 @@
       "length": 300,
       "width": 80,
       "color": [
-        120,
-        62,
-        54
+        75,
+        66,
+        71
+      ]
+    },
+    {
+      "name": "Underworld",
+      "length": 300,
+      "width": 80,
+      "color": [
+        74,
+        42,
+        46
+      ]
+    },
+    {
+      "name": "Dragon Peak",
+      "length": 300,
+      "width": 80,
+      "color": [
+        122,
+        102,
+        106
+      ]
+    },
+    {
+      "name": "Moon",
+      "length": 300,
+      "width": 80,
+      "color": [
+        152,
+        163,
+        189
+      ]
+    },
+    {
+      "name": "Red Planet",
+      "length": 300,
+      "width": 80,
+      "color": [
+        201,
+        101,
+        61
+      ]
+    },
+    {
+      "name": "Asteroid Belt",
+      "length": 300,
+      "width": 80,
+      "color": [
+        56,
+        60,
+        77
+      ]
+    },
+    {
+      "name": "Nebula",
+      "length": 300,
+      "width": 80,
+      "color": [
+        74,
+        53,
+        144
+      ]
+    },
+    {
+      "name": "Edge of Time",
+      "length": 300,
+      "width": 80,
+      "color": [
+        43,
+        39,
+        80
+      ]
+    },
+    {
+      "name": "Mirror World",
+      "length": 300,
+      "width": 80,
+      "color": [
+        156,
+        195,
+        232
+      ]
+    },
+    {
+      "name": "Upside-Down City",
+      "length": 300,
+      "width": 80,
+      "color": [
+        93,
+        107,
+        134
+      ]
+    },
+    {
+      "name": "World Tree",
+      "length": 300,
+      "width": 80,
+      "color": [
+        148,
+        115,
+        75
+      ]
+    },
+    {
+      "name": "Storm Realm",
+      "length": 300,
+      "width": 80,
+      "color": [
+        85,
+        96,
+        111
+      ]
+    },
+    {
+      "name": "Shadow Realm",
+      "length": 300,
+      "width": 80,
+      "color": [
+        47,
+        38,
+        57
+      ]
+    },
+    {
+      "name": "Titan Graveyard",
+      "length": 300,
+      "width": 80,
+      "color": [
+        125,
+        106,
+        88
+      ]
+    },
+    {
+      "name": "Temple of the Gods",
+      "length": 300,
+      "width": 80,
+      "color": [
+        239,
+        220,
+        166
+      ]
+    },
+    {
+      "name": "Heart of the Sun",
+      "length": 300,
+      "width": 80,
+      "color": [
+        168,
+        50,
+        15
+      ]
+    },
+    {
+      "name": "Event Horizon",
+      "length": 300,
+      "width": 80,
+      "color": [
+        26,
+        22,
+        38
+      ]
+    },
+    {
+      "name": "The First Core",
+      "length": 300,
+      "width": 80,
+      "color": [
+        100,
+        116,
+        143
       ]
     }
   ],

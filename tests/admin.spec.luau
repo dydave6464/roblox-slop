@@ -1,4 +1,4 @@
-return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _EventClock, Traits, _Titan, Admin)
+return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _EventClock, Traits, Admin)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
@@ -16,14 +16,14 @@ return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _
 	return {
 		{ "speed can be set to the start, the top and between", function()
 			local s, a = game({ upgrades = 12 })
-			assert(a:run("p", "speed", Config.StartSpeed))
-			eq(s:speedOf("p"), Config.StartSpeed)
-			a:run("p", "speed", 26)
-			eq(s:speedOf("p"), 26)
+			assert(a:run("p", "speed", Config.Speeds[1]))
+			eq(s:speedOf("p"), Config.Speeds[1])
+			a:run("p", "speed", 60) -- between two upgrades: the slower one
+			eq(s:speedOf("p"), 59)
 			a:run("p", "speed", 9999)
 			eq(s:speedPrice("p"), nil, "top speed")
 			a:run("p", "speed", -5)
-			eq(s:speedOf("p"), Config.StartSpeed, "never below the start")
+			eq(s:speedOf("p"), Config.Speeds[1], "never below the start")
 		end },
 		{ "money can be added and taken, but never goes below 0", function()
 			local s, a = game({ money = 10 })
@@ -49,24 +49,13 @@ return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _
 			eq(a:run("p", "robot", "l", 1), nil)
 			eq(s:robotAt(1, MOST), "s", "nothing was replaced")
 		end },
-		{ "a robot can be summoned into the team, where it takes the place of the weakest", function()
-			local s, a = game()
-			for _, id in { "l", "s", "l" } do
-				assert(a:run("p", "team", id, 1))
-			end
-			a:run("p", "team", "z", 1)
-			eq(s:teamAt(1, 2), "z")
-			eq(s:powerOf("p"), 2 * Config.Power.laser + Config.Power.starcore)
-		end },
 		{ "all robots can be set to one level, and all can be removed", function()
-			local s, a = game({ docks = { ["1"] = "s", ["3"] = "l" }, team = { ["1"] = "z" } })
+			local s, a = game({ docks = { ["1"] = "s", ["3"] = "l" } })
 			a:run("p", "levels", 2)
 			eq(s:levelAt(1, 3), 2)
-			eq(s:teamLevelAt(1, 1), 2)
 			a:run("p", "clear")
 			eq(s:robotAt(1, 1), nil)
-			eq(s:teamAt(1, 1), nil)
-			eq(s:incomeOf("p") + s:powerOf("p"), 0)
+			eq(s:incomeOf("p"), 0)
 		end },
 		{ "spaces can be set, but never hide a robot", function()
 			local s, a = game({ docks = { ["7"] = "s" }, spaces = 9 })
@@ -76,7 +65,7 @@ return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _
 			eq(s:spacesOf("p"), MOST)
 		end },
 		{ "starting over is the same as being a new player", function()
-			local s, a = game({ money = 500, upgrades = 4, spaces = 8, docks = { ["1"] = "l" }, team = { ["1"] = "z" } })
+			local s, a = game({ money = 500, upgrades = 4, spaces = 8, docks = { ["1"] = "l" } })
 			a:run("p", "new")
 			local fresh = Session.new(Config, ROBOTS, { 1 }, Traits)
 			fresh:addPlayer("q")
@@ -93,11 +82,11 @@ return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, _
 		{ "what was changed is saved", function()
 			local s, a = game()
 			a:run("p", "robot", "l", 2)
-			a:run("p", "speed", 20)
+			a:run("p", "speed", 36)
 			local later = Session.new(Config, ROBOTS, { 1 }, Traits)
 			later:addPlayer("p", s:export("p"))
 			eq(later:levelAt(1, 1), 2)
-			eq(later:speedOf("p"), 20)
+			eq(later:speedOf("p"), 36)
 		end },
 		{ "nonsense changes nothing", function()
 			local s, a = game({ money = 7 })

@@ -6,6 +6,9 @@ local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local FIRE = "rbxasset://textures/particles/fire_main.dds"
 
 local FAR = 140 -- studs; cores further away lose their light and particles
+-- Normal cores have no light and no pillar, so only cores from an event glow (the user's wish)
+CoreEffects.NormalGlow = false
+
 local CARRIED = 0.35 -- part of the particles that stays while a player carries the core
 
 -- range: how far the light reaches, in studs. turn: turns per second. beam: height in studs.

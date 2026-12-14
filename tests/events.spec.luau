@@ -1,4 +1,4 @@
-return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, EventClock, Traits, Titan)
+return function(Config, Session, _Chase, _Store, _Motion, _CoreEffects, _Roam, EventClock, Traits, _Admin, Events, TraitLooks)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
@@ -8,63 +8,207 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 
 	local ROBOTS = { scrap = { "s" }, laser = { "l" }, starcore = { "z" } }
 	local function game(saved, eventRobots)
-		local s = Session.new(Config, ROBOTS, { 1, 2 }, Traits, eventRobots or { thunderam = true, titanling = true })
+		local s = Session.new(Config, ROBOTS, { 1, 2 }, Traits, eventRobots or { thunderam = true })
 		s:addPlayer("p", saved)
 		return s
 	end
-	local HERE, AWAY = { near = true, ready = true }, { near = false, ready = true }
-	-- Runs the fight with the same places, for at most this many seconds
-	local function fight(titan, seconds, places)
-		local state = "fighting"
-		for _ = 1, seconds * 10 do
-			state = titan:step(0.1, places)
-			if state ~= "fighting" then
-				break
+	-- A pretend road. The event opens at second 0. taken: players take every core at once.
+	local function arena(event, taken)
+		local log = { dropped = {}, biomes = {}, opened = {}, finished = 0, lying = 0, now = 0 }
+		local rolls = Random.new(7)
+		local clock = { at = function(_, now)
+			local this = { id = event, starts = 0, ends = Config.Events.SmallSeconds }
+			local later = { id = "freeze", starts = 1e9, ends = 1e9 + Config.Events.SmallSeconds }
+			if now < 0 then
+				return nil, this
 			end
-		end
-		return state
+			return if now < Config.Events.SmallSeconds then this else nil, later
+		end }
+		local events = Events.new(Config, clock, Traits, {
+			prepare = function(plan)
+				table.insert(log.biomes, plan.biome)
+			end,
+			open = function()
+				table.insert(log.opened, log.now)
+			end,
+			count = function()
+				return log.lying
+			end,
+			drop = function(biome, trait, rarer)
+				table.insert(log.dropped, { biome = biome, trait = trait, rarer = rarer })
+				log.lying += if taken then 0 else 1
+			end,
+			finish = function()
+				log.finished += 1
+				log.lying = 0
+			end,
+			show = function() end,
+		}, function()
+			return rolls:NextNumber()
+		end)
+		return function(from, to)
+			for now = from, to do
+				log.now = now
+				events:step(now)
+			end
+		end, log, events
 	end
 
 	return {
-		{ "the Titan comes on the hour, a small event every 10 minutes", function()
-			eq(EventClock.at(Config, HOUR).id, "titan")
-			for slot = 1, 5 do
-				local order = EventClock.order(Config, HOUR / 3600)
-				local event = EventClock.at(Config, HOUR + slot * 600)
-				eq(event.id, order[slot])
-				eq(event.ends - event.starts, 180, "length")
+		{ "the first core is there for 10 seconds before it opens", function()
+			local run, log, events = arena("storm")
+			run(-40, -11)
+			eq(#log.biomes, 0, "too early")
+			run(-10, -1)
+			eq(#log.biomes, 1, "place")
+			eq(#log.opened, 0, "closed")
+			eq(#log.dropped, 1, "the first core is there already")
+			eq(events:open(), nil)
+			run(0, 0)
+			eq(log.opened[1], 0, "opened")
+			eq(#log.dropped, 1, "first core")
+			eq(events:open().biome, log.biomes[1])
+		end },
+		{ "a Thunderstorm brings a core every 10 seconds, in one biome", function()
+			local run, log = arena("storm", true)
+			run(-30, 59)
+			eq(#log.dropped, 6)
+			for _, core in log.dropped do
+				eq(core.biome, log.biomes[1])
+				eq(string.sub(core.trait, 1, 5), "storm")
+			end
+			run(60, 61)
+			eq(log.finished, 1, "cleaned up once")
+		end },
+		{ "no more than 4 cores lie there", function()
+			local run, log = arena("storm")
+			run(-30, 59)
+			eq(#log.dropped, 4)
+		end },
+		{ "a Gold Rush brings 3 cores, twice", function()
+			local run, log = arena("gold", true)
+			run(-30, 29)
+			eq(#log.dropped, 3)
+			run(30, 59)
+			eq(#log.dropped, 6)
+		end },
+		{ "only meteors bring rarer cores", function()
+			local run, log = arena("meteor", true)
+			run(0, 10)
+			eq(log.dropped[1].rarer, 2)
+			run, log = arena("freeze", true)
+			run(0, 10)
+			eq(log.dropped[1].rarer, nil)
+		end },
+		{ "a server that starts late opens at once and doesn't catch up", function()
+			local run, log = arena("storm")
+			run(35, 39)
+			eq(#log.opened, 1)
+			eq(#log.dropped, 1)
+		end },
+		{ "an admin's event counts down first and replaces the running one", function()
+			local run, log, events = arena("storm", true)
+			run(0, 20)
+			events:force("gold", 21)
+			run(21, 30)
+			eq(log.finished, 1, "the storm is over")
+			eq(events:open(), nil, "counting down")
+			assert(log.biomes[2] ~= log.biomes[1], "another place")
+			run(31, 31)
+			eq(events:open().id, "gold")
+			run(32, 91)
+			eq(events:open(), nil, "over")
+			eq(log.finished, 2)
+		end },
+		{ "never twice in a row in the same biome", function()
+			local run, log, events = arena("storm")
+			for i = 1, 40 do -- long after the storm
+				events:force("gold", i * 300)
+				run(i * 300, i * 300)
+			end
+			for i = 2, 40 do
+				assert(log.biomes[i] ~= log.biomes[i - 1], "the same biome twice")
+			end
+		end },
+		{ "every trait has a look, and higher tiers show more", function()
+			for id in Config.Traits do
+				local before = 0
+				for tier = 1, 4 do
+					local look = assert(TraitLooks.get(id .. tier), id .. tier)
+					local count = #look.particles
+					for _, kind in { "orbit", "spikes", "wave", "strike", "shell", "beam", "float" } do
+						count += if look[kind] then 1 else 0
+					end
+					assert(count >= before, id .. tier .. " shows less than the tier below")
+					before = count
+				end
+				assert(TraitLooks.get(id .. 4).beam, id .. " tier 4 has a pillar of light")
+			end
+		end },
+		{ "no light flashes more than 3 times a second", function()
+			for id in Config.Traits do
+				for tier = 1, 4 do
+					local flashes, bright = 0, true
+					for i = 0, 6000 do
+						local value = TraitLooks.light(id .. tier, i / 600)
+						assert(value >= 0 and value <= 1, "light from 0 to 1")
+						if value < 0.4 then
+							bright = false
+						elseif value > 0.7 and not bright then
+							bright, flashes = true, flashes + 1
+						end
+					end
+					assert(flashes <= 30, id .. tier .. " flashes " .. flashes .. " times in 10 seconds")
+				end
+			end
+		end },
+		{ "an event starts every 10 minutes, on the hour too", function()
+			for slot = 0, 11 do
+				local event = assert(EventClock.at(Config, HOUR + slot * 600), "slot " .. slot)
+				eq(event.starts, HOUR + slot * 600, "start")
+				eq(event.ends - event.starts, 60, "length")
 			end
 		end },
 		{ "events start and end on the second", function()
-			eq(EventClock.at(Config, HOUR + 299).id, "titan", "last second")
-			eq(EventClock.at(Config, HOUR + 300), nil, "over")
+			assert(EventClock.at(Config, HOUR), "on the hour")
+			assert(EventClock.at(Config, HOUR + 59), "last second")
+			eq(EventClock.at(Config, HOUR + 60), nil, "over")
 			eq(EventClock.at(Config, HOUR + 599), nil, "just before")
 			assert(EventClock.at(Config, HOUR + 600), "started")
-			assert(EventClock.at(Config, HOUR + 779), "last second")
-			eq(EventClock.at(Config, HOUR + 780), nil, "over")
 		end },
 		{ "it knows the next event", function()
 			local _, after = EventClock.at(Config, HOUR + 10)
 			eq(after.starts, HOUR + 600)
 			_, after = EventClock.at(Config, HOUR + 3500)
-			eq(after.id, "titan")
 			eq(after.starts, HOUR + 3600)
+			eq(after.id, EventClock.at(Config, HOUR + 3600).id)
 		end },
-		{ "every small event comes once an hour and never twice in a row", function()
+		{ "every event comes once in 5 turns and never twice in a row", function()
 			local last
-			for hour = 490000, 490300 do
+			local first = HOUR / 600 - HOUR / 600 % 5
+			for round = 0, 300 do
 				local seen = {}
-				for _, id in EventClock.order(Config, hour) do
-					assert(not seen[id], "twice in one hour: " .. id)
+				for turn = 0, 4 do
+					local id = EventClock.at(Config, (first + round * 5 + turn) * 600).id
+					assert(not seen[id], "twice in one round: " .. id)
 					assert(id ~= last, "twice in a row: " .. id)
 					seen[id], last = true, id
 				end
-				for _, id in Config.Events.Small do
-					assert(seen[id], "missing: " .. id)
-				end
 			end
 		end },
+		{ "the Titan is gone", function()
+			eq(Config.Traits.titan, nil)
+			eq(Traits.get(Config, "titan1"), nil)
+			local s = game({ docks = { ["1"] = "l", ["2"] = "titanling:laser" }, dockTraits = { ["1"] = "titan4" } })
+			eq(s:traitAt(1, 1), nil, "an old trait")
+			eq(s:robotAt(1, 2), nil, "an old robot")
+		end },
 		{ "the tiers follow the agreed table", function()
+			eq(Traits.growth(Config, "gold1", 20), 1, "tier 1 keeps its size")
+			eq(Traits.growth(Config, "gold4", 20), 1.6, "tier 4")
+			eq(Traits.growth(Config, "gold4", 40), 1.25, "stops at the tallest")
+			eq(Traits.growth(Config, "gold4", 60), 1, "never smaller")
+			eq(Traits.growth(Config, nil, 20), 1, "no event")
 			local midas = Traits.get(Config, "gold4")
 			eq(midas.name, "Midas")
 			eq(midas.income, 6)
@@ -72,7 +216,6 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 			eq(midas.robot, "goldoink")
 			eq(midas.robotChance, 1)
 			eq(Traits.get(Config, "storm1").robotChance, 0.1, "tier 1")
-			eq(Traits.get(Config, "titan1").robotChance, 1, "Titan cores always give Titanling")
 		end },
 		{ "unknown traits are nil", function()
 			for _, wrong in { "gold5", "gold0", "moon1", "", "gold" } do
@@ -87,9 +230,7 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 			end
 		end },
 		{ "every event has 4 tiers, each better than the one before", function()
-			local ids = table.clone(Config.Events.Small)
-			table.insert(ids, "titan")
-			for _, id in ids do
+			for _, id in Config.Events.Small do
 				local before = 1
 				for tier = 1, 4 do
 					local trait = assert(Traits.get(Config, id .. tier), id .. tier)
@@ -99,26 +240,19 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 			end
 		end },
 		{ "meteors bring rarer cores", function()
-			-- Volcano: laser 75, fusion 24, starcore 1. With double weights 75, 48 and 2 of 125.
-			eq(Session.pickCore(Config, "Volcano", 0.7), "laser")
-			eq(Session.pickCore(Config, "Volcano", 0.7, 2), "fusion")
-			eq(Session.pickCore(Config, "Volcano", 0.985, 2), "starcore")
+			-- Coral Reef: laser 81.2, fusion 18, starcore 0.8. With double weights 81.2, 36 and 1.6 of 118.8.
+			eq(Session.pickCore(Config, "Coral Reef", 0.75), "laser")
+			eq(Session.pickCore(Config, "Coral Reef", 0.75, 2), "fusion")
+			eq(Session.pickCore(Config, "Coral Reef", 0.998, 2), "starcore")
 		end },
-		{ "a robot from an event core earns more but fights the same", function()
+		{ "a robot from an event core earns more", function()
 			local s = game()
-			assert(s:grab("p", "laser", "gold2"))
+			assert(s:grab("p", "l", "gold2"))
 			eq(s:carryingTrait("p"), "gold2")
-			eq(s:plug("p", 1, 1, 0, 0.99), "l")
+			eq(s:plug("p", 1, 1), "l")
 			eq(s:carryingTrait("p"), nil, "hands are empty")
 			eq(s:traitAt(1, 1), "gold2")
 			eq(s:incomeOf("p"), 250, "income")
-			s:toTeam("p", 1, 1)
-			eq(s:teamTraitAt(1, 1), "gold2", "in the team")
-			eq(s:traitAt(1, 1), nil, "left its space")
-			eq(s:powerOf("p"), 200, "power")
-			s:toDock("p", 1, 1)
-			eq(s:traitAt(1, 1), "gold2", "back")
-			eq(s:teamTraitAt(1, 1), nil, "left the team")
 		end },
 		{ "levels of an event robot cost and earn more", function()
 			local s = game({ money = 750, docks = { ["1"] = "s" }, dockTraits = { ["1"] = "gold2" } })
@@ -127,63 +261,51 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 			eq(s:money("p"), 0)
 			eq(s:incomeOf("p"), 3.125) -- 1 x 1.25 x 2.5
 		end },
-		{ "robots that swap places keep their own traits", function()
-			local s = game({ docks = { ["1"] = "l" }, dockTraits = { ["1"] = "storm3" }, team = { ["1"] = "s", ["2"] = "s", ["3"] = "s" }, teamTraits = { ["1"] = "dark1" } })
-			eq(s:toTeam("p", 1, 1), 1)
-			eq(s:teamTraitAt(1, 1), "storm3")
-			eq(s:traitAt(1, 1), "dark1")
-		end },
 		{ "a normal core on a replaced event robot leaves no trait", function()
 			local s = game({ docks = { ["1"] = "s" }, dockTraits = { ["1"] = "storm1" } })
-			s:grab("p", "laser")
-			s:plug("p", 1, 1, 0, 0)
+			s:grab("p", "l")
+			s:plug("p", 1, 1)
 			eq(s:traitAt(1, 1), nil)
 			eq(s:robotAt(1, 1), "l")
 		end },
 		{ "dropping a core forgets its trait", function()
 			local s = game()
-			s:grab("p", "scrap", "storm4")
+			s:grab("p", "s", "storm4")
 			s:drop("p")
-			s:grab("p", "scrap")
+			s:grab("p", "s")
 			eq(s:carryingTrait("p"), nil)
 		end },
 		{ "an unknown trait is refused", function()
 			local s = game()
-			eq(s:grab("p", "scrap", "storm9"), false)
+			eq(s:grab("p", "s", "storm9"), false)
 			eq(s:carrying("p"), nil)
 		end },
 		{ "event robots come as often as their tier says", function()
 			for _, c in { { "storm1", 0.09, true }, { "storm1", 0.11, false }, { "storm2", 0.24, true }, { "storm3", 0.51, false }, { "storm4", 0.999, true } } do
 				local s = game()
-				s:grab("p", "laser", c[1])
-				eq(s:plug("p", 1, 1, 0, c[2]), if c[3] then "thunderam:laser" else "l", c[1] .. " at " .. c[2])
+				eq(s:chooseRobot("laser", c[1], 0, c[2]), if c[3] then "thunderam:laser" else "l", c[1] .. " at " .. c[2])
 			end
 		end },
 		{ "an event robot has the strength of its core's rarity", function()
-			local s = game({ docks = { ["1"] = "thunderam:laser" }, dockTraits = { ["1"] = "storm2" }, team = { ["1"] = "thunderam:scrap" } })
+			local s = game({ docks = { ["1"] = "thunderam:laser" }, dockTraits = { ["1"] = "storm2" } })
 			eq(s:incomeOf("p"), 200)
-			eq(s:powerOf("p"), 5)
 			eq(Session.modelOf("thunderam:laser"), "thunderam")
 			eq(Session.modelOf("l"), "l")
 			eq(s:rarityOfRobot("thunderam:laser"), "laser")
 		end },
 		{ "without its model in the game, an event gives a normal robot", function()
 			local s = game(nil, {})
-			s:grab("p", "laser", "storm4")
-			eq(s:plug("p", 1, 1, 0, 0), "l")
-			eq(s:traitAt(1, 1), "storm4")
+			eq(s:chooseRobot("laser", "storm4", 0, 0), "l")
 		end },
 		{ "a normal core never gives an event robot", function()
-			local s = game()
-			s:grab("p", "laser")
-			eq(s:plug("p", 1, 1, 0, 0), "l")
+			eq(game():chooseRobot("laser", nil, 0, 0), "l")
 		end },
 		{ "traits and event robots are saved", function()
-			local s = game({ docks = { ["2"] = "thunderam:laser" }, dockTraits = { ["2"] = "storm4" }, team = { ["1"] = "l" }, teamTraits = { ["1"] = "gold1" } })
+			local s = game({ docks = { ["2"] = "thunderam:laser" }, dockTraits = { ["2"] = "storm4" }, team = { ["1"] = "l" }, teamTraits = { ["1"] = "gold1" } }) -- an old save
 			local later = game(s:export("p"))
 			eq(later:robotAt(1, 2), "thunderam:laser")
 			eq(later:traitAt(1, 2), "storm4")
-			eq(later:teamTraitAt(1, 1), "gold1")
+			eq(later:traitAt(1, 1), "gold1", "from the old team")
 		end },
 		{ "old saves and broken traits become normal robots", function()
 			local s = game({ docks = { ["1"] = "l", ["2"] = "l", ["3"] = "l" }, dockTraits = { ["2"] = "moon1", ["3"] = 7, ["4"] = "gold1" } })
@@ -191,79 +313,6 @@ return function(Config, Session, Chase, _Store, _Motion, _CoreEffects, _Roam, Ev
 				eq(s:traitAt(1, slot), nil, "space " .. slot)
 			end
 			eq(s:incomeOf("p"), 300)
-		end },
-		{ "a Titan core has the rarity of the strongest team robot, at most Fusion", function()
-			eq(game({ team = { ["1"] = "s", ["2"] = "l" } }):titanRarity("p"), "laser")
-			eq(game({ team = { ["1"] = "z" } }):titanRarity("p"), "fusion")
-			eq(game():titanRarity("p"), nil, "no team")
-		end },
-		{ "1 player or 6 beat the Titan in about 90 seconds", function()
-			for _, n in { 1, 6 } do
-				local titan, places = Titan.new(Config), {}
-				for i = 1, n do
-					places["p" .. i] = HERE
-				end
-				eq(fight(titan, 88, places), "fighting", n .. " players, too early")
-				eq(fight(titan, 4, places), "beaten", n .. " players")
-				eq(#titan:helpers(), n, "rewards")
-			end
-		end },
-		{ "joining stops after 2 minutes", function()
-			local titan = Titan.new(Config)
-			fight(titan, 121, {})
-			fight(titan, 1, { p = HERE })
-			eq(titan:isHelping("p"), false)
-		end },
-		{ "a player who joins in the last second can still win", function()
-			local titan = Titan.new(Config)
-			fight(titan, 119, {})
-			eq(fight(titan, 181, { p = HERE }), "beaten")
-		end },
-		{ "without a team or with a core nobody can join", function()
-			local titan = Titan.new(Config)
-			fight(titan, 10, { p = { near = true, ready = false } })
-			eq(titan:isHelping("p"), false)
-		end },
-		{ "nobody helping means the Titan walks away", function()
-			eq(fight(Titan.new(Config), 299, {}), "fighting")
-			local titan = Titan.new(Config)
-			eq(fight(titan, 301, {}), "over")
-		end },
-		{ "somebody who leaves doesn't spoil it for the others", function()
-			local titan = Titan.new(Config)
-			fight(titan, 30, { p = HERE, q = HERE })
-			eq(fight(titan, 63, { p = HERE }), "beaten") -- q left the game
-			eq(titan:helpers()[1], "p")
-			eq(#titan:helpers(), 1)
-		end },
-		{ "staying away for 15 seconds ends a player's part", function()
-			local titan = Titan.new(Config)
-			fight(titan, 10, { p = HERE, q = HERE })
-			fight(titan, 14, { p = HERE, q = AWAY })
-			eq(titan:isHelping("q"), true, "14 seconds")
-			fight(titan, 2, { p = HERE, q = AWAY })
-			eq(titan:isHelping("q"), false, "16 seconds")
-		end },
-		{ "grabbing a core ends a player's part at once", function()
-			local titan = Titan.new(Config)
-			fight(titan, 10, { p = HERE })
-			titan:step(0.1, { p = { near = true, ready = false } })
-			eq(titan:isHelping("p"), false)
-			eq((titan:health()), 0)
-		end },
-		{ "a stomp stops the team of those it hits", function()
-			local safe, hit = Titan.new(Config), Titan.new(Config)
-			fight(safe, 20, { p = HERE })
-			fight(hit, 20, { p = { near = true, ready = true, hit = true } })
-			local lost = (hit:health()) - (safe:health())
-			assert(math.abs(lost - 5) < 0.3, "lost 5 seconds, got " .. lost)
-		end },
-		{ "the circle shows for the 2 seconds before a stomp", function()
-			local titan = Titan.new(Config)
-			fight(titan, 9.5, { p = HERE })
-			eq(titan:warning(), nil, "too early")
-			fight(titan, 1, { p = HERE })
-			assert(titan:warning() and titan:warning() <= 2, "shown")
 		end },
 	}
 end

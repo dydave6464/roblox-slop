@@ -24,6 +24,8 @@
 - One Studio window. Message the other chats and wait until it is free before testing.
 - Test command: `~/.local/share/uv/tools/blender-mcp/bin/python -I tools/studio.py test`
 
+**Changed afterwards:** the user decided that no event changes guards, so Task 4 (`Config.Events.Guards` and `change` in `Chase`) no longer applies.
+
 ---
 
 ### Task 1: The event clock

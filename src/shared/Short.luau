@@ -1,9 +1,12 @@
--- Writes a big number in a short way: 1234 becomes 1.2K
+-- Writes a big number in a short way: 1234 becomes 1.2K, and 50000 becomes 50K
+local UNITS = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" } -- each is 1000 times the one before
 return function(n)
-	for _, unit in { { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } } do
-		if n >= unit[1] then
-			return string.format("%.1f%s", math.floor(n / unit[1] * 10) / 10, unit[2])
+	for i = #UNITS, 1, -1 do
+		local size = 1000 ^ i
+		if n >= size then
+			local part = n / size
+			return string.format("%g%s", if part >= 100 then math.floor(part) else math.floor(part * 10) / 10, UNITS[i])
 		end
 	end
-	return tostring(n)
+	return tostring(if n >= 100 then math.floor(n) else n)
 end
