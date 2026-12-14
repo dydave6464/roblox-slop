@@ -241,8 +241,6 @@ class Sculpture:
         low, top = X[:, 2].min(), X[:, 2].max(); colour = colour * shade[:, None] * (.86 + .2 * np.clip(N[:, 2] * .5 + .5, 0, 1))[:, None]
         rough = np.clip(.5 - .2 * worn[:, 0] + .3 * dirt + .1 * grain(X, .3, 9) - .1 * metal, .15, .95); metal = np.clip(metal * .8 + .45 * worn[:, 0] - .4 * dirt, 0, 1)
         for name, c in (("Col", colour), ("Mat", np.stack([rough * 0 + 1, rough, metal], 1))): me.color_attributes.new(name, "FLOAT_COLOR", "POINT").data.foreach_set("color", np.concatenate([np.clip(c, 0, 1), np.ones((n, 1))], 1).astype(np.float32).ravel())
-        for k, fn in getattr(self, "auras", {}).items():  # light that comes out of the skin itself: a picture of where it shines
-            near = np.clip(1 - read(D, lo, s.cell, X + N * .09) / .09, 0, 1); wide = np.clip(1 - read(D, lo, s.cell, X + N * .2) / .2, 0, 1); g = np.clip(fn(X, Q, N, near, wide), 0, 1); me.color_attributes.new("aura-" + k, "FLOAT_COLOR", "POINT").data.foreach_set("color", np.stack([g, g, g, g * 0 + 1], 1).astype(np.float32).ravel())
         if bump is not None: me.vertices.foreach_set("co", (X + N * np.array(bump, np.float32)[:, None]).ravel()); me.update()
 
     def swatch(self):
@@ -250,7 +248,7 @@ class Sculpture:
         for kind, im in self.r.pictures.items():
             px = np.empty(self.size * self.size * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(self.size, self.size, 4)
             for k, colour in enumerate(self.r.bones):
-                for y in range(32): t = y / 31; c = tuple(int(colour[i:i + 2], 16) / 255 * (.62 + .4 * smooth(0, .7, t)) for i in (1, 3, 5)) if kind == "colour" else (1, .35, 0) if kind == "matter" else (.5, .5, 1) if kind == "normal" else (0, 0, 0); px[y, 8 * k:8 * k + 10, :3] = c
+                for y in range(32): t = y / 31; c = tuple(int(colour[i:i + 2], 16) / 255 * (.62 + .4 * smooth(0, .7, t)) for i in (1, 3, 5)) if kind == "colour" else (1, .35, 0) if kind == "matter" else (.5, .5, 1); px[y, 8 * k:8 * k + 10, :3] = c
             im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
 
     def bake(self, high, low):
@@ -265,13 +263,13 @@ class Sculpture:
         hidden = [o for o in sc.objects if o.type == "MESH" and o not in low and o not in [h[2] for h in high]]; was = [o.hide_render for o in hidden]
         for o in hidden: o.hide_render = True
         self.r.pictures = {}
-        for kind in ("colour", "matter", "normal", *("aura-" + k for k in getattr(self, "auras", {}))):
+        for kind in ("colour", "matter", "normal"):
             im = bpy.data.images.new(kind, self.size, self.size, alpha=False, float_buffer=False); im.colorspace_settings.name = "sRGB" if kind == "colour" else "Non-Color"; self.r.pictures[kind] = im; first = True
             for (name, s, o), l in zip(high, low):
                 for x, node_for in ((o, False), (l, True)):
                     m = bpy.data.materials.new("bake"); m.use_nodes = True; nt = m.node_tree; x.data.materials.clear(); x.data.materials.append(m)
                     if node_for: t = nt.nodes.new("ShaderNodeTexImage"); t.image = im; nt.nodes.active = t; t.select = True
-                    elif kind != "normal": a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = {"colour": "Col", "matter": "Mat"}.get(kind, kind); e = nt.nodes.new("ShaderNodeEmission"); nt.links.new(a.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
+                    elif kind != "normal": a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col" if kind == "colour" else "Mat"; e = nt.nodes.new("ShaderNodeEmission"); nt.links.new(a.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], nt.nodes["Material Output"].inputs[0])
                 for q in bpy.context.selected_objects: q.select_set(False)
                 o.select_set(True); l.select_set(True); bpy.context.view_layer.objects.active = l
                 bpy.ops.object.bake(type="NORMAL" if kind == "normal" else "EMIT", use_selected_to_active=True, cage_extrusion=.07, max_ray_distance=.2, margin=6, use_clear=first); first = False

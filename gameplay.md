@@ -38,10 +38,10 @@ test]** the idea is approved, the numbers are a first version and may change.
 | Black Hole | 0 | 2 | 42 to 45 | 2B | approved |
 | Infinity | 0 | 2 | 48 to 50 | 80B | approved |
 
-- **Aura of rare robots [in game]** (chosen by the user on 2026-12-13, "for now"): dragon scales. Flat glowing scales lie on
-  the skin of every Laser, Fusion and Starcore robot, and a wave of light runs over them from tail to head. Laser is
-  pink-red, Fusion purple, Starcore gold. An aura never sticks out: it must be one with the robot. Rare robots from an event have
-  both: the look of the event, and scales whose wave has the event's colour.
+- **Aura of rare robots [in game]** (chosen by the user on 2026-12-14, instead of the dragon scales): a soft edge of light round
+  the whole body, with a calm wave from tail to head every 4 seconds. Laser pink-red, Fusion purple, Starcore gold, and stronger
+  when rarer. An aura never sticks out: it must be one with the robot. Rare robots from an event have both: the look of the
+  event, and an edge whose wave has the event's colour.
 - **Movement [approved]:** robots move by type instead of floating: walk, crawl, roll,
   slither, hop, fly, swim or spin. Shown on the live page first, then the game.
 - **Roaming [in game]:** robots walk around the land in their own way and earn money. Next

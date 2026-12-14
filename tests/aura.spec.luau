@@ -1,4 +1,4 @@
-return function(Config, Sizes, Scales, Spots)
+return function(Config, Sizes, Aura)
 	local function eq(got, want, what)
 		if got ~= want then
 			error(string.format("%s: expected %s, got %s", what or "value", tostring(want), tostring(got)), 2)
@@ -25,31 +25,40 @@ return function(Config, Sizes, Scales, Spots)
 			eq(Sizes.lengths({ 30, 34 }, { a = 19 }).a, 32)
 			eq(Sizes.lengths({ 30, 34 }, { a = 19, b = 19 }).b, 32)
 		end },
-		{ "every rare robot has its scales, and they are not too many", function()
-			for _, robots in Config.BiomeRobots do
-				for rarity, ids in robots do
-					for _, id in if Scales.Looks[rarity] then ids else {} do
-						assert(Spots[id], id .. " has no scales: run robots/build/export_scales.py")
-					end
+		{ "rare robots have an aura, commons have none", function()
+			for _, rarity in { "scrap", "wind-up", "battery", "turbo" } do
+				eq(Aura.Looks[rarity], nil, rarity)
+			end
+			for _, rarity in { "laser", "fusion", "starcore" } do
+				assert(Aura.Looks[rarity], rarity .. " has no aura")
+			end
+		end },
+		{ "rarer robots shine more", function()
+			assert(Aura.clear("laser", 1) > Aura.clear("fusion", 1) and Aura.clear("fusion", 1) > Aura.clear("starcore", 1))
+		end },
+		{ "the edge always shines, gets stronger with the wave, and never covers the robot", function()
+			for rarity in Aura.Looks do
+				local last = 0
+				for i = 25, 100, 5 do
+					local clear = Aura.clear(rarity, i / 100)
+					assert(clear < last, rarity .. " does not get stronger")
+					assert(clear > -6, rarity .. " hides its body") -- at -20 only the colour of the aura is left
+					last = clear
 				end
 			end
-			for id, info in Spots do
-				assert(#info.spots >= 25 and #info.spots <= 110, id .. " has " .. #info.spots)
-			end
 		end },
-		{ "rarer robots have more scales, commons have none", function()
-			eq(Scales.count("scrap", 100), 0)
-			assert(Scales.count("laser", 100) < Scales.count("fusion", 100))
-			eq(Scales.count("starcore", 100), 100)
-			eq(Scales.count("starcore", 34), 34)
+		{ "small pieces get no edge of their own", function()
+			assert(Aura.covers(Vector3.new(4, 4, 4), 20))
+			assert(not Aura.covers(Vector3.new(0.5, 0.5, 0.5), 20))
+			assert(Aura.covers(Vector3.new(0.2, 3, 0.2), 20), "a long thin leg has one")
 		end },
-		{ "a wave of light runs from tail to head and lights every scale once in a round", function()
+		{ "a wave of light runs from tail to head and lights every part once in a round", function()
 			local seen = {}
 			for _, along in { -0.5, 0, 0.5 } do
 				local best, at = 0, 0
 				for i = 0, 99 do
-					local t = i / 100 * Scales.Round
-					local light = Scales.light(along, 0.5, t)
+					local t = i / 100 * Aura.Round
+					local light = Aura.light(along, 0.5, t)
 					assert(light >= 0.2 and light <= 1.01, "light " .. light)
 					if light > best then best, at = light, t end
 				end
@@ -58,10 +67,10 @@ return function(Config, Sizes, Scales, Spots)
 			end
 			assert(seen[1] < seen[2] and seen[2] < seen[3], "wrong way")
 		end },
-		{ "nothing flashes: a scale needs at least a third of a second to light up", function()
+		{ "nothing flashes: a part needs at least a third of a second to light up", function()
 			for i = 0, 400 do
 				local t = i / 100
-				assert(math.abs(Scales.light(0.1, 0.5, t + 0.05) - Scales.light(0.1, 0.5, t)) < 0.2, "too fast")
+				assert(math.abs(Aura.light(0.1, 0.5, t + 0.05) - Aura.light(0.1, 0.5, t)) < 0.2, "too fast")
 			end
 		end },
 	}

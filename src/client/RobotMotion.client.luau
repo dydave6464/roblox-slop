@@ -1,7 +1,8 @@
 -- Moves the parts of the robots near the player. Only for looks, so it runs on each player's
 -- own device. It handles every model tagged "Robot" and reads these attributes:
 --   RobotId, Home (a CFrame: where its feet are and which way it looks)
---   Mutation: a folder RobotLooks adds. Its meshes have a Part they sit on and a Rest (their place).
+--   Mutation: a folder RobotLooks adds. Its meshes have a Part they sit on and a Rest (their place),
+--     or lie on one of the robot's own meshes: Of.
 --   Moving = false: rests.  Style = "chase": runs after a thief, ChaseSpeed studs a second.
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
@@ -46,8 +47,9 @@ local function build(model)
 	local grown = model:FindFirstChild("Mutation")
 	for _, mesh in if grown then grown:GetChildren() else {} do
 		table.insert(meshes, mesh)
-		table.insert(parts, mesh:GetAttribute("Part"))
-		table.insert(rests, mesh:GetAttribute("Rest"))
+		local of = mesh:GetAttribute("Of")
+		table.insert(parts, if of then movement.partOf[of] else mesh:GetAttribute("Part"))
+		table.insert(rests, if of then movement.rest[of] else mesh:GetAttribute("Rest"))
 	end
 	-- Different starting points, so they don't all move together
 	return { design = movement, meshes = meshes, parts = parts, rests = rests, grown = grown, clock = math.random() * 10, eyes = math.random() * 1000, weight = 1 }

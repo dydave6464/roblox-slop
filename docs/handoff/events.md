@@ -5,8 +5,7 @@ Moved out of `HANDOFF.md` on 2026-12-14. START HERE in `HANDOFF.md` wins when so
 ## Event looks on sculpted, textured robots (2026-12-14, in the place, played with Reactosaur)
 
 `src/shared/Skins.luau` (moved out of `RobotLooks.client`) takes the texture off every part an event recolours: from tier 2 the
-whole body, at tier 1 only trim that is its own mesh. Textures of rare robots without an event are not darkened: the user is
-deciding whether sculpted robots keep the dragon scales. `tests/skins.spec.luau` checks it, 199 tests pass.
+whole body, at tier 1 only trim that is its own mesh. Rare robots without an event are not darkened. `tests/skins.spec.luau` checks it, 200 tests pass.
 
 ## Events are worth too little since the big money (2026-12-14, waits for the user's answer, nothing changed)
 

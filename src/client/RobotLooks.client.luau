@@ -2,7 +2,7 @@
 -- an aura (glowing edge, sparks, mist, lightning, flames). The server already made it bigger.
 -- Designed in robots/build/mutation.py. Only for looks. It handles every model tagged "Robot"
 -- with a "Trait". The skin is on all of them, the rest only on the nearest ones.
--- Rare robots also have an aura, from an event or not: dragon scales of light, flat on their skin (Scales, ScaleSpots).
+-- Rare robots also have an aura, from an event or not: a soft edge of light on their skin (Aura).
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -11,14 +11,12 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Game")
 local Config = require(Shared:WaitForChild("Config"))
 local Spots = require(Shared:WaitForChild("MutationSpots"))
-local Scales = require(Shared:WaitForChild("Scales"))
+local Aura = require(Shared:WaitForChild("Aura"))
 local Skins = require(Shared:WaitForChild("Skins"))
-local ScaleSpots = require(Shared:WaitForChild("ScaleSpots"))
 
 local NEAR = 160 -- studs; robots further away only keep their skin and size
 local MOST, MOST_TOUCH = 10, 5 -- so many of the nearest event robots get everything; fewer on a phone
-local SCALED, SCALED_TOUCH = 10, 5 -- and so many of the nearest rare robots that are not from an event
-local SHADES = 9 -- steps between a calm and a bright scale
+local RARE, RARE_TOUCH = 10, 5 -- and so many of the nearest rare robots that are not from an event
 local COUNT = { 3, 6, 10, 15 } -- growths for each tier
 local BIG = { 1, 1.15, 1.3, 1.4 } -- size of the growths for each tier
 
@@ -109,41 +107,23 @@ local function grow(robot, event, tier)
 	return folder
 end
 
--- The only place that knows how a scale holds on to a robot: RobotMotion moves everything in the folder "Mutation"
--- with the part in its attribute Part, at its place Rest.
-local function addScales(robot, folder, rarity)
-	local id = string.match(robot:GetAttribute("RobotId") or "", "^[^:]+")
-	local info, look = ScaleSpots[id], Scales.Looks[rarity]
-	local shape = ReplicatedStorage:FindFirstChild("AuraScale")
-	if not info or not look or not shape then
-		return {}
-	end
-	local scale, list = robot:GetAttribute("Scale") or 1, {}
-	for i = 1, Scales.count(rarity, #info.spots) do
-		local s = info.spots[i]
-		local up = Vector3.new(s[4], s[5], s[6]).Unit
-		local lean = Vector3.new(0, 1, 0.35) -- they point up and to the tail
-		local long = lean - up * lean:Dot(up)
-		long = if long.Magnitude > 0.1 then long.Unit else up:Cross(Vector3.xAxis).Unit
-		local wide = s[7] * 2 * Scales.Bigger * scale
-		local piece = shape:Clone()
-		piece.Size = Vector3.new(wide * 0.87, wide * 0.1, wide)
-		piece:SetAttribute("Part", s[8])
-		piece:SetAttribute("Rest", CFrame.fromMatrix(Vector3.new(s[1], s[2], s[3]) * scale - up * 0.015 * wide, -- half sunk in, so its edges touch the skin
-			 up:Cross(long), up, long))
-		piece.Parent = folder
-		list[i] = { piece = piece, along = -s[3] / info.length, up = s[2] / info.height, shade = 0 }
-	end
-	return list
-end
-
--- From dark to bright. hot: the colour in the middle of the wave
-local function shades(color, hot)
-	local list = {}
-	for i = 1, SHADES do
-		local light = i / SHADES
-		local mixed = color:Lerp(hot, light * light)
-		list[i] = Color3.new():Lerp(mixed, math.min(1, 0.2 + 0.9 * light)):Lerp(Color3.new(1, 1, 1), math.max(0, light - 0.75) * 0.7)
+-- The aura: a copy of every bigger piece of the robot, as thin light on its skin. RobotMotion moves everything
+-- in the folder "Mutation"; a copy moves like the mesh in its attribute Of.
+local function addAura(robot, folder, rarity)
+	local root = robot.PrimaryPart.CFrame
+	local _, box = robot:GetBoundingBox()
+	local length, list = math.max(box.X, box.Y, box.Z), {}
+	for _, part in robot:GetChildren() do
+		if part:IsA("MeshPart") and part.Material ~= Enum.Material.Neon and Aura.covers(part.Size, length) then
+			local edge = part:Clone()
+			edge:ClearAllChildren() -- its texture
+			edge.Material, edge.CastShadow = Enum.Material.ForceField, false
+			edge.Size += Vector3.one * Aura.Above
+			edge:SetAttribute("Of", part.Name)
+			edge.Parent = folder
+			local at = root:PointToObjectSpace(part.Position)
+			table.insert(list, { piece = edge, along = math.clamp(-at.Z / length, -0.5, 0.5), up = math.clamp(at.Y / box.Y, 0, 1) })
+		end
 	end
 	return list
 end
@@ -164,13 +144,12 @@ local function dress(robot)
 		end
 	end
 	local rarity = robot:GetAttribute("Rarity")
-	local rare = Scales.Looks[rarity]
+	local rare = Aura.Looks[rarity]
 	if not (look or rare) or not biggest or not robot.PrimaryPart then
 		return false
 	end
-	if not look then -- no event: only the scales
-		Skins.darken(meshes)
-		return { robot = robot, middle = biggest, rarity = rarity, start = math.random() * 10, shades = shades(Color3.fromHex(rare.color), Color3.fromHex(rare.hot)) }
+	if not look then -- no event: only the aura
+		return { robot = robot, middle = biggest, rarity = rarity, start = math.random() * 10, calm = Color3.fromHex(rare.color), hot = Color3.fromHex(rare.hot) }
 	end
 	local _, box = robot:GetBoundingBox()
 	if string.match(robot:GetAttribute("RobotId"), "^[^:]+") ~= Config.Traits[event].robot then
@@ -181,7 +160,7 @@ local function dress(robot)
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Shadows, light.Enabled = color, math.min((5 + 2 * tier) * size, 22), false, false
 	light.Parent = biggest
-	local made = { color = color, second = look.second and Color3.fromHex(look.second), event = event, tier = tier, start = math.random() * 10, light = light, middle = biggest, rarity = rare and rarity, shades = rare and shades(Color3.fromHex(rare.color), color), effects = {}, bolts = {}, size = size, robot = robot }
+	local made = { color = color, second = look.second and Color3.fromHex(look.second), event = event, tier = tier, start = math.random() * 10, light = light, middle = biggest, rarity = rare and rarity, calm = rare and Color3.fromHex(rare.color), hot = color, effects = {}, bolts = {}, size = size, robot = robot }
 	for _, spec in look.effects do
 		if spec.tier <= tier then
 			table.insert(made.effects, emitter(spec, size, biggest))
@@ -221,7 +200,7 @@ local function switch(look, on)
 		if on and not look.grown then
 			look.grown = Instance.new("Folder")
 			look.grown.Name = "Mutation"
-			look.scales = addScales(look.robot, look.grown, look.rarity)
+			look.edges = addAura(look.robot, look.grown, look.rarity)
 		end
 		if look.grown then
 			look.grown.Parent = if on then look.robot else nil
@@ -238,7 +217,7 @@ local function switch(look, on)
 	if on then
 		if not look.grown then
 			look.grown = grow(look.robot, look.event, look.tier)
-			look.scales = if look.rarity then addScales(look.robot, look.grown, look.rarity) else nil
+			look.edges = if look.rarity then addAura(look.robot, look.grown, look.rarity) else nil
 		end
 		look.grown.Parent = look.robot
 		local glow = Instance.new("Highlight")
@@ -258,7 +237,7 @@ local function switch(look, on)
 end
 
 local function add(robot)
-	if robot:IsDescendantOf(workspace) and (robot:GetAttribute("Trait") or Scales.Looks[robot:GetAttribute("Rarity")]) then
+	if robot:IsDescendantOf(workspace) and (robot:GetAttribute("Trait") or Aura.Looks[robot:GetAttribute("Rarity")]) then
 		robots[robot] = robots[robot] or false
 	end
 end
@@ -277,19 +256,17 @@ end
 local turn = 0
 RunService.Heartbeat:Connect(function()
 	local now = os.clock()
-	-- The wave over the scales. Each robot every fourth frame, and only the scales that change
+	-- The wave of the aura. Each robot every second frame
 	turn += 1
 	local nth = 0
 	for _, look in robots do
-		if look and look.on and look.scales then
+		if look and look.on and look.edges then
 			nth += 1
-			if (nth + turn) % 4 == 0 then
-				for _, scale in look.scales do
-					local shade = math.clamp(math.ceil(Scales.light(scale.along, scale.up, now + look.start) * SHADES), 1, SHADES)
-					if shade ~= scale.shade then
-						scale.shade = shade
-						scale.piece.Color = look.shades[shade]
-					end
+			if (nth + turn) % 2 == 0 then
+				for _, edge in look.edges do
+					local light = Aura.light(edge.along, edge.up, now + look.start)
+					edge.piece.Transparency = Aura.clear(look.rarity, light)
+					edge.piece.Color = look.calm:Lerp(look.hot, light * light)
 				end
 			end
 		end
@@ -326,7 +303,7 @@ while true do
 			table.insert(if look.event then fromEvent else normal, look)
 		end
 	end
-	for _, group in { { fromEvent, if touch then MOST_TOUCH else MOST }, { normal, if touch then SCALED_TOUCH else SCALED } } do
+	for _, group in { { fromEvent, if touch then MOST_TOUCH else MOST }, { normal, if touch then RARE_TOUCH else RARE } } do
 		table.sort(group[1], function(a, b)
 			return a.far < b.far
 		end)

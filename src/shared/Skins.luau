@@ -1,4 +1,4 @@
--- The colours and materials of changed robots: the skin of an event, and the darker body of a rare robot.
+-- The colours and materials of changed robots: the skin of an event.
 local Skins = {}
 
 local Material = Enum.Material
@@ -11,7 +11,6 @@ local SKINS = {
 	gold = { main = "ffc21a", trim = "d08a10", light = "f5cf5a", mainOf = Material.Metal, trimOf = Material.Metal, small = 0.25 },
 	meteor = { main = "ff9a4a", trim = "ff7a2a", light = "ff8a24", mainOf = Material.CrackedLava, trimOf = Material.CrackedLava, small = 0.25 },
 }
-local DARK = 0.6 -- the body of a rare robot, so its scales stand out
 
 -- A texture would hide the new colour and material
 local function bare(part)
@@ -48,15 +47,6 @@ function Skins.paint(meshes, event, tier)
 			bare(part)
 			part.Color = Color3.fromHex(if trim then skin.trim else skin.main)
 			part.Material = if trim then skin.trimOf else skin.mainOf
-		end
-	end
-end
-
--- A textured body keeps its looks: the texture covers the darker colour
-function Skins.darken(meshes)
-	for _, part in meshes do
-		if part.Material ~= Material.Neon then
-			part.Color = Color3.new():Lerp(part.Color, DARK)
 		end
 	end
 end

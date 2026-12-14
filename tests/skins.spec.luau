@@ -46,13 +46,5 @@ return function(Skins)
 				assert(r.body.Material == material, event)
 			end
 		end },
-		{ "a rare robot gets darker, but its texture stays as it is", function()
-			local r = robot()
-			Skins.darken(r)
-			local texture = assert(r.body:FindFirstChildOfClass("SurfaceAppearance"))
-			assert(texture.Color == Color3.new(1, 1, 1), "texture")
-			assert(r.body.Color ~= Color3.fromHex("5588aa"), "body")
-			assert(r.lamp.Color:ToHex() == "ff0000", "lamps stay bright")
-		end },
 	}
 end
