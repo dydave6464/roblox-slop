@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Hatch = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Hatch"))
+local DayClock = require(ReplicatedStorage.Game:WaitForChild("DayClock"))
 local player = Players.LocalPlayer
 local random = Random.new()
 
@@ -99,6 +100,16 @@ local function cutscene(info)
 	-- The days are bright (tools/build_look.py), so the night needs less light everywhere, and no clouds
 	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds")
 	local ambient, outdoor, cover = Lighting.Ambient, Lighting.OutdoorAmbient, if clouds then clouds.Cover else 0
+	-- Day can become night while this plays (NightView): then it goes back to the new light
+	local function refresh()
+		local now = DayClock.Light
+		if now then
+			clock, light, ambient, outdoor, cover = now.clock, now.brightness, now.ambient, now.outdoor, now.cover
+		end
+		if clock < 12 then
+			clock += 24 -- it is night already: stay there, instead of going through a whole day
+		end
+	end
 	camera.CameraType = Enum.CameraType.Scriptable
 	local ladder = info.odds and Hatch.ladder(info.odds, info.steps)
 	-- Beside the player, so they don't stand in the picture
@@ -119,7 +130,8 @@ local function cutscene(info)
 			other.Enabled = true
 		end
 		ProximityPromptService.Enabled = true
-		Lighting.ClockTime, Lighting.Brightness = clock, light
+		refresh()
+		Lighting.ClockTime, Lighting.Brightness = clock % 24, light
 		Lighting.Ambient, Lighting.OutdoorAmbient = ambient, outdoor
 		if clouds then
 			clouds.Cover = cover
@@ -141,6 +153,7 @@ local function cutscene(info)
 		local bars = 0.11 * smooth(t / 0.5) * (1 - smooth((b - AFTER + 0.5) / 0.5))
 		top.Size, bottom.Size = UDim2.fromScale(1, bars), UDim2.fromScale(1, bars)
 		-- The sun goes down, and after the burst it comes back
+		refresh()
 		local night = smooth((t - 0.3) / 2) * (1 - smooth((b - 0.2) / 1.3))
 		Lighting.ClockTime = (clock + (24 - clock) * night) % 24
 		Lighting.Brightness = light + (0.8 - light) * night

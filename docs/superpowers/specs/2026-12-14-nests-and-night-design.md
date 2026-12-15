@@ -9,7 +9,7 @@ Plan for step 1: `docs/superpowers/plans/2026-12-14-nests.md`.
 - Eggs stand still. They are each of the 7 cores by the spawn in 3 looks, in the colours of that core: the core itself and 2 of the biome shapes that are in the game. No painted egg (refused twice), no upload. Every look can lie in every biome; it is only for looks. Scrap: acorn, mushroom jar. Wind-Up: snail shell, acorn. Battery: mushroom jar, totem. Turbo: snail shell, totem. Laser: clam, mushroom jar. Fusion: clam, acorn. Starcore: totem, snail shell. Each is small, medium or large by chance, without a fixed mix.
 - What is inside stays a surprise until it hatches.
 - All guards in a biome run at one constant speed. A bigger egg is heavier: players feel a small difference, never a walk.
-- 5 minutes of day, 5 minutes of night. At night everybody is in the lobby, behind a plain white wall with a countdown.
+- 9 minutes of day, 1 minute of night (changed by the user on 2026-12-14 after step 2 was built; it was 5 and 5). At night everybody is in the lobby, behind a plain white wall with a countdown.
 - 3 eggs mutate every night, in 3 random biomes that are not announced. Players race for them when the wall opens.
 - The 5 mutation looks take turns: Moonstruck, Constellation, Night eyes, Night bloom, Nightmare. Only these eggs are animated.
 - Who carries an egg at nightfall gets a warning 30 seconds before, and goes home without it.
@@ -84,6 +84,8 @@ Plan for step 1: `docs/superpowers/plans/2026-12-14-nests.md`.
   the look, with the system that event robots use. It can't come together with an event.
 
 ## Money
+
+**Out of date:** this was measured with a night of 5 minutes. With 1 minute the night takes back almost nothing. New numbers: `gameplay.md`, "Balance of World 1".
 
 Measured with `tools/economy_nests.py`: one player who never rests, with events, 24 runs each. Income per second:
 

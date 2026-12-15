@@ -21,6 +21,7 @@ local Eggs = require(Shared:WaitForChild("Eggs"))
 local Traits = require(Shared:WaitForChild("Traits"))
 local Sizes = require(Shared:WaitForChild("Sizes"))
 local EventClock = require(Shared:WaitForChild("EventClock"))
+local DayClock = require(Shared:WaitForChild("DayClock"))
 local Events = require(script.Parent:WaitForChild("Events"))
 
 local REACH = 30 -- studs; a little more than the buttons allow, to forgive lag
@@ -232,6 +233,16 @@ local function addPrompt(parent, tag, object, action, hold, distance)
 	prompt.Parent = parent
 	CollectionService:AddTag(prompt, tag)
 	return prompt
+end
+
+-- Day and night. NightView shows the light, the wall and the countdown on every player's own device.
+
+local function dayTime()
+	return workspace:GetServerTimeNow() + (Shared:GetAttribute("DayShift") or 0) -- the shift is from the admin panel
+end
+
+local function isNight()
+	return DayClock.at(Config, dayTime()).night
 end
 
 -- Nests: the guard that sleeps beside the eggs, and chases whoever takes one.
@@ -511,6 +522,9 @@ function spawnCore(biome, spot, robotId, trait, slot, size, look)
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if gone or not humanoid or humanoid.Health <= 0 or not isNear(player, handle.Position) then
 			return
+		end
+		if isNight() then
+			return -- the road is closed
 		end
 		if trait and arena and os.time() < arena.starts then
 			notify:FireClient(player, "Opens in " .. Hatch.words(arena.starts - os.time()))
@@ -984,6 +998,24 @@ function adminWorld.event(_player, id)
 	return Config.Traits[id].title .. " is coming"
 end
 
+-- Makes it day or night on this server, until "real" or until the server stops. Events keep their own time.
+function adminWorld.day(_player, which)
+	if type(which) ~= "string" then
+		return nil
+	end
+	local chosen = ({
+		day = { false, Config.Day.DaySeconds - 1 },
+		dusk = { false, Config.Day.WarnSeconds + 5 },
+		night = { true, Config.Day.NightSeconds - 1 },
+		dawn = { true, 10 },
+	})[which]
+	if which ~= "real" and not chosen then
+		return nil
+	end
+	Shared:SetAttribute("DayShift", chosen and DayClock.shift(Config, workspace:GetServerTimeNow(), chosen[1], chosen[2]) or nil)
+	return if chosen then (if chosen[1] then "Night" else "Day") else "Real time"
+end
+
 function adminWorld.go(player, place)
 	local landId = session:landOf(player)
 	local target
@@ -995,6 +1027,9 @@ function adminWorld.go(player, place)
 	end
 	if not target or not player.Character then
 		return nil
+	end
+	if place ~= "Home" and isNight() then
+		return "The road is closed"
 	end
 	player.Character:PivotTo(CFrame.new(target * Vector3.new(1, 0, 1) + Vector3.yAxis * 6))
 	return if place == "Home" then "Welcome home" else nil -- BiomeName shows the name of a biome
@@ -1094,7 +1129,7 @@ local function welcome(player, hatched)
 		if hatched and hatched > 0 then
 			notify:FireClient(player, (if hatched == 1 then "A core is" else hatched .. " cores are") .. " done!")
 		else
-			notify:FireClient(player, "Grab a core on the road!")
+			notify:FireClient(player, if isNight() then "The road opens soon" else "Grab a core on the road!")
 		end
 	else
 		notify:FireClient(player, "Every land is taken. Please wait.")
@@ -1202,6 +1237,63 @@ fillSlots()
 task.spawn(function()
 	while task.wait(1) do
 		fillSlots()
+	end
+end)
+
+-- Nightfall: everybody on the road goes to their own land. An egg that isn't home yet goes back to its nest.
+local sentHome = setmetatable({}, { __mode = "k" }) -- player -> when
+local function sendHome(player, everyone)
+	if os.clock() - (sentHome[player] or -math.huge) < 1.5 then
+		return -- on a slow connection the old place can still come in for a moment
+	end
+	local character = player.Character
+	local root, humanoid = character and character.PrimaryPart, character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health <= 0 or not session.players[player] then
+		return
+	end
+	local carrying = session:carrying(player) ~= nil
+	if not DayClock.leaves(root.Position, HOME_Z, carrying or everyone) then
+		return
+	end
+	sentHome[player] = os.clock()
+	local lost = carrying and root.Position.Z < HOME_Z
+	if lost then
+		loseCore(player)
+		publish(player)
+	end
+	local landId = session:landOf(player)
+	local place = if landId then frames[landId] * CFrame.new(0, 5, -85) else workspace.SpawnLocation.CFrame + Vector3.yAxis * 5
+	task.spawn(pcall, player.RequestStreamAroundAsync, player, place.Position)
+	character:PivotTo(place)
+	root.AssemblyLinearVelocity = Vector3.zero
+	notify:FireClient(player, if lost then "Too late! The egg is gone" else "The road is closed")
+end
+
+local wasNight, warned
+local function watchDay()
+	local now = dayTime()
+	local phase = DayClock.at(Config, now)
+	if wasNight ~= nil and phase.night ~= wasNight then
+		notify:FireAllClients(if phase.night then "It's night!" else "The road is open!")
+	end
+	wasNight = phase.night
+	local soon = not phase.night and phase.ends - now <= Config.Day.WarnSeconds
+	if soon and not warned then
+		notify:FireAllClients("Night is coming!")
+	end
+	warned = soon
+	if phase.night then
+		for _, player in Players:GetPlayers() do
+			sendHome(player, DayClock.last(Config, now))
+		end
+	end
+end
+task.spawn(function()
+	while task.wait(0.25) do
+		local ok, problem = pcall(watchDay)
+		if not ok then
+			warn("Day and night: " .. tostring(problem))
+		end
 	end
 end)
 

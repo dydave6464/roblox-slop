@@ -218,6 +218,9 @@ for _, rarity in ORDER do
 end
 buttons(3, names)
 
+section("Day and night")
+buttons(3, { { "Day", "day", "day" }, { "Night in 35 s", "day", "dusk" }, { "Night", "day", "night" }, { "Day in 10 s", "day", "dawn" }, { "Real time", "day", "real" } })
+
 section("Start event")
 buttons(3, { { "Thunderstorm", "event", "storm" }, { "Deep Freeze", "event", "freeze" }, { "Power Cut", "event", "dark" }, { "Gold Rush", "event", "gold" }, { "Meteors", "event", "meteor" } })
 -- The displays left of the spawn. Walking there needs no server.

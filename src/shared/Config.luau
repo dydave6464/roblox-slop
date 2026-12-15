@@ -94,6 +94,15 @@ return {
 	CoreStaySeconds = 60, -- then a core nobody took makes room for a new one
 	RoadSide = { 28, 33 }, -- studs from the middle of the road
 
+	-- Day and night, in seconds. Together as long as Events.Every, so an event always falls in the day (DayClock).
+	-- They decide how fast players get rich: run tools/economy.py after a change.
+	Day = {
+		DaySeconds = 540,
+		NightSeconds = 60,
+		BeforeEvent = 120, -- the day starts this long before an event
+		WarnSeconds = 30, -- "Night is coming!"
+	},
+
 	-- Events. All times in seconds. Their order: src/shared/EventClock.luau
 	Events = {
 		Every = 600,

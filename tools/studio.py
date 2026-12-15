@@ -22,6 +22,8 @@ FILES = {
     "src/shared/Motion.luau": ('game:GetService("ReplicatedStorage")', "Game", "Motion", "ModuleScript"),
     "src/shared/Roam.luau": ('game:GetService("ReplicatedStorage")', "Game", "Roam", "ModuleScript"),
     "src/shared/EventClock.luau": ('game:GetService("ReplicatedStorage")', "Game", "EventClock", "ModuleScript"),
+    "src/shared/DayClock.luau": ('game:GetService("ReplicatedStorage")', "Game", "DayClock", "ModuleScript"),
+    "src/client/NightView.client.luau": ('game:GetService("StarterPlayer").StarterPlayerScripts', None, "NightView", "LocalScript"),
     "src/shared/Traits.luau": ('game:GetService("ReplicatedStorage")', "Game", "Traits", "ModuleScript"),
     "src/server/Events.luau": ('game:GetService("ServerScriptService")', "Game", "Events", "ModuleScript"),
     "src/shared/EventPieces.luau": ('game:GetService("ReplicatedStorage")', "Game", "EventPieces", "ModuleScript"),
@@ -91,7 +93,7 @@ def quote(text):
 
 def test_code():
     out = ["local function load(n, src) local m = Instance.new('ModuleScript') m.Name = n m.Source = src m.Parent = game:GetService('ServerStorage') local ok, r = pcall(require, m) m:Destroy() if not ok then error(n .. ' did not load: ' .. tostring(r), 0) end return r end"]
-    for name, path in (("Config", "src/shared/Config.luau"), ("Skins", "src/shared/Skins.luau"), ("SkinsSpec", "tests/skins.spec.luau"), ("Session", "src/server/Session.luau"), ("SessionSpec", "tests/session.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Events", "src/server/Events.luau"), ("TraitLooks", "src/shared/TraitLooks.luau"), ("EventsSpec", "tests/events.spec.luau"), ("Admin", "src/server/Admin.luau"), ("AdminSpec", "tests/admin.spec.luau"), ("CoreSlots", "src/server/CoreSlots.luau"), ("RunsSpec", "tests/runs.spec.luau"), ("Hatch", "src/shared/Hatch.luau"), ("HatchSpec", "tests/hatch.spec.luau"), ("Sizes", "src/shared/Sizes.luau"), ("Aura", "src/shared/Aura.luau"), ("AuraSpec", "tests/aura.spec.luau"), ("Ui", "src/shared/Ui.luau"), ("UiSpec", "tests/ui.spec.luau"), ("Short", "src/shared/Short.luau"), ("MoneySpec", "tests/money.spec.luau"), ("Places", "src/shared/Places.luau"), ("PlacesSpec", "tests/places.spec.luau"), ("Eggs", "src/shared/Eggs.luau"), ("EggsSpec", "tests/eggs.spec.luau"), ("Guard", "src/server/Guard.luau"), ("SleepPoses", "src/shared/SleepPoses.luau"), ("GuardSpec", "tests/guard.spec.luau")):
+    for name, path in (("Config", "src/shared/Config.luau"), ("Skins", "src/shared/Skins.luau"), ("SkinsSpec", "tests/skins.spec.luau"), ("Session", "src/server/Session.luau"), ("SessionSpec", "tests/session.spec.luau"), ("Store", "src/server/Store.luau"), ("SaveSpec", "tests/save.spec.luau"), ("Motion", "src/shared/Motion.luau"), ("MotionSpec", "tests/motion.spec.luau"), ("CoreEffects", "src/shared/CoreEffects.luau"), ("CoreFxSpec", "tests/corefx.spec.luau"), ("LevelsSpec", "tests/levels.spec.luau"), ("SpacesSpec", "tests/spaces.spec.luau"), ("Roam", "src/shared/Roam.luau"), ("RoamSpec", "tests/roam.spec.luau"), ("EventClock", "src/shared/EventClock.luau"), ("Traits", "src/shared/Traits.luau"), ("Events", "src/server/Events.luau"), ("TraitLooks", "src/shared/TraitLooks.luau"), ("EventsSpec", "tests/events.spec.luau"), ("Admin", "src/server/Admin.luau"), ("AdminSpec", "tests/admin.spec.luau"), ("CoreSlots", "src/server/CoreSlots.luau"), ("RunsSpec", "tests/runs.spec.luau"), ("Hatch", "src/shared/Hatch.luau"), ("HatchSpec", "tests/hatch.spec.luau"), ("Sizes", "src/shared/Sizes.luau"), ("Aura", "src/shared/Aura.luau"), ("AuraSpec", "tests/aura.spec.luau"), ("Ui", "src/shared/Ui.luau"), ("UiSpec", "tests/ui.spec.luau"), ("Short", "src/shared/Short.luau"), ("MoneySpec", "tests/money.spec.luau"), ("Places", "src/shared/Places.luau"), ("PlacesSpec", "tests/places.spec.luau"), ("Eggs", "src/shared/Eggs.luau"), ("EggsSpec", "tests/eggs.spec.luau"), ("Guard", "src/server/Guard.luau"), ("SleepPoses", "src/shared/SleepPoses.luau"), ("GuardSpec", "tests/guard.spec.luau"), ("DayClock", "src/shared/DayClock.luau"), ("DayClockSpec", "tests/dayclock.spec.luau")):
         f = ROOT / path
         out.append(f"local {name} = load('{name}', {quote(f.read_text() if f.exists() else 'return {}')})")
     # The rule tests use fixed numbers, so a new price doesn't break them. tests/money.spec.luau checks the real ones.
@@ -145,6 +147,11 @@ for _, t in EggsSpec(Config, Eggs) do
     table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
 end
 for _, t in GuardSpec(Config, Guard, Eggs) do
+    local ok, e = pcall(t[2])
+    if not ok then failed += 1 end
+    table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))
+end
+for _, t in DayClockSpec(Config, DayClock, EventClock) do
     local ok, e = pcall(t[2])
     if not ok then failed += 1 end
     table.insert(lines, (ok and 'ok    ' or 'FAIL  ') .. t[1] .. (ok and '' or '  -- ' .. tostring(e)))

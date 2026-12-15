@@ -1,4 +1,4 @@
-"""How fast players get rich in World 1, with and without events.
+"""How fast players get rich in World 1, with and without events and the night.
 
 Run after every change to income, prices, cores or events:
     python3 tools/economy.py
@@ -40,6 +40,7 @@ SPEEDS, SPACE_PRICES, LEVELS = numbers(block("SpeedPrices")), numbers(block("Spa
 START_SPACES, BONUS = int(single("StartSpaces")), single("LevelBonus")
 WALK = numbers(block("Speeds"))  # the speed after 0, 1, 2, ... upgrades
 CORES, REFILL, STAY = int(single("CoresPerBiome")), single("CoreRespawnSeconds"), int(single("CoreStaySeconds"))
+DAY, NIGHT, BEFORE = (int(pairs(block("Day"))[n]) for n in ("DaySeconds", "NightSeconds", "BeforeEvent"))
 KEEPS_UP, WAIT, REACH = single("ModelKeepsUp"), single("ModelWaitSeconds"), single("ModelReach")
 
 def sizes(kinds):
@@ -71,7 +72,7 @@ TURN, MOST, GOLD = int(numbers(block("Events").split("TurnSeconds")[1])[0]), int
 BIOME_LENGTH = 300
 BASE_WALK = 150  # studs from the start of the road to a dock, about
 
-def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True, others=0.0, hatch=True):
+def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True, others=0.0, hatch=True, night=True):
     rng = random.Random(seed)
     SPACES = spaces_for_sale or SPACE_PRICES
     def core(b, double=False):
@@ -95,6 +96,7 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True
         t += 1
         if t % STAY == 0:
             road = [c if c[4] else core(c[0]) for c in road]
+        clock = (t + BEFORE) % (DAY + NIGHT)  # the day starts BEFORE seconds before each event
         total = sum(worth(r) for r in robots if r[3] <= t)
         if any(t - 1 < r[3] <= t for r in robots): cheapest = 0  # its levels are for sale now
         money += total
@@ -169,6 +171,7 @@ def play(hours, events, seed, flat=False, spaces_for_sale=None, level_trait=True
             gain = INCOME[c[1]] * c[2] - low
             if gain <= 0: continue
             trip = (depth + BASE_WALK) / speed * (1 + 1 / WEIGHT[c[5]]) + 3
+            if night and clock + trip > DAY: continue  # a trip must be over before night; the rest goes on at night
             options.append((gain / trip, trip, c))
         if options:
             _, trip, c = max(options, key=lambda o: o[0])
@@ -199,4 +202,4 @@ def table(columns, hours=20, runs=40):
 
 if __name__ == "__main__":
     busy = dict(events=True, others=1 / 45)
-    table({"no hatching": dict(events=True, hatch=False), "no events": dict(events=False), "alone": dict(events=True), "busy": busy})
+    table({"no hatching": dict(events=True, hatch=False), "no events": dict(events=False), "no night": dict(events=True, night=False), "alone": dict(events=True), "busy": busy})

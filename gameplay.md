@@ -109,7 +109,7 @@ The **model** is the robot beside a core. It protects the core and is exactly wh
   The same happens if they die or leave with it.
 
 ### Sleeping guards, surprise cores, day and night
-**Nests, sleeping guards, egg sizes and looks: [in game since 2026-12-14, numbers to test]. Day, night, the wall and mutated eggs: [approved, not built].**
+**Nests, sleeping guards, egg sizes and looks, day, night and the wall: [in game since 2026-12-14, numbers to test]. Mutated eggs: [approved, not built].**
 Replaces Models above: the guard is not what the player wins, and it no longer stands beside every core.
 
 - **The rarest robot of the biome sleeps beside every core** (chosen by the user), to show how good it can get. World 1:
@@ -126,8 +126,10 @@ Replaces Models above: the guard is not what the player wins, and it no longer s
 - **5 eggs beside every sleeping guard** (chosen by the user on 2026-12-14). Each egg is small, medium or large by chance, every time again:
   all 5 can be small, some medium between small ones, or one large. No fixed mix.
 - **The eggs stand still:** no animation. An "egg" is each of the 7 cores by the spawn in 3 looks, in the colours of that core: the core itself and 2 of the biome shapes that are in the game. No painted egg (refused twice), no upload. Every look can lie in every biome; it is only for looks. Scrap: acorn, mushroom jar. Wind-Up: snail shell, acorn. Battery: mushroom jar, totem. Turbo: snail shell, totem. Laser: clam, mushroom jar. Fusion: clam, acorn. Starcore: totem, snail shell (decided by the user on 2026-12-14). Event cores keep the shape of their biome. Only mutated eggs move, so players notice them.
-- **5 minutes of day, 5 minutes of night** (confirmed by the user on 2026-12-14). At night all players go back to the lobby, and the
+- **9 minutes of day, 1 minute of night** (the user changed it from 5 and 5 on 2026-12-14, after seeing it). At night all players go back to the lobby, and the
   entrance to the road is closed by the gate: **a plain white wall with a countdown** (chosen by the user).
+  The day starts 2 minutes before every event, so an event is never at night. An egg that isn't home at nightfall goes back to its nest; one that is
+  home can still be placed. Placing, hatching, levels and the wooden sign work at night. Numbers: `Config.Day`.
 - **Every night some cores mutate, at random places on the map, not in every biome** (decided by the user on 2026-12-14).
   This is separate from events and has its own look. **All 5 designs are used in turn** (chosen by the user): Moonstruck,
   Constellation, Night eyes, Night bloom, Nightmare.
@@ -172,15 +174,34 @@ second for one pet, and a rarer one often earns 5 to 10 times more. Steal a Brai
 - Names of numbers: K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc.
 
 ### Balance of World 1
-`tools/economy.py`, one player who never rests, nobody steals, with hatching and starting with 1 space. Measured on 2026-12-14:
+`tools/economy.py`, one player who never rests, nobody steals, with hatching, 5 eggs per nest, the night and starting with 1 space.
+Measured on 2026-12-14 with a night of 1 minute, 40 runs each (median for times, mean for income; small differences are chance). A player never starts a trip that
+is not over before night; hatching, buying and levels go on at night.
 
-| | No events | With events, playing alone | With events, busy server |
-|---|---|---|---|
-| 5 spaces after | 4 minutes | 4 minutes | 4 minutes |
-| All 12 spaces after | 2.0 hours | 2.1 hours | 2.0 hours |
-| Income per second after 1 hour | $1.7M | $1.8M | $1.7M |
-| After 5 hours | $20.7M | $22.3M | $25M |
-| After 20 hours | $56.8M | $59.2M | $62.9M |
+| | No events | With events, playing alone | With events, busy server | Playing alone, **no night** |
+|---|---|---|---|---|
+| 5 spaces after | 3 minutes | 3 minutes | 3 minutes | 3 minutes |
+| 8 spaces after | 0.23 hours | 0.24 hours | 0.24 hours | 0.22 hours |
+| All 12 spaces after | 1.7 hours | 1.8 hours | 1.8 hours | 1.8 hours |
+| Income per second after 1 hour | $2.2M | $1.9M | $1.9M | $1.9M |
+| After 2 hours | $11.1M | $9.9M | $12.4M | $12.9M |
+| After 5 hours | $41.8M | $46.5M | $43.3M | $46.3M |
+| After 10 hours | $57.4M | $59.0M | $59.4M | $58.4M |
+| After 20 hours | $57.5M | $60.5M | $62.3M | $60.3M |
+| $50M per second after | 5.8 hours | 5.0 hours | 5.4 hours | 5.2 hours |
+
+**What the night does:** almost nothing to the money. A night of 5 minutes, as first designed, slowed the middle of the game: $27.6M after 5 hours instead
+of $46.5M, and $50M a second after 8.8 hours instead of 5.0. The user chose 1 minute on 2026-12-14. So the 5 eggs per nest now count in full: before nests a
+player had about $24M after 5 hours.
+
+**Prices stay as they are for now** (checked 2026-12-14):
+- **Robot levels** cost seconds of the robot's own income, so they pay themselves back as fast as before.
+- **Spaces** have fixed prices. All 12 take 1.8 hours, the same as before the nests.
+- **Speed up to upgrade 15** is bought in the same time as the spaces. The later upgrades belong to worlds 2 to 6, which have no cores yet.
+- **Planned prices of worlds 2 to 6** assume the income at the end of World 1, and that stays about $60M.
+- What changed is the way there: from 2 to 10 hours players are richer, about twice as rich after 5. To slow that down, change how often Starcore and Fusion come, not the prices.
+- **Events** hardly show in this table now: the differences are as small as chance. Their bonuses are a separate decision.
+- Not measured: teams at one nest, mutated eggs, worlds 2 to 6 (the script plays World 1 only), and players who sleep through the night.
 
 Before the new money it was 1.9 hours for all spaces. The big cause of income is how often Starcore and Fusion come; change their
 chance first. Fewer cores per biome make players slower. Real players are slower than this.
@@ -278,7 +299,7 @@ Prices follow the money events bring in. Measured with `tools/economy.py`. **[nu
   $300, of a Golden one $750. A level pays itself back in the same time.
 - **Spaces and speed:** no extra for events. Higher space prices made players slower than without events.
 
-How much events bring in: the table in "Balance of World 1".
+How much events bring in, and what the night does: the tables in "Balance of World 1".
 
 So events are a small bonus, not a shortcut. Real players are slower than these times.
 
