@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+.upload_models.lock
+.env*
+*.local
+*.rbxl
+*.rbxl.lock
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.blend1
+*.rtf

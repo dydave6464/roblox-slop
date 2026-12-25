@@ -1,0 +1,311 @@
+{
+ "name": "lava_titan",
+ "height": 56,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    0.868,
+    23.026
+   ],
+   "roblox": [
+    -0.0,
+    23.026,
+    0.868
+   ],
+   "glow": false
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    0.868,
+    23.026
+   ],
+   "roblox": [
+    -0.0,
+    23.026,
+    0.868
+   ],
+   "glow": false
+  },
+  "Torso_Lava": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    0.868,
+    23.026
+   ],
+   "roblox": [
+    -0.0,
+    23.026,
+    0.868
+   ],
+   "glow": false
+  },
+  "Head": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -1.076,
+    42.023
+   ],
+   "roblox": [
+    -0.0,
+    42.023,
+    -1.076
+   ],
+   "glow": false
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -3.826,
+    42.023
+   ],
+   "roblox": [
+    -0.0,
+    42.023,
+    -3.826
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -1.076,
+    42.023
+   ],
+   "roblox": [
+    -0.0,
+    42.023,
+    -1.076
+   ],
+   "glow": false
+  },
+  "Head_Lava": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -1.076,
+    42.023
+   ],
+   "roblox": [
+    -0.0,
+    42.023,
+    -1.076
+   ],
+   "glow": false
+  },
+  "Jaw_Lava": {
+   "parent": "Jaw",
+   "blender": [
+    0.0,
+    -3.826,
+    42.023
+   ],
+   "roblox": [
+    -0.0,
+    42.023,
+    -3.826
+   ],
+   "glow": false
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    9.2,
+    0.521,
+    36.913
+   ],
+   "roblox": [
+    -9.2,
+    36.913,
+    0.521
+   ],
+   "glow": false
+  },
+  "LeftArm_Lava": {
+   "parent": "LeftArm",
+   "blender": [
+    9.2,
+    0.521,
+    36.913
+   ],
+   "roblox": [
+    -9.2,
+    36.913,
+    0.521
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    14.581,
+    0.174,
+    26.845
+   ],
+   "roblox": [
+    -14.581,
+    26.845,
+    0.174
+   ],
+   "glow": false
+  },
+  "LeftForearm_Lava": {
+   "parent": "LeftForearm",
+   "blender": [
+    14.581,
+    0.174,
+    26.845
+   ],
+   "roblox": [
+    -14.581,
+    26.845,
+    0.174
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -9.2,
+    0.521,
+    36.913
+   ],
+   "roblox": [
+    9.2,
+    36.913,
+    0.521
+   ],
+   "glow": false
+  },
+  "RightArm_Lava": {
+   "parent": "RightArm",
+   "blender": [
+    -9.2,
+    0.521,
+    36.913
+   ],
+   "roblox": [
+    9.2,
+    36.913,
+    0.521
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -14.581,
+    0.174,
+    26.845
+   ],
+   "roblox": [
+    14.581,
+    26.845,
+    0.174
+   ],
+   "glow": false
+  },
+  "RightForearm_Lava": {
+   "parent": "RightForearm",
+   "blender": [
+    -14.581,
+    0.174,
+    26.845
+   ],
+   "roblox": [
+    14.581,
+    26.845,
+    0.174
+   ],
+   "glow": false
+  },
+  "LeftLeg": {
+   "parent": "Torso",
+   "blender": [
+    3.819,
+    1.042,
+    22.158
+   ],
+   "roblox": [
+    -3.819,
+    22.158,
+    1.042
+   ],
+   "glow": false
+  },
+  "LeftLeg_Lava": {
+   "parent": "LeftLeg",
+   "blender": [
+    3.819,
+    1.042,
+    22.158
+   ],
+   "roblox": [
+    -3.819,
+    22.158,
+    1.042
+   ],
+   "glow": false
+  },
+  "RightLeg": {
+   "parent": "Torso",
+   "blender": [
+    -3.819,
+    1.042,
+    22.158
+   ],
+   "roblox": [
+    3.819,
+    22.158,
+    1.042
+   ],
+   "glow": false
+  },
+  "RightLeg_Lava": {
+   "parent": "RightLeg",
+   "blender": [
+    -3.819,
+    1.042,
+    22.158
+   ],
+   "roblox": [
+    3.819,
+    22.158,
+    1.042
+   ],
+   "glow": false
+  }
+ },
+ "triangles": {
+  "Torso": 3462,
+  "Core": 38,
+  "Torso_Lava": 293,
+  "Head": 524,
+  "Jaw": 244,
+  "Eyes": 24,
+  "Head_Lava": 20,
+  "Jaw_Lava": 12,
+  "LeftArm": 658,
+  "LeftArm_Lava": 64,
+  "LeftForearm": 1022,
+  "LeftForearm_Lava": 100,
+  "RightArm": 658,
+  "RightArm_Lava": 64,
+  "RightForearm": 1020,
+  "RightForearm_Lava": 100,
+  "LeftLeg": 828,
+  "LeftLeg_Lava": 76,
+  "RightLeg": 828,
+  "RightLeg_Lava": 76
+ },
+ "total_triangles": 10111
+}

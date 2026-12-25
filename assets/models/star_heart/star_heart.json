@@ -1,0 +1,116 @@
+{
+ "name": "star_heart",
+ "height": 40,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Heart": {
+   "parent": null,
+   "blender": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "roblox": [
+    -0.0,
+    0.0,
+    0.0
+   ],
+   "glow": false
+  },
+  "Piece1": {
+   "parent": "Heart",
+   "blender": [
+    0.948,
+    -2.843,
+    27.481
+   ],
+   "roblox": [
+    -0.948,
+    27.481,
+    -2.843
+   ],
+   "glow": false
+  },
+  "Piece2": {
+   "parent": "Heart",
+   "blender": [
+    -2.843,
+    8.528,
+    17.057
+   ],
+   "roblox": [
+    2.843,
+    17.057,
+    8.528
+   ],
+   "glow": false
+  },
+  "Piece3": {
+   "parent": "Heart",
+   "blender": [
+    8.528,
+    0.0,
+    9.476
+   ],
+   "roblox": [
+    -8.528,
+    9.476,
+    0.0
+   ],
+   "glow": false
+  },
+  "Crack": {
+   "parent": "Heart",
+   "blender": [
+    0.758,
+    -0.379,
+    16.109
+   ],
+   "roblox": [
+    -0.758,
+    16.109,
+    -0.379
+   ],
+   "glow": true
+  },
+  "Crack_Deep": {
+   "parent": "Crack",
+   "blender": [
+    0.758,
+    -0.379,
+    16.109
+   ],
+   "roblox": [
+    -0.758,
+    16.109,
+    -0.379
+   ],
+   "glow": true
+  },
+  "Crack_Tip": {
+   "parent": "Crack",
+   "blender": [
+    0.758,
+    -0.379,
+    16.109
+   ],
+   "roblox": [
+    -0.758,
+    16.109,
+    -0.379
+   ],
+   "glow": true
+  }
+ },
+ "triangles": {
+  "Heart": 794,
+  "Piece1": 242,
+  "Piece2": 366,
+  "Piece3": 394,
+  "Crack": 232,
+  "Crack_Deep": 156,
+  "Crack_Tip": 198
+ },
+ "total_triangles": 2382
+}

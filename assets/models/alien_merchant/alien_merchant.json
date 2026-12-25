@@ -1,0 +1,221 @@
+{
+ "name": "alien_merchant",
+ "height": 7,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    -0.0,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  },
+  "Torso_Trim": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    -0.0,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  },
+  "Head": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -0.841,
+    4.834
+   ],
+   "roblox": [
+    -0.0,
+    4.834,
+    -0.841
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -0.841,
+    4.834
+   ],
+   "roblox": [
+    -0.0,
+    4.834,
+    -0.841
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -0.793,
+    -0.603,
+    4.467
+   ],
+   "roblox": [
+    0.793,
+    4.467,
+    -0.603
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -1.209,
+    -0.429,
+    3.5
+   ],
+   "roblox": [
+    1.209,
+    3.5,
+    -0.429
+   ],
+   "glow": false
+  },
+  "RightForearm_Trim": {
+   "parent": "RightForearm",
+   "blender": [
+    -1.209,
+    -0.429,
+    3.5
+   ],
+   "roblox": [
+    1.209,
+    3.5,
+    -0.429
+   ],
+   "glow": false
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    0.793,
+    -0.603,
+    4.467
+   ],
+   "roblox": [
+    -0.793,
+    4.467,
+    -0.603
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    1.373,
+    -0.255,
+    3.5
+   ],
+   "roblox": [
+    -1.373,
+    3.5,
+    -0.255
+   ],
+   "glow": false
+  },
+  "LeftForearm_Trim": {
+   "parent": "LeftForearm",
+   "blender": [
+    1.373,
+    -0.255,
+    3.5
+   ],
+   "roblox": [
+    -1.373,
+    3.5,
+    -0.255
+   ],
+   "glow": false
+  },
+  "LeftLeg": {
+   "parent": "Torso",
+   "blender": [
+    0.29,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    -0.29,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  },
+  "LeftLeg_Trim": {
+   "parent": "LeftLeg",
+   "blender": [
+    0.29,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    -0.29,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  },
+  "RightLeg": {
+   "parent": "Torso",
+   "blender": [
+    -0.29,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    0.29,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  },
+  "RightLeg_Trim": {
+   "parent": "RightLeg",
+   "blender": [
+    -0.29,
+    0.097,
+    2.804
+   ],
+   "roblox": [
+    0.29,
+    2.804,
+    0.097
+   ],
+   "glow": false
+  }
+ },
+ "triangles": {
+  "Torso": 522,
+  "Torso_Trim": 206,
+  "Head": 434,
+  "Eyes": 24,
+  "RightArm": 48,
+  "RightForearm": 208,
+  "RightForearm_Trim": 104,
+  "LeftArm": 48,
+  "LeftForearm": 208,
+  "LeftForearm_Trim": 68,
+  "LeftLeg": 142,
+  "LeftLeg_Trim": 60,
+  "RightLeg": 142,
+  "RightLeg_Trim": 60
+ },
+ "total_triangles": 2274
+}

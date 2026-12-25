@@ -1,0 +1,551 @@
+{
+ "name": "blight_hydra",
+ "height": 80,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    9.041,
+    15.917
+   ],
+   "roblox": [
+    -0.0,
+    15.917,
+    9.041
+   ],
+   "glow": false
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    9.041,
+    15.917
+   ],
+   "roblox": [
+    -0.0,
+    15.917,
+    9.041
+   ],
+   "glow": true
+  },
+  "Torso_Sacs": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    9.041,
+    15.917
+   ],
+   "roblox": [
+    -0.0,
+    15.917,
+    9.041
+   ],
+   "glow": true
+  },
+  "Neck": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -2.009,
+    23.954
+   ],
+   "roblox": [
+    -0.0,
+    23.954,
+    -2.009
+   ],
+   "glow": false
+  },
+  "Neck_Sacs": {
+   "parent": "Neck",
+   "blender": [
+    0.0,
+    -2.009,
+    23.954
+   ],
+   "roblox": [
+    -0.0,
+    23.954,
+    -2.009
+   ],
+   "glow": true
+  },
+  "NeckTop": {
+   "parent": "Neck",
+   "blender": [
+    -1.507,
+    8.288,
+    46.934
+   ],
+   "roblox": [
+    1.507,
+    46.934,
+    8.288
+   ],
+   "glow": false
+  },
+  "NeckTop_Sacs": {
+   "parent": "NeckTop",
+   "blender": [
+    -1.507,
+    8.288,
+    46.934
+   ],
+   "roblox": [
+    1.507,
+    46.934,
+    8.288
+   ],
+   "glow": true
+  },
+  "Head": {
+   "parent": "NeckTop",
+   "blender": [
+    0.289,
+    -7.433,
+    63.222
+   ],
+   "roblox": [
+    -0.289,
+    63.222,
+    -7.433
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.289,
+    -7.433,
+    63.222
+   ],
+   "roblox": [
+    -0.289,
+    63.222,
+    -7.433
+   ],
+   "glow": true
+  },
+  "Head_Sacs": {
+   "parent": "Head",
+   "blender": [
+    0.289,
+    -7.433,
+    63.222
+   ],
+   "roblox": [
+    -0.289,
+    63.222,
+    -7.433
+   ],
+   "glow": true
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    1.968,
+    -8.627,
+    62.062
+   ],
+   "roblox": [
+    -1.968,
+    62.062,
+    -8.627
+   ],
+   "glow": false
+  },
+  "Neck1": {
+   "parent": "Torso",
+   "blender": [
+    16.073,
+    -2.009,
+    17.926
+   ],
+   "roblox": [
+    -16.073,
+    17.926,
+    -2.009
+   ],
+   "glow": false
+  },
+  "Neck1_Sacs": {
+   "parent": "Neck1",
+   "blender": [
+    16.073,
+    -2.009,
+    17.926
+   ],
+   "roblox": [
+    -16.073,
+    17.926,
+    -2.009
+   ],
+   "glow": true
+  },
+  "Head1": {
+   "parent": "Neck1",
+   "blender": [
+    32.147,
+    -0.628,
+    28.349
+   ],
+   "roblox": [
+    -32.147,
+    28.349,
+    -0.628
+   ],
+   "glow": false
+  },
+  "Head1_Sacs": {
+   "parent": "Head1",
+   "blender": [
+    32.147,
+    -0.628,
+    28.349
+   ],
+   "roblox": [
+    -32.147,
+    28.349,
+    -0.628
+   ],
+   "glow": true
+  },
+  "Neck2": {
+   "parent": "Torso",
+   "blender": [
+    9.041,
+    -4.018,
+    22.447
+   ],
+   "roblox": [
+    -9.041,
+    22.447,
+    -4.018
+   ],
+   "glow": false
+  },
+  "Neck2_Sacs": {
+   "parent": "Neck2",
+   "blender": [
+    9.041,
+    -4.018,
+    22.447
+   ],
+   "roblox": [
+    -9.041,
+    22.447,
+    -4.018
+   ],
+   "glow": true
+  },
+  "Head2": {
+   "parent": "Neck2",
+   "blender": [
+    17.706,
+    4.646,
+    41.597
+   ],
+   "roblox": [
+    -17.706,
+    41.597,
+    4.646
+   ],
+   "glow": false
+  },
+  "Head2_Sacs": {
+   "parent": "Head2",
+   "blender": [
+    17.706,
+    4.646,
+    41.597
+   ],
+   "roblox": [
+    -17.706,
+    41.597,
+    4.646
+   ],
+   "glow": true
+  },
+  "Neck3": {
+   "parent": "Torso",
+   "blender": [
+    -9.041,
+    -4.018,
+    22.447
+   ],
+   "roblox": [
+    9.041,
+    22.447,
+    -4.018
+   ],
+   "glow": false
+  },
+  "Neck3_Sacs": {
+   "parent": "Neck3",
+   "blender": [
+    -9.041,
+    -4.018,
+    22.447
+   ],
+   "roblox": [
+    9.041,
+    22.447,
+    -4.018
+   ],
+   "glow": true
+  },
+  "Head3": {
+   "parent": "Neck3",
+   "blender": [
+    -19.966,
+    2.763,
+    37.076
+   ],
+   "roblox": [
+    19.966,
+    37.076,
+    2.763
+   ],
+   "glow": false
+  },
+  "Head3_Sacs": {
+   "parent": "Head3",
+   "blender": [
+    -19.966,
+    2.763,
+    37.076
+   ],
+   "roblox": [
+    19.966,
+    37.076,
+    2.763
+   ],
+   "glow": true
+  },
+  "Neck4": {
+   "parent": "Torso",
+   "blender": [
+    -16.073,
+    -3.014,
+    17.424
+   ],
+   "roblox": [
+    16.073,
+    17.424,
+    -3.014
+   ],
+   "glow": false
+  },
+  "Neck4_Sacs": {
+   "parent": "Neck4",
+   "blender": [
+    -16.073,
+    -3.014,
+    17.424
+   ],
+   "roblox": [
+    16.073,
+    17.424,
+    -3.014
+   ],
+   "glow": true
+  },
+  "Head4": {
+   "parent": "Neck4",
+   "blender": [
+    -33.403,
+    -4.772,
+    24.394
+   ],
+   "roblox": [
+    33.403,
+    24.394,
+    -4.772
+   ],
+   "glow": false
+  },
+  "Head4_Sacs": {
+   "parent": "Head4",
+   "blender": [
+    -33.403,
+    -4.772,
+    24.394
+   ],
+   "roblox": [
+    33.403,
+    24.394,
+    -4.772
+   ],
+   "glow": true
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    11.05,
+    -7.032,
+    13.406
+   ],
+   "roblox": [
+    -11.05,
+    13.406,
+    -7.032
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    24.11,
+    -9.041,
+    16.42
+   ],
+   "roblox": [
+    -24.11,
+    16.42,
+    -9.041
+   ],
+   "glow": false
+  },
+  "LeftLeg": {
+   "parent": "Torso",
+   "blender": [
+    10.046,
+    11.05,
+    13.406
+   ],
+   "roblox": [
+    -10.046,
+    13.406,
+    11.05
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -11.05,
+    -7.032,
+    13.406
+   ],
+   "roblox": [
+    11.05,
+    13.406,
+    -7.032
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -24.11,
+    -9.041,
+    16.42
+   ],
+   "roblox": [
+    24.11,
+    16.42,
+    -9.041
+   ],
+   "glow": false
+  },
+  "RightLeg": {
+   "parent": "Torso",
+   "blender": [
+    -10.046,
+    11.05,
+    13.406
+   ],
+   "roblox": [
+    10.046,
+    13.406,
+    11.05
+   ],
+   "glow": false
+  },
+  "Tail": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    16.073,
+    12.904
+   ],
+   "roblox": [
+    -0.0,
+    12.904,
+    16.073
+   ],
+   "glow": false
+  },
+  "TailTip": {
+   "parent": "Tail",
+   "blender": [
+    9.789,
+    36.694,
+    7.583
+   ],
+   "roblox": [
+    -9.789,
+    7.583,
+    36.694
+   ],
+   "glow": false
+  },
+  "Tail_Sacs": {
+   "parent": "Tail",
+   "blender": [
+    0.0,
+    16.073,
+    12.904
+   ],
+   "roblox": [
+    -0.0,
+    12.904,
+    16.073
+   ],
+   "glow": true
+  }
+ },
+ "triangles": {
+  "Torso": 2716,
+  "Core": 260,
+  "Torso_Sacs": 260,
+  "Neck": 426,
+  "Neck_Sacs": 184,
+  "NeckTop": 440,
+  "NeckTop_Sacs": 184,
+  "Head": 566,
+  "Eyes": 16,
+  "Head_Sacs": 16,
+  "Jaw": 284,
+  "Neck1": 318,
+  "Neck1_Sacs": 104,
+  "Head1": 892,
+  "Head1_Sacs": 136,
+  "Neck2": 318,
+  "Neck2_Sacs": 164,
+  "Head2": 874,
+  "Head2_Sacs": 136,
+  "Neck3": 318,
+  "Neck3_Sacs": 164,
+  "Head3": 884,
+  "Head3_Sacs": 136,
+  "Neck4": 302,
+  "Neck4_Sacs": 104,
+  "Head4": 916,
+  "Head4_Sacs": 136,
+  "LeftArm": 232,
+  "LeftForearm": 470,
+  "LeftLeg": 702,
+  "RightArm": 232,
+  "RightForearm": 470,
+  "RightLeg": 702,
+  "Tail": 358,
+  "TailTip": 428,
+  "Tail_Sacs": 60
+ },
+ "total_triangles": 14908
+}

@@ -1,0 +1,272 @@
+{
+ "alien_merchant": {
+  "assetId": 71489680007177,
+  "moderation": "Approved",
+  "sha256": "102dc2dc81a3e59e82c924cd409ff9b8e48536299783839d6a162632f451336a"
+ },
+ "blight_hydra": {
+  "assetId": 72575814841927,
+  "moderation": "Approved",
+  "sha256": "7e19d6c6c5ab21242822625056daac9ee21d5634620e98ab4e69fa88346678ce"
+ },
+ "crystal_golem": {
+  "assetId": 112071884751498,
+  "moderation": "Approved",
+  "sha256": "5986967dbd6656435a06214296349a5b3f4f12bd56e5e6b2f01ad43364d8d778"
+ },
+ "frost_guardian": {
+  "assetId": 112229009041191,
+  "moderation": "Approved",
+  "sha256": "83034beeea91e171c97d83a9997aefd7e9328465ea40eff1d15d3096794ef73b"
+ },
+ "gun_carbine": {
+  "assetId": 121548805238150,
+  "moderation": "Approved",
+  "sha256": "737d7ca5a92a6c2665485271481f64fd0380dfa1f33c872efeae125427656c37"
+ },
+ "gun_gatling": {
+  "assetId": 129132168022344,
+  "moderation": "Approved",
+  "sha256": "2731e9cc368a233b5f6d06ff600b907482022a0c44ccfa011749bb0645e97d30"
+ },
+ "gun_lance": {
+  "assetId": 82687981961028,
+  "moderation": "Approved",
+  "sha256": "787b3ce65e652eceb30f6012b182798bd46603241ddb780a6a8a6f98e4d4fea0"
+ },
+ "gun_launcher": {
+  "assetId": 78119549513168,
+  "moderation": "Approved",
+  "sha256": "14773db32da448b9a1e591547ac70bd55cd6f55a2b61a44ba0911942626e7429"
+ },
+ "gun_rifle": {
+  "assetId": 71379821064581,
+  "moderation": "Approved",
+  "sha256": "1d219006380324e7b56d3e2c8f5d54a7a3fc21332aa52296b8e0aaf315c92be0"
+ },
+ "gun_scatter": {
+  "assetId": 140180351246828,
+  "moderation": "Approved",
+  "sha256": "39836da09802809d72d5bf9e09b45d5041f95074eb8d769949c0a80c2f8f5fd8"
+ },
+ "lava_titan": {
+  "assetId": 139641266975280,
+  "moderation": "Approved",
+  "sha256": "e1a9c18ef3686a22d9bc15e20c0e9384232584091eff9cae82a40878b98a9baf"
+ },
+ "rift_leviathan": {
+  "assetId": 95336297630531,
+  "moderation": "Approved",
+  "sha256": "940520036195d919cbddfd11208529c827edc08a4fd649c02aa0aaa7ccb3b9a8"
+ },
+ "star_heart": {
+  "assetId": 77801799825762,
+  "moderation": "Approved",
+  "sha256": "9a76b57d3ce443e4aec80a2f3f79548a7d94f4e41a23d3c31070cd3124553056"
+ },
+ "star_warden": {
+  "assetId": 132623193410230,
+  "moderation": "Approved",
+  "sha256": "7f817991fbbf12f5fe488f1dfa2e4f7f980ff410c40e229b02a8698ffc5254b9"
+ },
+ "wing_absolute_zero": {
+  "assetId": 87451542691289,
+  "moderation": "Approved",
+  "sha256": "836e1460fbabea7506061d321a36fee5a0dc2672b2ba0d44ded91d517a90d900"
+ },
+ "wing_advanced_mechanical": {
+  "assetId": 127651608857273,
+  "moderation": "Approved",
+  "sha256": "b6bd04a26677a84a82e8ff7a1916e582f202b05693928b4b89019cc59b8ddbb3"
+ },
+ "wing_ancient_frost": {
+  "assetId": 107488813059966,
+  "moderation": "Approved",
+  "sha256": "2bb818af3aa24073a484c2cdab03d2c400e4aa38ad5f6766e87632154e47a658"
+ },
+ "wing_ancient_magma": {
+  "assetId": 83071168415781,
+  "moderation": "Approved",
+  "sha256": "5d92e16cfac2e7c84eb732a1ffd47436af745e65183b203e60991377cfcb020a"
+ },
+ "wing_ancient_shard": {
+  "assetId": 77947021185018,
+  "moderation": "Approved",
+  "sha256": "c777110dda551e0d663c1496aa195a153e0c5d1185f572c642b24d7a310277ab"
+ },
+ "wing_ancient_star": {
+  "assetId": 95541932563970,
+  "moderation": "Approved",
+  "sha256": "96743d83609069256159f36099b418b29883a1fd20b6a0550c6ded761c22f42d"
+ },
+ "wing_ancient_toxic": {
+  "assetId": 88489129587192,
+  "moderation": "Approved",
+  "sha256": "6412f0eb0ee5967245de5e2b202d0c3cabc0867bff879163746ef14e4a08c18d"
+ },
+ "wing_aurora": {
+  "assetId": 70582601736997,
+  "moderation": "Approved",
+  "sha256": "86cec7111b04dc0376a18312806a065917d808313e28899fcb004462947a6b68"
+ },
+ "wing_blight": {
+  "assetId": 85471318085191,
+  "moderation": "Approved",
+  "sha256": "cca813d723c04e485c4089b520597954dd90a417f10b61e1b2f61b3fa867d984"
+ },
+ "wing_comet": {
+  "assetId": 103295108782808,
+  "moderation": "Approved",
+  "sha256": "c772b1e1b189e22aaf05e9b70f7e44558baa258b7125676d1a0a005e8aa72f9a"
+ },
+ "wing_crystal_wings": {
+  "assetId": 130532601213891,
+  "moderation": "Approved",
+  "sha256": "54602b7e1bf39a799de3eefed472c36676839fb6371b7fee09fa3448e12f8eca"
+ },
+ "wing_diamond": {
+  "assetId": 96984282162707,
+  "moderation": "Approved",
+  "sha256": "e299085862b0b0c2c79d94d4d95957b3075bee8b3e95feed6ffbe6349bb4ae90"
+ },
+ "wing_eclipse": {
+  "assetId": 85904625782691,
+  "moderation": "Approved",
+  "sha256": "992d5257955f0d443fc4bd874e7dcee2985cdceeaa25799afb88e59cdc96d810"
+ },
+ "wing_ember": {
+  "assetId": 101608441549627,
+  "moderation": "Approved",
+  "sha256": "bf9f479d58befa22008e266fd0e58e07e9dc2aed4151d4b39a349ed386787e30"
+ },
+ "wing_fire": {
+  "assetId": 99187101129324,
+  "moderation": "Approved",
+  "sha256": "c182d706723faa3a50cd5eea74a0c5348fedd907a8f0c3dcbc8dc52aa74e0d34"
+ },
+ "wing_fortune": {
+  "assetId": 100899891922106,
+  "moderation": "Approved",
+  "sha256": "4f425d3f974858abb0b9c9d1440bca8a103d309cf28cd9b19fde3cf4ccff9064"
+ },
+ "wing_frost": {
+  "assetId": 135062763286683,
+  "moderation": "Approved",
+  "sha256": "35b373dadf8a76bf24c5de044dfb13d5d019dda4ea81d6c600b60cc92aa8d0cb"
+ },
+ "wing_frozen": {
+  "assetId": 118531723655746,
+  "moderation": "Approved",
+  "sha256": "b18e56280cb5363a59957ce081c27132de37bf995c81be61d1771ee05cd2e4c2"
+ },
+ "wing_galaxy": {
+  "assetId": 93650280991077,
+  "moderation": "Approved",
+  "sha256": "f7d75b19c8095e236109ff1fea6a1eb52af53f915fb1275296ab8da7dc774f2b"
+ },
+ "wing_geode": {
+  "assetId": 113906817610446,
+  "moderation": "Approved",
+  "sha256": "067a0a8d30dea8f81b174fe9da88f3955e590e9aba5416a9171b12973b7a5a5b"
+ },
+ "wing_glacier": {
+  "assetId": 119619880391185,
+  "moderation": "Approved",
+  "sha256": "429b995847abe8b9859f565025350d544fa4de588a7f2252362e32ca9683360f"
+ },
+ "wing_hellfire": {
+  "assetId": 121379371584720,
+  "moderation": "Approved",
+  "sha256": "9ac9934dc3f851f1d59502a8453019b880a81398383e6c241c69ab8f93027ea0"
+ },
+ "wing_hydra": {
+  "assetId": 123449052753724,
+  "moderation": "Approved",
+  "sha256": "18bb54525274a0211fde325d36999d4a9e561b0a5baa4bed01542eee5d40456c"
+ },
+ "wing_inferno": {
+  "assetId": 83684436667621,
+  "moderation": "Approved",
+  "sha256": "4f6d9afafe1e0bb299f0c89bbea4bc43c599cabb39f8491cc38daf812a5d02d3"
+ },
+ "wing_magma": {
+  "assetId": 108462105772136,
+  "moderation": "Approved",
+  "sha256": "758e194111c07c0f31ff7f66940ac25c84ad464389e52bcdba3fb794644d0dc3"
+ },
+ "wing_mechanical": {
+  "assetId": 71962172460498,
+  "moderation": "Approved",
+  "sha256": "b8796c593ce19e199d993d84d2a2440ee9b1db5d48553d042518b5b869cb8465"
+ },
+ "wing_nebula": {
+  "assetId": 119919217926230,
+  "moderation": "Approved",
+  "sha256": "d6c270f20c3234e31139a90952521148f1274ba697def4daa2f2cf0a2cdbb336"
+ },
+ "wing_pandemic": {
+  "assetId": 109682610808560,
+  "moderation": "Approved",
+  "sha256": "d3d0ab19be39269e7c2db370b6788668c7b9f8bf8205e4a5abd4b333ec4b16d4"
+ },
+ "wing_pathfinder": {
+  "assetId": 72309307439032,
+  "moderation": "Approved",
+  "sha256": "121b5145249e0edbe3cfa206ec4c95024a84e18c5c33b959c843a8d460e659e3"
+ },
+ "wing_phoenix": {
+  "assetId": 91007229136697,
+  "moderation": "Approved",
+  "sha256": "128ff1e0c6dcc81caa13b2b7b21895c003e1a5b89134ce2eeb1f69602f61e78c"
+ },
+ "wing_prismatic": {
+  "assetId": 103213406933356,
+  "moderation": "Approved",
+  "sha256": "2a771983289436f58274739167ef68b883218cba409847a34efc5ac4f0391628"
+ },
+ "wing_seraph": {
+  "assetId": 105460178451564,
+  "moderation": "Approved",
+  "sha256": "ec1e9c2c6a1b424786520e9bcd59be4a71bf0b8591ba1f79ba7f6ad46aac1519"
+ },
+ "wing_shard": {
+  "assetId": 121209012321149,
+  "moderation": "Approved",
+  "sha256": "6e076e7ed0ee8a03ed1a9240b61a31937da7148701ede2ffc48235443838cf4c"
+ },
+ "wing_solar": {
+  "assetId": 131692136292482,
+  "moderation": "Approved",
+  "sha256": "aac860e95364480f25a9dd2826253c2edd1c7f0f1e61e259bd2237a2de84a26a"
+ },
+ "wing_spore": {
+  "assetId": 88739344761685,
+  "moderation": "Approved",
+  "sha256": "bc3228d4ca7043bc126bcb0a5dcb251097c68965f56ef04f2905303360bd643a"
+ },
+ "wing_starlight": {
+  "assetId": 118188596485916,
+  "moderation": "Approved",
+  "sha256": "ffc425899b2ccf65058623c086771b9d915725466da06030267ed20a8bd5d27f"
+ },
+ "wing_starter": {
+  "assetId": 138591477592496,
+  "moderation": "Approved",
+  "sha256": "2a0f3a875812dea5dd5566e20bf75ca6b9f024cbb79ec54eb0a6040344fd7253"
+ },
+ "wing_supernova": {
+  "assetId": 128873545142970,
+  "moderation": "Approved",
+  "sha256": "e92a3f8f6bd73b7eadf16a10d145b22f5b65f380328a804ca1ca212bae1546b2"
+ },
+ "wing_venom": {
+  "assetId": 134673703395839,
+  "moderation": "Approved",
+  "sha256": "2d402baf9a9899bc89e6c2ed284d9d65e948660b60e0f3d225aadf92ebcb7b14"
+ },
+ "wing_void": {
+  "assetId": 108795802231235,
+  "moderation": "Approved",
+  "sha256": "eb544e8c4b1ddd4f17fee7ae596a0622ae851c264467ac35840fe56f74c49ec8"
+ }
+}

@@ -1,0 +1,416 @@
+{
+ "name": "rift_leviathan",
+ "height": 110.0,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    124.0,
+    26.0
+   ],
+   "roblox": [
+    -0.0,
+    26.0,
+    124.0
+   ],
+   "glow": false
+  },
+  "Neck1": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    128.0,
+    44.0
+   ],
+   "roblox": [
+    -0.0,
+    44.0,
+    128.0
+   ],
+   "glow": false
+  },
+  "Neck2": {
+   "parent": "Neck1",
+   "blender": [
+    0.0,
+    138.0,
+    64.0
+   ],
+   "roblox": [
+    -0.0,
+    64.0,
+    138.0
+   ],
+   "glow": false
+  },
+  "Neck3": {
+   "parent": "Neck2",
+   "blender": [
+    0.0,
+    126.0,
+    82.0
+   ],
+   "roblox": [
+    -0.0,
+    82.0,
+    126.0
+   ],
+   "glow": false
+  },
+  "Neck_Rift": {
+   "parent": "Neck2",
+   "blender": [
+    0.0,
+    138.0,
+    64.0
+   ],
+   "roblox": [
+    -0.0,
+    64.0,
+    138.0
+   ],
+   "glow": true
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    112.0,
+    34.0
+   ],
+   "roblox": [
+    -0.0,
+    34.0,
+    112.0
+   ],
+   "glow": true
+  },
+  "Torso_Rift": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    124.0,
+    26.0
+   ],
+   "roblox": [
+    -0.0,
+    26.0,
+    124.0
+   ],
+   "glow": true
+  },
+  "Rift": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    132.0,
+    24.0
+   ],
+   "roblox": [
+    -0.0,
+    24.0,
+    132.0
+   ],
+   "glow": true
+  },
+  "Coil1": {
+   "parent": "Torso",
+   "blender": [
+    -84.0,
+    92.0,
+    15.0
+   ],
+   "roblox": [
+    84.0,
+    15.0,
+    92.0
+   ],
+   "glow": false
+  },
+  "Coil2": {
+   "parent": "Torso",
+   "blender": [
+    -119.0,
+    -10.0,
+    15.0
+   ],
+   "roblox": [
+    119.0,
+    15.0,
+    -10.0
+   ],
+   "glow": false
+  },
+  "Coil_Rift": {
+   "parent": "Torso",
+   "blender": [
+    -84.0,
+    92.0,
+    15.0
+   ],
+   "roblox": [
+    84.0,
+    15.0,
+    92.0
+   ],
+   "glow": true
+  },
+  "Tail1": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -112.0,
+    14.0
+   ],
+   "roblox": [
+    -0.0,
+    14.0,
+    -112.0
+   ],
+   "glow": false
+  },
+  "Tail2": {
+   "parent": "Tail1",
+   "blender": [
+    0.0,
+    -124.0,
+    40.0
+   ],
+   "roblox": [
+    -0.0,
+    40.0,
+    -124.0
+   ],
+   "glow": false
+  },
+  "Tail3": {
+   "parent": "Tail2",
+   "blender": [
+    0.0,
+    -122.0,
+    66.0
+   ],
+   "roblox": [
+    -0.0,
+    66.0,
+    -122.0
+   ],
+   "glow": false
+  },
+  "Tail4": {
+   "parent": "Tail3",
+   "blender": [
+    0.0,
+    -108.0,
+    88.0
+   ],
+   "roblox": [
+    -0.0,
+    88.0,
+    -108.0
+   ],
+   "glow": false
+  },
+  "Tail5": {
+   "parent": "Tail4",
+   "blender": [
+    0.0,
+    -84.0,
+    98.0
+   ],
+   "roblox": [
+    -0.0,
+    98.0,
+    -84.0
+   ],
+   "glow": false
+  },
+  "Tail_Rift": {
+   "parent": "Tail3",
+   "blender": [
+    0.0,
+    -122.0,
+    66.0
+   ],
+   "roblox": [
+    -0.0,
+    66.0,
+    -122.0
+   ],
+   "glow": true
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    27.0,
+    118.0,
+    32.0
+   ],
+   "roblox": [
+    -27.0,
+    32.0,
+    118.0
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    63.0,
+    125.0,
+    50.0
+   ],
+   "roblox": [
+    -63.0,
+    50.0,
+    125.0
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -27.0,
+    118.0,
+    32.0
+   ],
+   "roblox": [
+    27.0,
+    32.0,
+    118.0
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -63.0,
+    125.0,
+    50.0
+   ],
+   "roblox": [
+    63.0,
+    50.0,
+    125.0
+   ],
+   "glow": false
+  },
+  "Head": {
+   "parent": "Neck3",
+   "blender": [
+    0.0,
+    104.0,
+    82.0
+   ],
+   "roblox": [
+    -0.0,
+    82.0,
+    104.0
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    104.0,
+    82.0
+   ],
+   "roblox": [
+    -0.0,
+    82.0,
+    104.0
+   ],
+   "glow": true
+  },
+  "Head_Rift": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    104.0,
+    82.0
+   ],
+   "roblox": [
+    -0.0,
+    82.0,
+    104.0
+   ],
+   "glow": true
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    106.742,
+    78.286
+   ],
+   "roblox": [
+    -0.0,
+    78.286,
+    106.742
+   ],
+   "glow": false
+  },
+  "LeftJaw": {
+   "parent": "Jaw",
+   "blender": [
+    7.884,
+    107.984,
+    77.227
+   ],
+   "roblox": [
+    -7.884,
+    77.227,
+    107.984
+   ],
+   "glow": false
+  },
+  "RightJaw": {
+   "parent": "Jaw",
+   "blender": [
+    -7.884,
+    107.984,
+    77.227
+   ],
+   "roblox": [
+    7.884,
+    77.227,
+    107.984
+   ],
+   "glow": false
+  }
+ },
+ "triangles": {
+  "Torso": 1420,
+  "Neck1": 674,
+  "Neck2": 674,
+  "Neck3": 488,
+  "Neck_Rift": 144,
+  "Core": 116,
+  "Torso_Rift": 132,
+  "Rift": 448,
+  "Coil1": 896,
+  "Coil2": 966,
+  "Coil_Rift": 432,
+  "Tail1": 550,
+  "Tail2": 534,
+  "Tail3": 534,
+  "Tail4": 534,
+  "Tail5": 650,
+  "Tail_Rift": 144,
+  "LeftArm": 346,
+  "LeftForearm": 1218,
+  "RightArm": 346,
+  "RightForearm": 1218,
+  "Head": 1114,
+  "Eyes": 112,
+  "Head_Rift": 60,
+  "Jaw": 98,
+  "LeftJaw": 136,
+  "RightJaw": 136
+ },
+ "total_triangles": 14120
+}

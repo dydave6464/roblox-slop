@@ -1,0 +1,251 @@
+{
+ "name": "frost_guardian",
+ "height": 70,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    1.202,
+    28.539
+   ],
+   "roblox": [
+    -0.0,
+    28.539,
+    1.202
+   ],
+   "glow": false
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    1.202,
+    28.539
+   ],
+   "roblox": [
+    -0.0,
+    28.539,
+    1.202
+   ],
+   "glow": true
+  },
+  "Torso_Ice": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    1.202,
+    28.539
+   ],
+   "roblox": [
+    -0.0,
+    28.539,
+    1.202
+   ],
+   "glow": true
+  },
+  "Cloak": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    1.502,
+    49.067
+   ],
+   "roblox": [
+    -0.0,
+    49.067,
+    1.502
+   ],
+   "glow": false
+  },
+  "Head": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -9.1,
+    49.019
+   ],
+   "roblox": [
+    -0.0,
+    49.019,
+    -9.1
+   ],
+   "glow": false
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -11.568,
+    47.673
+   ],
+   "roblox": [
+    -0.0,
+    47.673,
+    -11.568
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -9.1,
+    49.019
+   ],
+   "roblox": [
+    -0.0,
+    49.019,
+    -9.1
+   ],
+   "glow": true
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    10.414,
+    -3.004,
+    47.064
+   ],
+   "roblox": [
+    -10.414,
+    47.064,
+    -3.004
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    15.621,
+    0.601,
+    34.647
+   ],
+   "roblox": [
+    -15.621,
+    34.647,
+    0.601
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -10.414,
+    -3.004,
+    47.064
+   ],
+   "roblox": [
+    10.414,
+    47.064,
+    -3.004
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -15.621,
+    0.601,
+    34.647
+   ],
+   "roblox": [
+    15.621,
+    34.647,
+    0.601
+   ],
+   "glow": false
+  },
+  "RightForearm_Ice": {
+   "parent": "RightForearm",
+   "blender": [
+    -15.621,
+    0.601,
+    34.647
+   ],
+   "roblox": [
+    15.621,
+    34.647,
+    0.601
+   ],
+   "glow": true
+  },
+  "LeftLeg": {
+   "parent": "Torso",
+   "blender": [
+    3.805,
+    2.203,
+    28.038
+   ],
+   "roblox": [
+    -3.805,
+    28.038,
+    2.203
+   ],
+   "glow": false
+  },
+  "LeftLeg_Ice": {
+   "parent": "LeftLeg",
+   "blender": [
+    3.805,
+    2.203,
+    28.038
+   ],
+   "roblox": [
+    -3.805,
+    28.038,
+    2.203
+   ],
+   "glow": true
+  },
+  "RightLeg": {
+   "parent": "Torso",
+   "blender": [
+    -3.805,
+    2.203,
+    28.038
+   ],
+   "roblox": [
+    3.805,
+    28.038,
+    2.203
+   ],
+   "glow": false
+  },
+  "RightLeg_Ice": {
+   "parent": "RightLeg",
+   "blender": [
+    -3.805,
+    2.203,
+    28.038
+   ],
+   "roblox": [
+    3.805,
+    28.038,
+    2.203
+   ],
+   "glow": true
+  }
+ },
+ "triangles": {
+  "Torso": 1340,
+  "Core": 58,
+  "Torso_Ice": 92,
+  "Cloak": 698,
+  "Head": 1016,
+  "Jaw": 234,
+  "Eyes": 24,
+  "LeftArm": 988,
+  "LeftForearm": 564,
+  "RightArm": 970,
+  "RightForearm": 632,
+  "RightForearm_Ice": 96,
+  "LeftLeg": 630,
+  "LeftLeg_Ice": 28,
+  "RightLeg": 630,
+  "RightLeg_Ice": 24
+ },
+ "total_triangles": 8024
+}

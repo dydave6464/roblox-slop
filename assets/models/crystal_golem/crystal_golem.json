@@ -1,0 +1,311 @@
+{
+ "name": "crystal_golem",
+ "height": 42,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    0.936,
+    14.618
+   ],
+   "roblox": [
+    -0.0,
+    14.618,
+    0.936
+   ],
+   "glow": false
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    0.936,
+    14.618
+   ],
+   "roblox": [
+    -0.0,
+    14.618,
+    0.936
+   ],
+   "glow": false
+  },
+  "Torso_Crystals": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    0.936,
+    14.618
+   ],
+   "roblox": [
+    -0.0,
+    14.618,
+    0.936
+   ],
+   "glow": false
+  },
+  "Head": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -4.55,
+    28.36
+   ],
+   "roblox": [
+    -0.0,
+    28.36,
+    -4.55
+   ],
+   "glow": false
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -7.433,
+    27.948
+   ],
+   "roblox": [
+    -0.0,
+    27.948,
+    -7.433
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -4.55,
+    28.36
+   ],
+   "roblox": [
+    -0.0,
+    28.36,
+    -4.55
+   ],
+   "glow": false
+  },
+  "Head_Crystals": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -4.55,
+    28.36
+   ],
+   "roblox": [
+    -0.0,
+    28.36,
+    -4.55
+   ],
+   "glow": false
+  },
+  "Jaw_Crystals": {
+   "parent": "Jaw",
+   "blender": [
+    0.0,
+    -7.433,
+    27.948
+   ],
+   "roblox": [
+    -0.0,
+    27.948,
+    -7.433
+   ],
+   "glow": false
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    9.174,
+    0.468,
+    27.724
+   ],
+   "roblox": [
+    -9.174,
+    27.724,
+    0.468
+   ],
+   "glow": false
+  },
+  "LeftArm_Crystals": {
+   "parent": "LeftArm",
+   "blender": [
+    9.174,
+    0.468,
+    27.724
+   ],
+   "roblox": [
+    -9.174,
+    27.724,
+    0.468
+   ],
+   "glow": false
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    13.667,
+    0.0,
+    18.924
+   ],
+   "roblox": [
+    -13.667,
+    18.924,
+    0.0
+   ],
+   "glow": false
+  },
+  "LeftForearm_Crystals": {
+   "parent": "LeftForearm",
+   "blender": [
+    13.667,
+    0.0,
+    18.924
+   ],
+   "roblox": [
+    -13.667,
+    18.924,
+    0.0
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -9.174,
+    0.468,
+    27.724
+   ],
+   "roblox": [
+    9.174,
+    27.724,
+    0.468
+   ],
+   "glow": false
+  },
+  "RightArm_Crystals": {
+   "parent": "RightArm",
+   "blender": [
+    -9.174,
+    0.468,
+    27.724
+   ],
+   "roblox": [
+    9.174,
+    27.724,
+    0.468
+   ],
+   "glow": false
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -13.667,
+    0.0,
+    18.924
+   ],
+   "roblox": [
+    13.667,
+    18.924,
+    0.0
+   ],
+   "glow": false
+  },
+  "RightForearm_Crystals": {
+   "parent": "RightForearm",
+   "blender": [
+    -13.667,
+    0.0,
+    18.924
+   ],
+   "roblox": [
+    13.667,
+    18.924,
+    0.0
+   ],
+   "glow": false
+  },
+  "LeftLeg": {
+   "parent": "Torso",
+   "blender": [
+    4.119,
+    1.123,
+    13.682
+   ],
+   "roblox": [
+    -4.119,
+    13.682,
+    1.123
+   ],
+   "glow": false
+  },
+  "LeftLeg_Crystals": {
+   "parent": "LeftLeg",
+   "blender": [
+    4.119,
+    1.123,
+    13.682
+   ],
+   "roblox": [
+    -4.119,
+    13.682,
+    1.123
+   ],
+   "glow": false
+  },
+  "RightLeg": {
+   "parent": "Torso",
+   "blender": [
+    -4.119,
+    1.123,
+    13.682
+   ],
+   "roblox": [
+    4.119,
+    13.682,
+    1.123
+   ],
+   "glow": false
+  },
+  "RightLeg_Crystals": {
+   "parent": "RightLeg",
+   "blender": [
+    -4.119,
+    1.123,
+    13.682
+   ],
+   "roblox": [
+    4.119,
+    13.682,
+    1.123
+   ],
+   "glow": false
+  }
+ },
+ "triangles": {
+  "Torso": 3032,
+  "Core": 196,
+  "Torso_Crystals": 576,
+  "Head": 140,
+  "Jaw": 60,
+  "Eyes": 24,
+  "Head_Crystals": 184,
+  "Jaw_Crystals": 112,
+  "LeftArm": 686,
+  "LeftArm_Crystals": 72,
+  "LeftForearm": 994,
+  "LeftForearm_Crystals": 184,
+  "RightArm": 688,
+  "RightArm_Crystals": 54,
+  "RightForearm": 994,
+  "RightForearm_Crystals": 184,
+  "LeftLeg": 654,
+  "LeftLeg_Crystals": 60,
+  "RightLeg": 656,
+  "RightLeg_Crystals": 60
+ },
+ "total_triangles": 9610
+}

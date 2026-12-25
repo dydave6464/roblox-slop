@@ -1,0 +1,596 @@
+local Catalog = require("../src/shared/Catalog")
+local Profile = require("../src/shared/Profile")
+local Rules = require("../src/shared/Rules")
+
+local function give(p, wingType, mutation, stars)
+	local w = { id = "w" .. p.nextItemId, wingType = wingType, mutation = mutation or "normal", stars = stars or 0 }
+	p.nextItemId += 1
+	table.insert(p.wings, w)
+	return w
+end
+
+return function(t)
+	t.describe("findWing / equipWing", function()
+		t.it("finds wings", function()
+			local p = Profile.new()
+			t.expect(Rules.findWing(p, "w1").wingType).toBe("starter")
+			t.expect(Rules.findWing(p, "nope")).toBeNil()
+		end)
+		t.it("equips owned wings", function()
+			local p = Profile.new()
+			local w = give(p, "fire")
+			t.expect(Rules.equipWing(p, w.id)).toBe(true)
+			t.expect(p.equippedWing).toBe(w.id)
+		end)
+		t.it("rejects unowned wings", function()
+			local p = Profile.new()
+			local ok, reason = Rules.equipWing(p, "w99")
+			t.expect(ok).toBeNil()
+			t.expect(reason).toBe("not_owned")
+		end)
+	end)
+
+	t.describe("wingStats", function()
+		t.it("uses catalogue stats for a plain wing", function()
+			local s = Rules.wingStats({ wingType = "fire", mutation = "normal", stars = 0 })
+			t.expect(s.speed).toBe(76)
+			t.expect(s.power).toBe(24)
+			t.expect(s.coinMult).toBe(6)
+		end)
+		t.it("stacks mutation and stars", function()
+			local s = Rules.wingStats({ wingType = "phoenix", mutation = "corrupted", stars = 3 })
+			t.expect(s.coinMult).toBeCloseTo(2000 * 1.5 ^ 3 * 5, 1e-6)
+			t.expect(s.power).toBeCloseTo(70 * 1.15 * (1 + 0.15 * 3), 1e-9)
+		end)
+		t.it("caps speed at 110", function()
+			local s = Rules.wingStats({ wingType = "phoenix", mutation = "corrupted", stars = 3 })
+			t.expect(s.speed).toBe(110)
+		end)
+		t.it("does not re-multiply evolved wings", function()
+			local s = Rules.wingStats({ wingType = "solar", mutation = "normal", stars = 0 })
+			t.expect(s.coinMult).toBeCloseTo(18, 1e-9)
+		end)
+	end)
+
+	t.describe("coinMultiplier", function()
+		t.it("is the wing multiplier by default", function()
+			t.expect(Rules.coinMultiplier(Profile.new())).toBe(1)
+		end)
+		t.it("applies aura and coins2x pass", function()
+			local p = Profile.new()
+			local w = give(p, "crystal_wings")
+			p.equippedWing = w.id
+			local a = Rules.addAura(p, "frost_aura")
+			p.equippedAura = a.id
+			p.passes.coins2x = true
+			t.expect(Rules.coinMultiplier(p)).toBeCloseTo(8 * 1.5 * 2, 1e-9)
+		end)
+		t.it("ignores an equipped aura that matches no owned aura", function()
+			local p = Profile.new()
+			p.equippedAura = "bogus"
+			t.expect(Rules.coinMultiplier(p)).toBe(1)
+			p.equippedAura = "frost_aura" -- a type key, not an id
+			t.expect(Rules.coinMultiplier(p)).toBe(1)
+		end)
+	end)
+
+	t.describe("backpack", function()
+		t.it("capacity follows upgrades and pass", function()
+			local p = Profile.new()
+			t.expect(Rules.backpackCapacity(p)).toBe(20)
+			p.upgrades.backpack = 2
+			t.expect(Rules.backpackCapacity(p)).toBe(80)
+			p.passes.backpack = true
+			t.expect(Rules.backpackCapacity(p)).toBe(180)
+		end)
+		t.it("counts minerals", function()
+			local p = Profile.new()
+			p.minerals.quartz = 3
+			p.minerals.amethyst = 4
+			t.expect(Rules.backpackCount(p)).toBe(7)
+		end)
+	end)
+
+	t.describe("collectNode", function()
+		t.it("gains the pickaxe yield", function()
+			local p = Profile.new()
+			p.pickaxe = "steel"
+			local r = Rules.collectNode(p, "quartz", 0.9, false)
+			t.expect(r.gained).toBe(3)
+			t.expect(r.fragment).toBe(false)
+			t.expect(p.minerals.quartz).toBe(3)
+		end)
+		t.it("limits to free space (yield 5, 2 free)", function()
+			local p = Profile.new()
+			p.pickaxe = "plasma"
+			p.minerals.quartz = 18
+			local r = Rules.collectNode(p, "quartz", 0.9, false)
+			t.expect(r.gained).toBe(2)
+			t.expect(p.minerals.quartz).toBe(20)
+		end)
+		t.it("rejects a full backpack and gives nothing", function()
+			local p = Profile.new()
+			p.minerals.quartz = 20
+			local r, reason = Rules.collectNode(p, "quartz", 0, false)
+			t.expect(r).toBeNil()
+			t.expect(reason).toBe("backpack_full")
+			t.expect(p.fragments.ancient_shard).toBeNil()
+			t.expect(p.fragments.crystal).toBeNil()
+		end)
+		t.it("rejects locked planets", function()
+			local p = Profile.new()
+			local r, reason = Rules.collectNode(p, "basalt", 0, false)
+			t.expect(r).toBeNil()
+			t.expect(reason).toBe("locked")
+		end)
+		t.it("rejects unknown minerals as locked-free nil", function()
+			local p = Profile.new()
+			local r = Rules.collectNode(p, "bogus", 0, false)
+			t.expect(r).toBeNil()
+		end)
+		t.it("rolls fragments at 2%", function()
+			local p = Profile.new()
+			local r = Rules.collectNode(p, "quartz", 0.019, false)
+			t.expect(r.fragment).toBe(true)
+			t.expect(p.fragments.crystal).toBe(1)
+			local r2 = Rules.collectNode(p, "quartz", 0.021, false)
+			t.expect(r2.fragment).toBe(false)
+			t.expect(p.fragments.crystal).toBe(1)
+		end)
+		t.it("doubles fragment chance in hidden spots", function()
+			local p = Profile.new()
+			local r = Rules.collectNode(p, "quartz", 0.03, true)
+			t.expect(r.fragment).toBe(true)
+			local r2 = Rules.collectNode(p, "quartz", 0.05, true)
+			t.expect(r2.fragment).toBe(false)
+		end)
+		t.it("awards the fragment even when the mineral is truncated", function()
+			local p = Profile.new()
+			p.minerals.quartz = 19
+			local r = Rules.collectNode(p, "quartz", 0, false)
+			t.expect(r.gained).toBe(1)
+			t.expect(r.fragment).toBe(true)
+		end)
+	end)
+
+	t.describe("locks", function()
+		t.it("keep what an evolution needs until the player unlocks it", function()
+			local p = Profile.new()
+			p.minerals = { quartz = 10, glowing_crystal = 4 }
+			t.expect(Rules.lockOf(p, "glowing_crystal")).toBe("some")
+			t.expect(Rules.lockOf(p, "quartz")).toBeNil()
+			t.expect(Rules.lockedCount(p)).toBe(4)
+			t.expect(Rules.sellAll(p)).toBe(1000)
+			t.expect(p.minerals).toEqual({ glowing_crystal = 4 })
+			t.expect(Rules.sellAll(p)).toBe(0)
+			t.expect(Rules.setLock(p, "glowing_crystal", false)).toBe(true)
+			t.expect(Rules.sellAll(p)).toBe(120e3)
+			t.expect(p.minerals).toEqual({})
+		end)
+		t.it("sell what is more than the evolutions take, told of or not", function()
+			for _, told in { false, true } do
+				local p = Profile.new()
+				p.locks.lava_mineral = if told then "auto" else nil
+				p.minerals = { lava_mineral = 33 }
+				t.expect(Rules.lockedCount(p)).toBe(30)
+				t.expect(Rules.sellAll(p)).toBe(3 * Catalog.minerals.lava_mineral.value)
+				t.expect(p.minerals).toEqual({ lava_mineral = 30 })
+			end
+		end)
+		t.it("leave enough for every evolution of the mineral", function()
+			local p = Profile.new()
+			p.minerals = { lava_mineral = 30 }
+			p.materials = { titan_ember = 8 }
+			local fire, inferno = give(p, "fire"), give(p, "inferno")
+			t.expect(Rules.sellAll(p)).toBe(0)
+			t.expect(Rules.evolve(p, fire.id).wingType).toBe("solar")
+			t.expect(Rules.sellAll(p)).toBe(0)
+			t.expect(Rules.evolve(p, inferno.id).wingType).toBe("hellfire")
+			t.expect(p.minerals.lava_mineral).toBe(0)
+		end)
+		t.it("of the player keep everything", function()
+			local p = Profile.new()
+			p.minerals = { lava_mineral = 23 }
+			Rules.setLock(p, "lava_mineral", true)
+			t.expect(Rules.lockOf(p, "lava_mineral")).toBe("all")
+			t.expect(Rules.sellAll(p)).toBe(0)
+			t.expect(p.minerals).toEqual({ lava_mineral = 23 })
+		end)
+		t.it("keep what the player has locked", function()
+			local p = Profile.new()
+			p.minerals = { quartz = 10, amethyst = 2 }
+			Rules.setLock(p, "quartz", true)
+			t.expect(Rules.sellAll(p)).toBe(3000)
+			t.expect(p.minerals).toEqual({ quartz = 10 })
+		end)
+		t.it("are told of once, and not again after the player unlocked", function()
+			local p = Profile.new()
+			t.expect(Rules.collectNode(p, "quartz", 0.9, false).locked).toBe(false)
+			t.expect(Rules.collectNode(p, "glowing_crystal", 0.9, false).locked).toBe(true)
+			t.expect(Rules.collectNode(p, "glowing_crystal", 0.9, false).locked).toBe(false)
+			Rules.setLock(p, "glowing_crystal", false)
+			t.expect(Rules.collectNode(p, "glowing_crystal", 0.9, false).locked).toBe(false)
+			t.expect(Rules.lockOf(p, "glowing_crystal")).toBeNil()
+		end)
+		t.it("take only a known mineral and yes or no", function()
+			local p = Profile.new()
+			for _, case in { { "bogus", true }, { 5, true }, { "quartz", 1 }, { "quartz", "auto" }, { "quartz" }, {} } do
+				local ok, reason = Rules.setLock(p, case[1], case[2])
+				t.expect(ok).toBeNil()
+				t.expect(reason).toBe("bad_request")
+			end
+			t.expect(p.locks).toEqual({})
+			Rules.setLock(p, "lava_mineral", false)
+			t.expect(Rules.setLock(p, "lava_mineral", "auto")).toBe(true) -- only where an evolution needs it
+			t.expect(Rules.lockOf(p, "lava_mineral")).toBe("some")
+		end)
+		t.it("cover every mineral of the evolutions, with what they take together", function()
+			t.expect(Rules.evolveNeeds("lava_mineral")).toBe(30) -- Solar 10, Hellfire 20
+			t.expect(Rules.evolveNeeds("glowing_crystal")).toBe(20)
+			t.expect(Rules.evolveNeeds("quartz")).toBeNil()
+			for _, evolution in Catalog.evolutions do
+				for id, n in evolution.minerals do
+					t.expect(Rules.evolveNeeds(id) >= n).toBe(true)
+				end
+			end
+		end)
+		t.it("are cleaned when a profile loads; an old one has none", function()
+			local old = Profile.new()
+			old.locks = nil
+			t.expect(Profile.reconcile(old).locks).toEqual({})
+			local p = Profile.new()
+			p.locks = { quartz = true, lava_mineral = false, glowing_crystal = "auto", amethyst = 3, basalt = "x", [7] = true, later_mineral = true }
+			t.expect(Profile.reconcile(p).locks).toEqual({ quartz = true, lava_mineral = false, glowing_crystal = "auto", later_mineral = true })
+			p.locks = "x"
+			t.expect(Profile.reconcile(p).locks).toEqual({})
+		end)
+	end)
+
+	t.describe("sellAll", function()
+		t.it("sells 20 quartz with Crystal Wings for 16000", function()
+			local p = Profile.new()
+			local w = give(p, "crystal_wings")
+			p.equippedWing = w.id
+			p.minerals.quartz = 20
+			t.expect(Rules.sellAll(p)).toBe(16000)
+			t.expect(p.coins).toBe(16000)
+			t.expect(Rules.backpackCount(p)).toBe(0)
+		end)
+		t.it("returns 0 when empty", function()
+			local p = Profile.new()
+			t.expect(Rules.sellAll(p)).toBe(0)
+			t.expect(p.coins).toBe(0)
+		end)
+	end)
+
+	t.describe("What crewmates add to a sale", function()
+		t.it("is a part of what broke, paid once with the next sale and multiplied as that is", function()
+			local p = Profile.new()
+			p.wings[1].stars = 3
+			local mult = Rules.coinMultiplier(p)
+			t.expect(mult > 1).toBe(true)
+			Rules.noteCrew(p, "quartz", 10, 0.1)
+			t.expect(p.crewNote).toBeCloseTo(100)
+			t.expect({ Rules.sellAll(p) }).toEqual({ 0, 0 }) -- nothing to sell: it waits
+			t.expect(p.crewNote).toBeCloseTo(100)
+			p.minerals.quartz = 4 -- the others went elsewhere
+			local plain = math.floor(400 * mult)
+			t.expect({ Rules.sellAll(p) }).toEqual({ plain + math.floor(100 * mult), math.floor(100 * mult) })
+			t.expect(p.earned).toBe(p.coins)
+			p.minerals.quartz = 4
+			t.expect({ Rules.sellAll(p) }).toEqual({ plain, 0 })
+		end)
+		t.it("is never more than 15 % of a full backpack, however much broke", function()
+			local p = Profile.new()
+			for _ = 1, 500 do
+				Rules.noteCrew(p, "quartz", 20, 5)
+			end
+			local best = 0
+			for _, mineral in Catalog.minerals do
+				best = if mineral.planet == "crystal" then math.max(best, mineral.value) else best
+			end
+			t.expect(p.crewNote).toBeCloseTo(0.15 * Rules.backpackCapacity(p) * best)
+			p.crewNote = 1e15 -- a save that is wrong
+			p.minerals.quartz = 1
+			local _, crew = Rules.sellAll(p)
+			t.expect(crew <= 0.15 * Rules.backpackCapacity(p) * best * Rules.coinMultiplier(p)).toBe(true)
+		end)
+		t.it("is nothing without a share, a mineral or room", function()
+			local p = Profile.new()
+			Rules.noteCrew(p, "quartz", 10, 0)
+			Rules.noteCrew(p, "quartz", 0, 0.1)
+			Rules.noteCrew(p, "bogus", 10, 0.1)
+			t.expect(p.crewNote).toBe(0)
+		end)
+		t.it("is saved with the backpack, and goes with it at an ascension", function()
+			local p = Profile.new()
+			p.crewNote = 40
+			t.expect(Profile.reconcile(p, 0).crewNote).toBe(40)
+			for _, bad in { -5, 0 / 0, "x", {} } :: { any } do
+				t.expect(Profile.reconcile({ crewNote = bad }, 0).crewNote).toBe(0)
+			end
+			t.expect(require("../src/shared/Ascension").fields.crewNote).toBe("taken")
+		end)
+	end)
+
+	t.describe("buyPickaxe", function()
+		t.it("buys the next pickaxe", function()
+			local p = Profile.new()
+			p.coins = 6000
+			t.expect(Rules.buyPickaxe(p, "iron")).toBe(true)
+			t.expect(p.pickaxe).toBe("iron")
+			t.expect(p.coins).toBe(1000)
+		end)
+		t.it("fails with reasons", function()
+			local p = Profile.new()
+			p.coins = 1e15
+			local _, r1 = Rules.buyPickaxe(p, "bogus")
+			t.expect(r1).toBe("unknown")
+			local _, r2 = Rules.buyPickaxe(p, "steel")
+			t.expect(r2).toBe("not_next")
+			local _, r3 = Rules.buyPickaxe(p, "rusty")
+			t.expect(r3).toBe("not_next")
+			p.coins = 10
+			local _, r4 = Rules.buyPickaxe(p, "iron")
+			t.expect(r4).toBe("not_enough")
+			t.expect(p.coins).toBe(10)
+		end)
+	end)
+
+	t.describe("buyUpgrade", function()
+		t.it("buys backpack and blast levels", function()
+			local p = Profile.new()
+			p.coins = 3e6
+			t.expect(Rules.buyUpgrade(p, "backpack")).toBe(true)
+			t.expect(p.upgrades.backpack).toBe(1)
+			t.expect(p.coins).toBe(3e6 - 2e3)
+			t.expect(Rules.buyUpgrade(p, "blast")).toBe(true)
+			t.expect(p.upgrades.blast).toBe(1)
+		end)
+		t.it("fails with reasons", function()
+			local p = Profile.new()
+			local _, r1 = Rules.buyUpgrade(p, "bogus")
+			t.expect(r1).toBe("unknown")
+			local _, r2 = Rules.buyUpgrade(p, "backpack")
+			t.expect(r2).toBe("not_enough")
+			p.upgrades.blast = #Catalog.blast.levels
+			local _, r3 = Rules.buyUpgrade(p, "blast")
+			t.expect(r3).toBe("maxed")
+		end)
+	end)
+
+	t.describe("unlockPlanet", function()
+		t.it("unlocks with enough coins", function()
+			local p = Profile.new()
+			p.coins = Catalog.planets.volcanic.unlockCost + 1e9
+			t.expect(Rules.unlockPlanet(p, "volcanic")).toBe(true)
+			t.expect(p.unlocked.volcanic).toBe(true)
+			t.expect(p.coins).toBe(1e9)
+		end)
+		t.it("fails with reasons", function()
+			local p = Profile.new()
+			local _, r1 = Rules.unlockPlanet(p, "bogus")
+			t.expect(r1).toBe("unknown")
+			local _, r2 = Rules.unlockPlanet(p, "crystal")
+			t.expect(r2).toBe("already")
+			local _, r3 = Rules.unlockPlanet(p, "volcanic")
+			t.expect(r3).toBe("not_enough")
+		end)
+	end)
+
+	t.describe("rollMutation", function()
+		t.it("respects boundaries", function()
+			t.expect(Rules.rollMutation(0)).toBe("normal")
+			t.expect(Rules.rollMutation(0.7999)).toBe("normal")
+			t.expect(Rules.rollMutation(0.80)).toBe("shiny")
+			t.expect(Rules.rollMutation(0.92)).toBe("charged")
+			t.expect(Rules.rollMutation(0.97)).toBe("celestial")
+			t.expect(Rules.rollMutation(0.995)).toBe("corrupted")
+			t.expect(Rules.rollMutation(0.99999)).toBe("corrupted")
+		end)
+	end)
+
+	t.describe("addWing", function()
+		t.it("adds a wing with a new id and mutation", function()
+			local p = Profile.new()
+			local w = Rules.addWing(p, "fire", 0.93)
+			t.expect(w.id).toBe("w2")
+			t.expect(w.mutation).toBe("charged")
+			t.expect(w.stars).toBe(0)
+			t.expect(p.nextItemId).toBe(3)
+			t.expect(#p.wings).toBe(2)
+		end)
+		t.it("nebula is always normal", function()
+			local p = Profile.new()
+			t.expect(Rules.addWing(p, "nebula", 0.999).mutation).toBe("normal")
+		end)
+		t.it("fails for unknown and full inventory", function()
+			local p = Profile.new()
+			local _, r1 = Rules.addWing(p, "bogus", 0)
+			t.expect(r1).toBe("unknown")
+			t.expect(p.nextItemId).toBe(2)
+			for _ = 1, 59 do
+				Rules.addWing(p, "fire", 0)
+			end
+			t.expect(#p.wings).toBe(60)
+			local w, r2 = Rules.addWing(p, "fire", 0)
+			t.expect(w).toBeNil()
+			t.expect(r2).toBe("inventory_full")
+		end)
+		t.it("storage pass raises the limit", function()
+			local p = Profile.new()
+			p.passes.storage = true
+			t.expect(Rules.wingLimit(p)).toBe(120)
+			t.expect(Rules.wingLimit(Profile.new())).toBe(60)
+		end)
+	end)
+
+	t.describe("buyWing", function()
+		t.it("buys a shop wing", function()
+			local p = Profile.new()
+			p.coins = 30e3
+			local w = Rules.buyWing(p, "mechanical", 0)
+			t.expect(w.wingType).toBe("mechanical")
+			t.expect(p.coins).toBe(5e3)
+		end)
+		t.it("fails with reasons", function()
+			local p = Profile.new()
+			p.coins = 1e18
+			local _, r1 = Rules.buyWing(p, "phoenix", 0)
+			t.expect(r1).toBe("not_for_sale")
+			local _, r1b = Rules.buyWing(p, "bogus", 0)
+			t.expect(r1b).toBe("not_for_sale")
+			p.coins = 1
+			local _, r2 = Rules.buyWing(p, "mechanical", 0)
+			t.expect(r2).toBe("not_enough")
+			p.coins = 1e18
+			for _ = 1, 59 do
+				Rules.addWing(p, "fire", 0)
+			end
+			local _, r3 = Rules.buyWing(p, "mechanical", 0)
+			t.expect(r3).toBe("inventory_full")
+			t.expect(p.coins).toBe(1e18)
+		end)
+	end)
+
+	t.describe("hardening", function()
+		local function snapshot(v)
+			if type(v) ~= "table" then
+				return v
+			end
+			local out = {}
+			for k, x in v do
+				out[k] = snapshot(x)
+			end
+			return out
+		end
+
+		t.it("bad mutation rolls give normal", function()
+			for _, bad in { -0.1, 1, 0 / 0, 5, true } do
+				t.expect(Rules.rollMutation(bad)).toBe("normal")
+			end
+			t.expect(Rules.rollMutation(nil)).toBe("normal")
+			t.expect(Rules.rollMutation(0.999)).toBe("corrupted")
+		end)
+		t.it("collectNode gives no fragment for a bad roll and does not throw", function()
+			for _, bad in { -1, 1, 0 / 0, "x" } do
+				local p = Profile.new()
+				local r = Rules.collectNode(p, "quartz", bad, false)
+				t.expect(r.fragment).toBe(false)
+				t.expect(p.fragments.crystal).toBeNil()
+			end
+			local p = Profile.new()
+			t.expect(Rules.collectNode(p, "quartz", nil, false).fragment).toBe(false)
+		end)
+		t.it("collectNode reports an unknown mineral as locked, unchanged", function()
+			local p = Profile.new()
+			local before = snapshot(p)
+			local ok, reason = Rules.collectNode(p, "bogus", 0, false)
+			t.expect(ok).toBeNil()
+			t.expect(reason).toBe("locked")
+			t.expect(p).toEqual(before)
+		end)
+		t.it("collectNode reports a full backpack unchanged", function()
+			local p = Profile.new()
+			p.minerals.quartz = 20
+			local before = snapshot(p)
+			local _, reason = Rules.collectNode(p, "quartz", 0, false)
+			t.expect(reason).toBe("backpack_full")
+			t.expect(p).toEqual(before)
+		end)
+		t.it("sellAll floors the total", function()
+			local p = Profile.new()
+			p.wings[1].stars = 3
+			p.minerals.quartz = 1
+			t.expect(Rules.sellAll(p)).toBe(337)
+			t.expect(p.coins).toBe(337)
+		end)
+		t.it("sellAll keeps the minerals when the multiplier cannot be computed", function()
+			local p = Profile.new()
+			p.wings[1].wingType = "bogus"
+			p.minerals.quartz = 3
+			local ok = pcall(Rules.sellAll, p)
+			t.expect(ok).toBe(false)
+			t.expect(p.minerals.quartz).toBe(3)
+			t.expect(p.coins).toBe(0)
+		end)
+		t.it("speed combines a mutation and stars below the cap", function()
+			-- mechanical 66 * 1.06 * (1 + 0.04 * 2)
+			local s = Rules.wingStats({ wingType = "mechanical", mutation = "charged", stars = 2 })
+			t.expect(math.abs(s.speed - 75.5568) < 1e-9).toBe(true)
+		end)
+		t.it("refuses the 61st wing without the storage pass and the 121st with it", function()
+			local p = Profile.new()
+			for i = 2, 60 do
+				table.insert(p.wings, { id = "x" .. i, wingType = "starter", mutation = "normal", stars = 0 })
+			end
+			p.coins = 1e6
+			local before = snapshot(p)
+			local ok, reason = Rules.buyWing(p, "mechanical", 0)
+			t.expect(ok).toBeNil()
+			t.expect(reason).toBe("inventory_full")
+			t.expect(p).toEqual(before)
+			p.passes.storage = true
+			for i = 61, 120 do
+				table.insert(p.wings, { id = "x" .. i, wingType = "starter", mutation = "normal", stars = 0 })
+			end
+			local ok2, reason2 = Rules.addWing(p, "starter", 0)
+			t.expect(ok2).toBeNil()
+			t.expect(reason2).toBe("inventory_full")
+		end)
+		t.it("failed calls leave the profile unchanged", function()
+			local p = Profile.new()
+			local before = snapshot(p)
+			Rules.equipWing(p, "w99")
+			Rules.buyPickaxe(p, "star_forge")
+			Rules.buyPickaxe(p, "iron")
+			Rules.buyUpgrade(p, "blast")
+			Rules.buyUpgrade(p, "bogus")
+			Rules.unlockPlanet(p, "volcanic")
+			Rules.unlockPlanet(p, "crystal")
+			Rules.buyWing(p, "void", 0)
+			Rules.buyWing(p, "starter", 0)
+			Rules.addWing(p, "bogus", 0)
+			t.expect(p).toEqual(before)
+		end)
+		t.it("malformed arguments return nil without throwing or changing the profile", function()
+			local p = Profile.new()
+			p.coins = 1e30
+			local before = snapshot(p)
+			for _, bad in { 0 / 0, true, {}, false } do
+				t.expect((Rules.equipWing(p, bad))).toBeNil()
+				t.expect((Rules.buyPickaxe(p, bad))).toBeNil()
+				t.expect((Rules.buyUpgrade(p, bad))).toBeNil()
+				t.expect((Rules.unlockPlanet(p, bad))).toBeNil()
+				t.expect((Rules.buyWing(p, bad, 0))).toBeNil()
+			end
+			t.expect((Rules.equipWing(p, nil))).toBeNil()
+			t.expect((Rules.buyPickaxe(p, nil))).toBeNil()
+			t.expect((Rules.buyUpgrade(p, nil))).toBeNil()
+			t.expect((Rules.unlockPlanet(p, nil))).toBeNil()
+			t.expect((Rules.buyWing(p, nil, 0))).toBeNil()
+			t.expect(p).toEqual(before)
+		end)
+	end)
+
+	t.describe("round 2", function()
+		t.it("malformed arguments give the expected reasons", function()
+			local p = Profile.new()
+			p.coins = 1e30
+			for _, bad in { 0 / 0, true, {}, false } do
+				local _, r1 = Rules.equipWing(p, bad)
+				t.expect(r1).toBe("not_owned")
+				local _, r2 = Rules.buyPickaxe(p, bad)
+				t.expect(r2).toBe("unknown")
+				local _, r3 = Rules.buyUpgrade(p, bad)
+				t.expect(r3).toBe("unknown")
+				local _, r4 = Rules.unlockPlanet(p, bad)
+				t.expect(r4).toBe("unknown")
+				local _, r5 = Rules.buyWing(p, bad, 0)
+				t.expect(r5).toBe("not_for_sale")
+			end
+			local _, r6 = Rules.equipWing(p, nil)
+			t.expect(r6).toBe("not_owned")
+		end)
+	end)
+end

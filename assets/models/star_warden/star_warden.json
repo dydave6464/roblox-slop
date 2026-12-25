@@ -1,0 +1,536 @@
+{
+ "name": "star_warden",
+ "height": 90,
+ "units": "studs",
+ "note": "roblox = (-x, z, y) of blender; positions are relative to the point between the feet",
+ "joints": {
+  "Torso": {
+   "parent": null,
+   "blender": [
+    0.0,
+    1.59,
+    35.325
+   ],
+   "roblox": [
+    -0.0,
+    35.325,
+    1.59
+   ],
+   "glow": false
+  },
+  "Core": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -3.179,
+    46.806
+   ],
+   "roblox": [
+    -0.0,
+    46.806,
+    -3.179
+   ],
+   "glow": true
+  },
+  "Torso_Light": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    1.59,
+    35.325
+   ],
+   "roblox": [
+    -0.0,
+    35.325,
+    1.59
+   ],
+   "glow": true
+  },
+  "Trail": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    1.59,
+    32.676
+   ],
+   "roblox": [
+    -0.0,
+    32.676,
+    1.59
+   ],
+   "glow": false
+  },
+  "Trail_Light": {
+   "parent": "Trail",
+   "blender": [
+    0.0,
+    1.59,
+    32.676
+   ],
+   "roblox": [
+    -0.0,
+    32.676,
+    1.59
+   ],
+   "glow": true
+  },
+  "Orbit": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    3.179,
+    20.753
+   ],
+   "roblox": [
+    -0.0,
+    20.753,
+    3.179
+   ],
+   "glow": false
+  },
+  "Halo": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    4.416,
+    68.001
+   ],
+   "roblox": [
+    -0.0,
+    68.001,
+    4.416
+   ],
+   "glow": false
+  },
+  "Halo2": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    5.829,
+    68.001
+   ],
+   "roblox": [
+    -0.0,
+    68.001,
+    5.829
+   ],
+   "glow": false
+  },
+  "Halo_Light": {
+   "parent": "Halo",
+   "blender": [
+    0.0,
+    4.416,
+    68.001
+   ],
+   "roblox": [
+    -0.0,
+    68.001,
+    4.416
+   ],
+   "glow": true
+  },
+  "Head": {
+   "parent": "Torso",
+   "blender": [
+    0.0,
+    -1.855,
+    63.055
+   ],
+   "roblox": [
+    -0.0,
+    63.055,
+    -1.855
+   ],
+   "glow": false
+  },
+  "Jaw": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -6.094,
+    63.585
+   ],
+   "roblox": [
+    -0.0,
+    63.585,
+    -6.094
+   ],
+   "glow": false
+  },
+  "Eyes": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -1.855,
+    63.055
+   ],
+   "roblox": [
+    -0.0,
+    63.055,
+    -1.855
+   ],
+   "glow": true
+  },
+  "Head_Light": {
+   "parent": "Head",
+   "blender": [
+    0.0,
+    -1.855,
+    63.055
+   ],
+   "roblox": [
+    -0.0,
+    63.055,
+    -1.855
+   ],
+   "glow": true
+  },
+  "LeftArm": {
+   "parent": "Torso",
+   "blender": [
+    12.894,
+    0.353,
+    53.871
+   ],
+   "roblox": [
+    -12.894,
+    53.871,
+    0.353
+   ],
+   "glow": false
+  },
+  "LeftArm_Light": {
+   "parent": "LeftArm",
+   "blender": [
+    12.894,
+    0.353,
+    53.871
+   ],
+   "roblox": [
+    -12.894,
+    53.871,
+    0.353
+   ],
+   "glow": true
+  },
+  "LeftForearm": {
+   "parent": "LeftArm",
+   "blender": [
+    21.725,
+    1.766,
+    43.627
+   ],
+   "roblox": [
+    -21.725,
+    43.627,
+    1.766
+   ],
+   "glow": false
+  },
+  "LeftForearm_Light": {
+   "parent": "LeftForearm",
+   "blender": [
+    21.725,
+    1.766,
+    43.627
+   ],
+   "roblox": [
+    -21.725,
+    43.627,
+    1.766
+   ],
+   "glow": true
+  },
+  "LeftGuard": {
+   "parent": "Torso",
+   "blender": [
+    8.655,
+    -1.943,
+    42.39
+   ],
+   "roblox": [
+    -8.655,
+    42.39,
+    -1.943
+   ],
+   "glow": false
+  },
+  "RightArm": {
+   "parent": "Torso",
+   "blender": [
+    -12.894,
+    0.353,
+    53.871
+   ],
+   "roblox": [
+    12.894,
+    53.871,
+    0.353
+   ],
+   "glow": false
+  },
+  "RightArm_Light": {
+   "parent": "RightArm",
+   "blender": [
+    -12.894,
+    0.353,
+    53.871
+   ],
+   "roblox": [
+    12.894,
+    53.871,
+    0.353
+   ],
+   "glow": true
+  },
+  "RightForearm": {
+   "parent": "RightArm",
+   "blender": [
+    -21.725,
+    1.766,
+    43.627
+   ],
+   "roblox": [
+    21.725,
+    43.627,
+    1.766
+   ],
+   "glow": false
+  },
+  "RightForearm_Light": {
+   "parent": "RightForearm",
+   "blender": [
+    -21.725,
+    1.766,
+    43.627
+   ],
+   "roblox": [
+    21.725,
+    43.627,
+    1.766
+   ],
+   "glow": true
+  },
+  "RightGuard": {
+   "parent": "Torso",
+   "blender": [
+    -8.655,
+    -1.943,
+    42.39
+   ],
+   "roblox": [
+    8.655,
+    42.39,
+    -1.943
+   ],
+   "glow": false
+  },
+  "Sword1": {
+   "parent": "Torso",
+   "blender": [
+    30.742,
+    29.447,
+    67.994
+   ],
+   "roblox": [
+    -30.742,
+    67.994,
+    29.447
+   ],
+   "glow": false
+  },
+  "Sword1_Light": {
+   "parent": "Sword1",
+   "blender": [
+    30.742,
+    29.447,
+    67.994
+   ],
+   "roblox": [
+    -30.742,
+    67.994,
+    29.447
+   ],
+   "glow": true
+  },
+  "Sword2": {
+   "parent": "Torso",
+   "blender": [
+    -30.742,
+    29.447,
+    65.875
+   ],
+   "roblox": [
+    30.742,
+    65.875,
+    29.447
+   ],
+   "glow": false
+  },
+  "Sword2_Light": {
+   "parent": "Sword2",
+   "blender": [
+    -30.742,
+    29.447,
+    65.875
+   ],
+   "roblox": [
+    30.742,
+    65.875,
+    29.447
+   ],
+   "glow": true
+  },
+  "Sword3": {
+   "parent": "Torso",
+   "blender": [
+    42.148,
+    7.69,
+    59.557
+   ],
+   "roblox": [
+    -42.148,
+    59.557,
+    7.69
+   ],
+   "glow": false
+  },
+  "Sword3_Light": {
+   "parent": "Sword3",
+   "blender": [
+    42.148,
+    7.69,
+    59.557
+   ],
+   "roblox": [
+    -42.148,
+    59.557,
+    7.69
+   ],
+   "glow": true
+  },
+  "Sword4": {
+   "parent": "Torso",
+   "blender": [
+    -42.148,
+    7.69,
+    57.437
+   ],
+   "roblox": [
+    42.148,
+    57.437,
+    7.69
+   ],
+   "glow": false
+  },
+  "Sword4_Light": {
+   "parent": "Sword4",
+   "blender": [
+    -42.148,
+    7.69,
+    57.437
+   ],
+   "roblox": [
+    42.148,
+    57.437,
+    7.69
+   ],
+   "glow": true
+  },
+  "Sword5": {
+   "parent": "Torso",
+   "blender": [
+    33.521,
+    -26.361,
+    34.896
+   ],
+   "roblox": [
+    -33.521,
+    34.896,
+    -26.361
+   ],
+   "glow": false
+  },
+  "Sword5_Light": {
+   "parent": "Sword5",
+   "blender": [
+    33.521,
+    -26.361,
+    34.896
+   ],
+   "roblox": [
+    -33.521,
+    34.896,
+    -26.361
+   ],
+   "glow": true
+  },
+  "Sword6": {
+   "parent": "Torso",
+   "blender": [
+    -33.521,
+    -26.361,
+    32.777
+   ],
+   "roblox": [
+    33.521,
+    32.777,
+    -26.361
+   ],
+   "glow": false
+  },
+  "Sword6_Light": {
+   "parent": "Sword6",
+   "blender": [
+    -33.521,
+    -26.361,
+    32.777
+   ],
+   "roblox": [
+    33.521,
+    32.777,
+    -26.361
+   ],
+   "glow": true
+  }
+ },
+ "triangles": {
+  "Torso": 3432,
+  "Core": 86,
+  "Torso_Light": 72,
+  "Trail": 296,
+  "Trail_Light": 598,
+  "Orbit": 894,
+  "Halo": 220,
+  "Halo2": 228,
+  "Halo_Light": 120,
+  "Head": 292,
+  "Jaw": 24,
+  "Eyes": 78,
+  "Head_Light": 16,
+  "LeftArm": 620,
+  "LeftArm_Light": 16,
+  "LeftForearm": 418,
+  "LeftForearm_Light": 70,
+  "LeftGuard": 420,
+  "RightArm": 620,
+  "RightArm_Light": 16,
+  "RightForearm": 418,
+  "RightForearm_Light": 70,
+  "RightGuard": 420,
+  "Sword1": 124,
+  "Sword1_Light": 38,
+  "Sword2": 124,
+  "Sword2_Light": 38,
+  "Sword3": 124,
+  "Sword3_Light": 38,
+  "Sword4": 124,
+  "Sword4_Light": 38,
+  "Sword5": 124,
+  "Sword5_Light": 38,
+  "Sword6": 124,
+  "Sword6_Light": 38
+ },
+ "total_triangles": 10416
+}
